@@ -63,8 +63,8 @@ export default function Hero() {
               <Play size={17} fill="currentColor" aria-hidden /> Watch Live
             </Link>
             <Link href="/give" className={buttonClass("ghost-light")}>Give Now</Link>
-            <Link href="/departments" className="group ml-1 inline-flex items-center gap-2 px-2 py-3 text-sm font-semibold text-white/80 hover:text-white">
-              Join the Movement <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
+            <Link href="/login?mode=signup&amp;callbackUrl=%2Fadmin%3Fview%3Dprofile" className="group ml-1 inline-flex items-center gap-2 px-2 py-3 text-sm font-semibold text-white/80 hover:text-white">
+              Create your member profile <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function Hero() {
             <div key={s.name} className="bg-ink/70 px-5 py-4 backdrop-blur">
               <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-white/60">{s.name}</dt>
               <dd className="mt-1 font-headline text-xl text-white">
-                {s.day} · <span className="text-gold-soft">{s.time}</span>
+                {s.day} · <span className="text-gold-soft">{s.time} WAT</span>
               </dd>
             </div>
           ))}

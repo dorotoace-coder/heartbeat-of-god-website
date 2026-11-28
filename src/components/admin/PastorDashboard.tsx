@@ -41,7 +41,7 @@ export default function PastorDashboard() {
   const [name, setName] = useState("Pastor");
   // Treasury is shown only to the holder of a Treasury seat, never to a second administrator.
   const { treasurySeat } = useAccessFlags();
-  const menu = navigation.filter(([id]) => id !== "treasury" || treasurySeat !== false);
+  const menu = navigation.filter(([id]) => id !== "treasury" || treasurySeat === true);
   const [role, setRole] = useState<UserRole>("pastor");
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function PastorDashboard() {
       case "attendance": return <ServiceAttendance />;
       case "members": return <PeopleDirectory />;
       case "departments": return <DepartmentsView />;
-      case "treasury": return treasurySeat === false ? <p role="status" className="rounded-2xl bg-white p-6">Treasury is limited to the Pastor and the Treasury Leader.</p> : <TreasurySummary />;
+      case "treasury": return treasurySeat === null ? <p role="status">Checking Treasury access…</p> : treasurySeat === false ? <p role="status" className="rounded-2xl bg-white p-6">Treasury is limited to the Pastor and the Treasury Leader.</p> : <TreasurySummary />;
       case "media": return <div className="space-y-8"><PrivateMediaVault /><MediaView /></div>;
       case "school": return <SchoolAdministration />;
       case "followup": return <FollowupBoard />;

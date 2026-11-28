@@ -61,7 +61,7 @@ export default async function ConnectPage() {
                   {SERVICE_TIMES.map((s) => (
                     <li key={s.name} className="flex justify-between gap-4 border-b border-line pb-3 last:border-0">
                       <span className="text-text">{s.name}</span>
-                      <span className="whitespace-nowrap font-semibold text-gold-deep">{s.day.replace(/s$/, "")} · {s.time}</span>
+                      <span className="whitespace-nowrap font-semibold text-gold-deep">{s.day.replace(/s$/, "")} · {s.time} WAT</span>
                     </li>
                   ))}
                 </ul>

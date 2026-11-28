@@ -70,7 +70,7 @@ export default function Footer() {
             {SERVICE_TIMES.map((s) => (
               <li key={s.name} className="flex justify-between gap-4 border-b border-white/5 pb-2">
                 <span>{s.name}</span>
-                <span className="whitespace-nowrap text-white/85">{s.day.replace(/s$/, "")} · {s.time}</span>
+                <span className="whitespace-nowrap text-white/85">{s.day.replace(/s$/, "")} · {s.time} WAT</span>
               </li>
             ))}
           </ul>

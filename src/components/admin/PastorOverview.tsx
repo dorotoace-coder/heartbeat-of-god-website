@@ -31,7 +31,7 @@ const emptyCounts: Counts = { collections: null, deposits: null, media: null, fo
 
 export default function PastorOverview() {
   const { treasurySeat } = useAccessFlags();
-  const visible = <T extends { view: string }>(items: readonly T[]) => items.filter(item => item.view !== "treasury" || treasurySeat !== false);
+  const visible = <T extends { view: string }>(items: readonly T[]) => items.filter(item => item.view !== "treasury" || treasurySeat === true);
   const [counts, setCounts] = useState<Counts>(emptyCounts);
   const [loading, setLoading] = useState(true);
   const [partial, setPartial] = useState(false);
@@ -43,8 +43,8 @@ export default function PastorOverview() {
     async function load() {
       setLoading(true);
       const [collections, deposits, media, followups, requests, enrollments] = await Promise.all([
-        supabase.from("treasury_income").select("id", { count: "exact", head: true }).is("confirmed_at", null),
-        supabase.from("treasury_cash_deposits").select("id", { count: "exact", head: true }).is("verified_at", null),
+        treasurySeat === true ? supabase.from("treasury_income").select("id", { count: "exact", head: true }).is("confirmed_at", null) : Promise.resolve({ count: null, error: null }),
+        treasurySeat === true ? supabase.from("treasury_cash_deposits").select("id", { count: "exact", head: true }).is("verified_at", null) : Promise.resolve({ count: null, error: null }),
         supabase.from("media_asset_reviews").select("asset_path", { count: "exact", head: true }).eq("status", "in_review"),
         supabase.from("outreach_contacts").select("id", { count: "exact", head: true }).not("followup_date", "is", null).is("completed_at", null),
         supabase.from("congregation_people").select("id").eq("requests_school", true),
@@ -65,7 +65,7 @@ export default function PastorOverview() {
     }
     void load();
     return () => { current = false; };
-  }, [revision]);
+  }, [revision, treasurySeat]);
 
   return <section className="space-y-6">
     <header className="rounded-3xl bg-[#2e1252] p-7 text-white">
