@@ -1,16 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import styles from "./login.module.css";
 import { supabase } from "@/lib/supabase";
+import { pulseIntroduction, profileGuidance } from "@/lib/pulseos";
 import ForgotPassword from "@/components/auth/ForgotPassword";
 import { safeCallback } from "@/lib/auth/callback";
 
 export default function LoginPage() {
+  return <Suspense fallback={<p role="status">Opening sign in…</p>}><LoginContent /></Suspense>;
+}
+
+function LoginContent() {
+  const params = useSearchParams();
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -19,7 +25,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">(params.get("mode") === "signup" ? "signup" : "signin");
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
@@ -64,7 +70,7 @@ export default function LoginPage() {
           <p className={styles.eyebrow}>YOUR MINISTRY HOME</p>
           <h1 id="pulseos-title" className={styles.title}>HBG PulseOS<span className={styles.titleDot}>.</span></h1>
           <h2 className={styles.welcome}>{mode === "signin" ? "Welcome home." : "You belong here."}</h2>
-          <p className={styles.intro}>{mode === "signin" ? "Sign in to connect, learn and serve." : "Create your account to begin."}</p>
+          <p className={styles.intro}>{pulseIntroduction}</p>
           <form onSubmit={handleAuth} className={styles.form} aria-label={mode === "signin" ? "Sign in" : "Create an account"} aria-busy={loading}>
             {mode === "signup" && <label className={styles.label} htmlFor="full-name">Full name<input id="full-name" className={styles.field} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={160} disabled={loading} required /></label>}
             <label className={styles.label} htmlFor="email">Email address<input id="email" className={styles.field} type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} disabled={loading} required /></label>
@@ -80,7 +86,7 @@ export default function LoginPage() {
           {mode === "signin" && <div className={styles.recovery}><ForgotPassword /></div>}
           <div className={styles.separator} />
           <p className={styles.switchPrompt}>{mode === "signin" ? "New to PulseOS?" : "Already part of PulseOS?"} <button type="button" disabled={loading} onClick={()=>{setMode(mode === "signin" ? "signup" : "signin");setShowPassword(false);setError("");setSuccess("");}} className={styles.switchMode}>{mode === "signin" ? "Create an account" : "Sign in"}<ArrowRight size={14} aria-hidden="true" /></button></p>
-          <p className={styles.accessNote}>Everyone is welcome. Department tools open with an authorised assignment.</p>
+          <p className={styles.accessNote}>{profileGuidance}</p>
         </div>
       </section>
       <footer className={styles.footer}><span>HEARTBEAT OF GOD</span><span>Faith. Community. Purpose.</span></footer>

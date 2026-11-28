@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { pulseIntroduction, profileGuidance, memberSignupUrl } from "@/lib/pulseos";
 import Link from "next/link";
 import { ArrowRight, HandHeart, Users, Radio, Youtube, CalendarClock, BookOpen } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -215,6 +216,24 @@ export default async function Home() {
               </div>
             </div>
           </Reveal>
+        </Section>
+
+        <Section tone="ivory" aria-labelledby="pulse-home-title">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+            <div>
+              <Eyebrow>HBG Pulse OS</Eyebrow>
+              <h2 id="pulse-home-title" className="font-headline text-4xl font-light text-text md:text-5xl">Your ministry home, wherever you are.</h2>
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{pulseIntroduction}</p>
+              <p className="mt-4 max-w-2xl leading-relaxed text-muted">{profileGuidance}</p>
+            </div>
+            <div className="space-y-5 rounded-3xl border border-line bg-white p-7">
+              <div className="flex flex-wrap gap-3">
+                <Link href={memberSignupUrl} className={buttonClass("dark")}>Create your account</Link>
+                <Link href="/login" className={buttonClass("ghost-dark")}>Already registered? Sign in</Link>
+              </div>
+              <p className="text-sm leading-relaxed text-muted">Ready to serve? <Link href="/departments" className="font-semibold text-plum underline underline-offset-4">Explore ministry departments</Link> and find where you can help.</p>
+            </div>
+          </div>
         </Section>
 
         {/* Upcoming encounters */}

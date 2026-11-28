@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Calendar, Plus, MapPin, Clock, Users, ArrowRight, MoreVertical, X, Edit3, Trash2, ChevronDown, Megaphone, Loader2 } from "lucide-react";
 import { useAdminRole, canPerformAction } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
+import { formatEventDate, eventInputValue, eventInputToIso } from "@/lib/format";
 import { generateRecurringEvents, type RecurringEventInstance } from './generateRecurringEvents';
 interface EventItem {
   id: string;
@@ -78,7 +79,7 @@ function EventModal({ event, onClose, onSave, saving }: {
   saving: boolean;
 }) {
   const [name, setName] = useState(event?.name || "");
-  const [eventDate, setEventDate] = useState(event?.event_date ? new Date(event.event_date).toISOString().slice(0, 16) : "");
+  const [eventDate, setEventDate] = useState(event?.event_date ? eventInputValue(event.event_date) : "");
   const [location, setLocation] = useState(event?.location || "");
   const [description, setDescription] = useState(event?.description || "");
   const [errors, setErrors] = useState<{ name?: string; event_date?: string }>({});
@@ -90,7 +91,7 @@ function EventModal({ event, onClose, onSave, saving }: {
     if (!name.trim()) newErrors.name = "Event name is required.";
     if (!eventDate.trim()) newErrors.event_date = "Date is required.";
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
-    onSave({ name: name.trim(), event_date: new Date(eventDate).toISOString(), location: location || "TBD", description: description || "" });
+    onSave({ name: name.trim(), event_date: eventInputToIso(eventDate), location: location || "TBD", description: description || "" });
   };
 
   return (
@@ -118,7 +119,7 @@ function EventModal({ event, onClose, onSave, saving }: {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Date &amp; Time</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Date &amp; Time (WAT, Nigeria)</label>
               <input type="datetime-local" value={eventDate}
                 onChange={(e) => { setEventDate(e.target.value); setErrors(p => ({ ...p, event_date: undefined })); }}
                 className={`w-full px-4 py-3 rounded-xl border text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${errors.event_date ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
@@ -306,15 +307,9 @@ export function EventsView() {
     }
   };
 
-  const formatDate = (iso: string) => {
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  };
+  const formatDate = (iso: string) => formatEventDate(iso).full;
+  const formatTime = (iso: string) => formatEventDate(iso).time;
 
-  const formatTime = (iso: string) => {
-    const d = new Date(iso);
-    return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  };
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">

@@ -98,7 +98,7 @@ export default function AboutPage() {
               “We believe that the Holy Spirit reveals truth, empowers believers, produces transformation, enables Christian witness, and leads believers into spiritual maturity.”
             </p>
             <div className="mt-12 flex flex-wrap justify-center gap-3">
-              <Link href="/departments" className={buttonClass("gold")}>Join the Movement</Link>
+              <Link href="/login?mode=signup&amp;callbackUrl=%2Fadmin%3Fview%3Dprofile" className={buttonClass("gold")}>Create your member profile</Link>
               <Link href="/connect" className={buttonClass("ghost-light")}>Connect With Us</Link>
             </div>
           </div>

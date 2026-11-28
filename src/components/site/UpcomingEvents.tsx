@@ -49,8 +49,8 @@ function fallbackCards(): CardData[] {
   const sunday = SERVICE_TIMES[0];
   const prayer = SERVICE_TIMES[2];
   cards.push(
-    { key: "sunday", badge: "Weekly", title: sunday.name, body: "Praise, worship, and the Word — every Sunday.", when: `${sunday.day} · ${sunday.time}`, image: "/salvation.jpg" },
-    { key: "prayer", badge: "Weekly", title: prayer.name, body: "All-night intercession and encounter with God.", when: `${prayer.day} · ${prayer.time}` },
+    { key: "sunday", badge: "Weekly", title: sunday.name, body: "Praise, worship, and the Word — every Sunday.", when: `${sunday.day} · ${sunday.time} WAT`, image: "/salvation.jpg" },
+    { key: "prayer", badge: "Weekly", title: prayer.name, body: "All-night intercession and encounter with God.", when: `${prayer.day} · ${prayer.time} WAT` },
   );
   return cards;
 }

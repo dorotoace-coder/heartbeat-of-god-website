@@ -81,7 +81,7 @@ export default async function WatchPage() {
               {SERVICE_TIMES.map((s) => (
                 <li key={s.name} className="rounded-3xl border border-white/10 bg-white/[0.04] p-7">
                   <p className="font-headline text-2xl">{s.name}</p>
-                  <p className="mt-2 text-gold-soft">{s.day} · {s.time}</p>
+                  <p className="mt-2 text-gold-soft">{s.day} · {s.time} WAT</p>
                   <p className="mt-2 text-sm text-white/60">{s.note}</p>
                 </li>
               ))}
