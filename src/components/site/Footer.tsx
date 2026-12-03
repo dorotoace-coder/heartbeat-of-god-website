@@ -1,6 +1,8 @@
+"use client";
+import { useClock } from "@/lib/events/useClock";
 import Image from "next/image";
 import Link from "next/link";
-import { currentEvent } from "@/config/currentEvent";
+import { currentEvent, hasEnded } from "@/config/currentEvent";
 import { DESCRIPTION, MINISTRY_EMAIL, SERVICE_TIMES } from "@/lib/site";
 import NewsletterForm from "./NewsletterForm";
 import SocialIcons from "./SocialIcons";
@@ -31,6 +33,7 @@ const columns = [
 ];
 
 export default function Footer() {
+  const now = useClock();
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
@@ -53,7 +56,7 @@ export default function Footer() {
                   <Link href={l.href} className="text-sm text-white/65 transition hover:text-white">{l.label}</Link>
                 </li>
               ))}
-              {c.title === "Take Part" && (
+              {c.title === "Take Part" && !hasEnded(now) && (
                 <li>
                   <a href={currentEvent.registerUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-gold-soft hover:text-gold">
                     {currentEvent.name} — {currentEvent.subtitle} →

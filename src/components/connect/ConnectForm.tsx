@@ -1,11 +1,12 @@
 "use client";
 
+import { useClock } from "@/lib/events/useClock";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { MINISTRY_EMAIL } from "@/lib/site";
-import { currentEvent } from "@/config/currentEvent";
+import { currentEvent, hasEnded } from "@/config/currentEvent";
 import { buttonClass } from "@/components/ui/Button";
 
 const PRAYER_CATEGORIES = ["General", "Healing", "Family", "Work / Business", "Salvation", "Testimony"];
@@ -18,7 +19,7 @@ export const INQUIRY_TYPES = [
   "Testimony Submission",
   "Department Application",
   "Partnership Inquiry",
-  `${currentEvent.name} Registration`,
+  ...(!hasEnded() ? [`${currentEvent.name} Registration`] : []),
   "Event Registration",
   "ILPC 2027 Interest",
   "Media/Sound Inquiry",
@@ -31,6 +32,8 @@ const lbl = "mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-muted
 type Status = "idle" | "sending" | "success" | "error";
 
 export default function ConnectForm({ departments }: { departments: string[] }) {
+  const now = useClock();
+  const inquiryTypes = INQUIRY_TYPES.filter(value => value !== `${currentEvent.name} Registration` || !hasEnded(now));
   const params = useSearchParams();
   const initialType = INQUIRY_TYPES.includes(params.get("type") ?? "") ? (params.get("type") as string) : "General Inquiry";
   const initialDept = departments.includes(params.get("department") ?? "") ? (params.get("department") as string) : departments[0] ?? "";
@@ -90,6 +93,11 @@ export default function ConnectForm({ departments }: { departments: string[] }) 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (type === `${currentEvent.name} Registration` && hasEnded()) {
+      setErrorDetail("That event has finished. Choose General Inquiry if you want to ask about the next gathering.");
+      setStatus("error");
+      return;
+    }
     setStatus("sending");
     setErrorDetail("");
     if (!isSupabaseConfigured) {
@@ -144,7 +152,7 @@ export default function ConnectForm({ departments }: { departments: string[] }) 
       <div>
         <label htmlFor="c-type" className={lbl}>How can we help?</label>
         <select id="c-type" value={type} onChange={(e) => setType(e.target.value)} className={field}>
-          {INQUIRY_TYPES.map((t) => <option key={t}>{t}</option>)}
+          {inquiryTypes.map((t) => <option key={t}>{t}</option>)}
         </select>
       </div>
 

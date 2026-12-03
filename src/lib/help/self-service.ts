@@ -29,6 +29,7 @@ export function helpAnswer(question: string, guides: PulseGuide[], current?: str
   }).filter(g => g.score > 0).sort((a,b) => b.score-a.score);
   const guide = ranked[0]?.guide ?? (recovery ? guides.find(g => g.id===current) : undefined);
   if (guide) return { guide, answer: recovery ? guide.recovery : guide.steps.join(" ") };
+  if (/upload|file|media/.test(text) && /fail|interrupt|retry/.test(text)) return { guide: null, answer: "Keep the original file. Check your connection and select the same file to resume or retry the upload. Confirm it appears in your Media Vault before uploading another copy." };
   if (recovery) return { guide: null, answer: "Keep your entries on screen. Check required fields and your connection. If a save was interrupted, look for the saved entry before retrying the same details." };
   return { guide: null, answer: "I couldn’t match that question to one of your guides. Try the name of the task or choose a guide in Pulse OS Help." };
 }

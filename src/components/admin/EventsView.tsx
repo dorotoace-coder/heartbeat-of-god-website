@@ -1,7 +1,10 @@
 "use client";
+import { offerHelp } from "@/lib/help/proactive";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Calendar, Plus, MapPin, Clock, Users, ArrowRight, MoreVertical, X, Edit3, Trash2, ChevronDown, Megaphone, Loader2 } from "lucide-react";
+import { eventPhase, safeEventLink } from "@/lib/events/lifecycle";
+import { hasEnded, currentEvent } from "@/config/currentEvent";
+import { Calendar, Plus, MapPin, Clock, ArrowRight, MoreVertical, X, Edit3, Trash2, Megaphone, Loader2 } from "lucide-react";
 import { useAdminRole, canPerformAction } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
 import { formatEventDate, eventInputValue, eventInputToIso } from "@/lib/format";
@@ -16,6 +19,9 @@ interface EventItem {
   is_highlighted: boolean;
   recurrence: 'one-time' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
   end_date: string | null;
+  event_ends_at?: string | null;
+  registration_closes_at?: string | null;
+  recap_url?: string | null;
 }
 
 // ─── Event Action Dropdown ───────────────────────────────
@@ -75,11 +81,14 @@ function EventActionDropdown({ onEdit, onDelete }: {
 function EventModal({ event, onClose, onSave, saving }: {
   event: EventItem | null;
   onClose: () => void;
-  onSave: (data: { name: string; event_date: string; location: string; description: string }) => void;
+  onSave: (data: { name: string; event_date: string; location: string; description: string; event_ends_at: string | null; registration_closes_at: string | null; recap_url: string | null }) => void;
   saving: boolean;
 }) {
   const [name, setName] = useState(event?.name || "");
   const [eventDate, setEventDate] = useState(event?.event_date ? eventInputValue(event.event_date) : "");
+  const [finish, setFinish] = useState(event?.event_ends_at ? eventInputValue(event.event_ends_at) : "");
+  const [closes, setCloses] = useState(event?.registration_closes_at ? eventInputValue(event.registration_closes_at) : "");
+  const [recap, setRecap] = useState(event?.recap_url || "");
   const [location, setLocation] = useState(event?.location || "");
   const [description, setDescription] = useState(event?.description || "");
   const [errors, setErrors] = useState<{ name?: string; event_date?: string }>({});
@@ -91,7 +100,12 @@ function EventModal({ event, onClose, onSave, saving }: {
     if (!name.trim()) newErrors.name = "Event name is required.";
     if (!eventDate.trim()) newErrors.event_date = "Date is required.";
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
-    onSave({ name: name.trim(), event_date: eventInputToIso(eventDate), location: location || "TBD", description: description || "" });
+    if (!finish && (!event || event.recurrence === 'one-time')) newErrors.event_date = "Add a finish time so promotion can expire automatically.";
+    if (finish && (!Number.isFinite(Date.parse(eventInputToIso(finish))) || eventInputToIso(finish) <= eventInputToIso(eventDate))) newErrors.event_date = "Finish must be after the start.";
+    if (closes && eventInputToIso(closes) > eventInputToIso(finish || eventDate)) newErrors.event_date = "Registration must close by the finish time.";
+    if (recap && !safeEventLink(recap)) newErrors.event_date = "Use a local page or HTTPS link for the recap.";
+    if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
+    onSave({ name: name.trim(), event_date: eventInputToIso(eventDate), location: location || "TBD", description: description || "", event_ends_at: finish ? eventInputToIso(finish) : null, registration_closes_at: closes ? eventInputToIso(closes) : null, recap_url: recap || null });
   };
 
   return (
@@ -105,7 +119,11 @@ function EventModal({ event, onClose, onSave, saving }: {
           <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={20} /></button>
         </div>
 
-        <div className="px-8 py-6 space-y-5">
+        <div className="max-h-[65dvh] overflow-y-auto px-8 py-6 space-y-5">
+          <p className="text-sm text-slate-600">Times are in Nigeria (WAT). Promotion ends at the finish time. Registration closes at the start unless you choose an earlier or later deadline below.</p>
+          <label className="block text-sm">Finish date and time (WAT)<input aria-label="Finish date and time (WAT)" type="datetime-local" value={finish} onChange={e => setFinish(e.target.value)} className="mt-2 block w-full rounded-xl border p-3" /></label>
+          <label className="block text-sm">Registration closes (optional, WAT)<input type="datetime-local" value={closes} onChange={e => setCloses(e.target.value)} className="mt-2 block w-full rounded-xl border p-3" /></label>
+          <label className="block text-sm">Recap or recording link (optional)<input type="text" value={recap} onChange={e => setRecap(e.target.value)} placeholder="https://… or /media" className="mt-2 block w-full rounded-xl border p-3" /></label>
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Event Name</label>
             <input
@@ -210,6 +228,7 @@ export function EventsView() {
   const role = useAdminRole();
   const canCreate = canPerformAction(role, "events.create");
 
+  const [sourceEvents, setSourceEvents] = useState<EventItem[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -233,6 +252,7 @@ export function EventsView() {
 
       if (error) throw error;
 
+      setSourceEvents(data || []);
       // Generate recurring instances for the next 12 weeks
       const allEvents = generateRecurringEvents(data || [], 12);
 
@@ -247,6 +267,9 @@ export function EventsView() {
         is_highlighted: e.is_highlighted,
         recurrence: e.recurrence,
         end_date: e.end_date || null,
+        event_ends_at: e.event_ends_at,
+        registration_closes_at: e.registration_closes_at,
+        recap_url: e.recap_url,
       })));
     } catch (err) {
       console.error("Failed to load events:", err);
@@ -260,7 +283,7 @@ export function EventsView() {
   useEffect(() => { queueMicrotask(() => { void fetchEvents(); }); }, [fetchEvents]);
 
   // ── Create / Update ────────────────────────────────────
-  const handleSave = async (data: { name: string; event_date: string; location: string; description: string }) => {
+  const handleSave = async (data: { name: string; event_date: string; location: string; description: string; event_ends_at: string | null; registration_closes_at: string | null; recap_url: string | null }) => {
     setSaving(true);
     try {
       if (editingEvent) {
@@ -269,14 +292,14 @@ export function EventsView() {
         const baseId = editingEvent.id.split('_')[0];
         const { error } = await supabase
           .from("events")
-          .update({ name: data.name, event_date: data.event_date, location: data.location, description: data.description })
+          .update(data)
           .eq("id", baseId);
         if (error) throw error;
         showToast(`✓ "${data.name}" updated.`);
       } else {
         const { error } = await supabase
           .from("events")
-          .insert({ name: data.name, event_date: data.event_date, location: data.location, description: data.description });
+          .insert(data);
         if (error) throw error;
         showToast(`✓ "${data.name}" created.`);
       }
@@ -284,6 +307,7 @@ export function EventsView() {
       setEditingEvent(null);
       await fetchEvents();
     } catch (err) {
+      offerHelp("save");
       console.error("Save failed:", err);
       showToast(`⚠ Save failed: ${(err as Error).message || "Unknown error"}`);
     } finally {
@@ -329,6 +353,16 @@ export function EventsView() {
         )}
       </div>
 
+      <section aria-label="Site care" className="rounded-2xl border border-purple-200 bg-white p-5 text-slate-950">
+        <h2 className="text-xl font-semibold">Site care</h2>
+        <p className="mt-2 text-sm">Past events remain in your records. Their registration links and featured promotions stop appearing automatically.</p>
+        {hasEnded() && <p className="mt-3 text-sm">The previous flagship, {currentEvent.name}, is complete. The homepage now uses the next scheduled event or the weekly ministry rhythm.</p>}
+        <ul className="mt-3 space-y-2 text-sm">{sourceEvents.filter(e => e.recurrence === "one-time" && (!e.event_ends_at || eventPhase(e) === "past")).map(e => <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-purple-50 p-3">
+          <span>{e.name}: {!e.event_ends_at ? "finish time needs confirmation" : "completed"}{eventPhase(e) === "past" && !e.recap_url ? " · add a recap when ready" : ""}</span>
+          {canCreate && <button className="min-h-11 underline" onClick={() => { setEditingEvent(e); setModalOpen(true); }}>Review event</button>}
+        </li>)}</ul>
+        {!loading && sourceEvents.length === 0 && <p className="mt-3 text-sm">No event records to review.</p>}
+      </section>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
           <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">Upcoming Schedule</h2>
@@ -360,7 +394,7 @@ export function EventsView() {
                           ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600"
                           : "bg-slate-100 dark:bg-slate-800 text-slate-500"
                         }`}>
-                        {event.is_highlighted ? "Featured" : new Date(event.event_date) > new Date() ? "Upcoming" : "Past"}
+                        {eventPhase(event) === "past" ? "Completed" : eventPhase(event) === "live" ? "Happening now" : event.is_highlighted ? "Featured" : "Upcoming"}
                       </span>
                       <span className="text-xs text-slate-400 font-medium">{formatDate(event.event_date)}</span>
                     </div>

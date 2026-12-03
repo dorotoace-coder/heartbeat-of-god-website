@@ -3,6 +3,7 @@
  * isn't configured or a query fails, it returns an empty/null result so the
  * page can fall back honestly instead of showing placeholders.
  */
+import { eventPhase } from "./events/lifecycle";
 import { supabase, isSupabaseConfigured } from "./supabase";
 
 export type EventRow = {
@@ -10,6 +11,9 @@ export type EventRow = {
   name: string;
   description: string | null;
   event_date: string;
+  event_ends_at?: string | null;
+  registration_closes_at?: string | null;
+  recap_url?: string | null;
   location: string | null;
   image_url: string | null;
   registration_link: string | null;
@@ -39,16 +43,26 @@ export async function getUpcomingEvents(limit = 6): Promise<EventRow[]> {
   try {
     const { data, error } = await supabase
       .from("events")
-      .select("id,name,description,event_date,location,image_url,registration_link,is_highlighted")
-      .gte("event_date", new Date().toISOString())
+      .select("id,name,description,event_date,event_ends_at,registration_closes_at,recap_url,location,image_url,registration_link,is_highlighted")
+      .or(`event_date.gt.${new Date().toISOString()},event_ends_at.gt.${new Date().toISOString()}`)
       .order("event_date", { ascending: true })
       .limit(limit);
     if (error) throw error;
-    return (data as EventRow[]) ?? [];
+    return ((data as EventRow[]) ?? []).filter(event => ["upcoming", "live"].includes(eventPhase(event)));
   } catch (err) {
     console.error("getUpcomingEvents failed:", err);
     return [];
   }
+}
+
+/** Completed events stay available as history, with no registration action. */
+export async function getPastEvents(limit = 6): Promise<EventRow[]> {
+  if (!isSupabaseConfigured) return [];
+  const { data, error } = await supabase.from("events")
+    .select("id,name,description,event_date,event_ends_at,registration_closes_at,recap_url,location,image_url,registration_link,is_highlighted")
+    .lt("event_date", new Date().toISOString()).order("event_date", { ascending: false }).limit(50);
+  if (error) { console.error("Past events could not load"); return []; }
+  return ((data as EventRow[]) ?? []).filter(event => eventPhase(event) === "past").slice(0, limit);
 }
 
 /** Departments as published in seed.sql — shown if the database has none. */

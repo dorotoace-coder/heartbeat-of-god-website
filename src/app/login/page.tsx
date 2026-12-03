@@ -1,5 +1,6 @@
 "use client";
 
+import { offerHelp } from "@/lib/help/proactive";
 import AskH from "@/components/admin/AskH";
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -42,7 +43,14 @@ function LoginContent() {
       if (result.error) throw result.error;
       if (mode === "signin" || result.data.session) router.push(safeCallback(window.location.search));
       else { setSuccess("Your account has been created. Check your email to confirm it, then sign in."); setMode("signin"); }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "We could not complete that request. Please try again."); }
+    } catch (cause) {
+      const code = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
+      setError(code === "invalid_credentials" ? "We couldn’t sign you in. Check your email and password, or choose Forgot password." :
+        code === "email_not_confirmed" ? "Please open your account confirmation email before signing in. Check your spam folder too." :
+        code.includes("rate") ? "Please wait a little before trying again. You can open Ask H for guidance." :
+        cause instanceof Error && cause.message === "Please enter your full name." ? cause.message : "We couldn’t complete sign-in. Check your connection and try again, or open Ask H for guidance.");
+      offerHelp("signin");
+    }
     finally { if (timer) clearTimeout(timer); setLoading(false); }
   }
   return (
@@ -81,6 +89,7 @@ function LoginContent() {
               <button type="button" className={styles.reveal} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} disabled={loading} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
             </div>
             {error && <p role="alert" className={styles.error}>{error}</p>}
+            <div id="h-signin-assistance" />
             {success && <p role="status" className={styles.success}>{success}</p>}
             <button disabled={loading} className={styles.submit}>{loading ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />Please wait…</> : <>{mode === "signin" ? "Sign in" : "Create an account"}<ArrowRight size={18} aria-hidden="true" /></>}</button>
           </form>

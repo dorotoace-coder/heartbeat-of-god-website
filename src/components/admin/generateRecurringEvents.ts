@@ -13,6 +13,9 @@ interface SupabaseEvent {
   is_highlighted: boolean;
   recurrence: 'one-time' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
   end_date: string | null;
+  event_ends_at?: string | null;
+  registration_closes_at?: string | null;
+  recap_url?: string | null;
 }
 
 export interface RecurringEventInstance {
@@ -25,6 +28,9 @@ export interface RecurringEventInstance {
   is_highlighted: boolean;
   recurrence: 'one-time' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
   end_date: string | null;
+  event_ends_at?: string | null;
+  registration_closes_at?: string | null;
+  recap_url?: string | null;
 }
 
 /**
@@ -63,6 +69,8 @@ export function generateRecurringEvents(
           ...event,
           id: `${event.id}_${current.toISOString()}`,
           instance_date: new Date(current),
+          event_ends_at: event.event_ends_at ? new Date(Date.parse(event.event_ends_at) + current.getTime() - startDate.getTime()).toISOString() : null,
+          registration_closes_at: event.registration_closes_at ? new Date(Date.parse(event.registration_closes_at) + current.getTime() - startDate.getTime()).toISOString() : null,
         });
       }
 
