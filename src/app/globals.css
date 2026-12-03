@@ -275,3 +275,54 @@
   .pulse-help { color: #111 !important; }
   .pulse-help button, .pulse-help input { display: none !important; }
 }
+
+/* Depth stays within the ministry workspace and preserves each control's colours. */
+.pulse-workspace {
+  background: radial-gradient(ellipse at 85% 0%, #eee5fa 0%, transparent 42%), #f5f2f7;
+  padding-bottom: 5rem;
+}
+.pulse-workspace :where(section, article, form, details, div).bg-white {
+  box-shadow: 0 10px 28px -20px rgb(46 18 82 / .28), inset 0 1px 0 rgb(255 255 255 / .9);
+}
+.pulse-workspace :where(h1, h2) { letter-spacing: -.025em; text-wrap: balance; }
+.pulse-workspace :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  box-shadow: inset 0 2px 4px rgb(46 18 82 / .045);
+}
+.pulse-workspace :where(input, select, textarea):focus-visible {
+  outline: 2px solid #7b2ff7;
+  outline-offset: 3px;
+}
+.pulse-workspace :where(button, a)[class*="bg-"]:not(:disabled) {
+  box-shadow: 0 3px 0 rgb(46 18 82 / .12), 0 5px 12px -8px rgb(46 18 82 / .3);
+}
+.pulse-workspace :where(button, a):focus-visible, .h-helper:focus-visible {
+  outline: 3px solid #9b72db;
+  outline-offset: 4px;
+}
+.h-helper {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  border: 1px solid rgb(255 255 255 / .65);
+  background: linear-gradient(145deg, #684193, #35154f 75%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .35), 0 4px 0 #231034, 0 10px 24px rgb(46 18 82 / .23);
+}
+.h-helper-orb {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, #fff, #e0c6ff 55%, #a580ce);
+  color: #35154f;
+  box-shadow: inset 0 1px 2px #fff, 0 2px 4px rgb(0 0 0 / .2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .h-helper-welcome { animation: h-welcome 1.25s ease-in-out 3; }
+  .h-helper:hover { transform: translateY(-2px); }
+}
+@keyframes h-welcome {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-7px); }
+  65% { transform: translateY(-2px); }
+}

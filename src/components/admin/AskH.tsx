@@ -37,6 +37,6 @@ export default function AskH({ topic, publicOnly = false }: { topic?: string; pu
   return <aside className="fixed bottom-3 right-3 z-40 flex flex-col items-end print:hidden">
     {open && <HelpPanel topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
     <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
-      onClick={() => setOpen(!open)} className="min-h-11 rounded-full border border-white bg-[#35154f] px-4 font-semibold text-white shadow-lg">Ask H</button>
+      onClick={() => setOpen(!open)} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><span aria-hidden="true" className="h-helper-orb">H</span><span>Ask H</span></button>
   </aside>;
 }

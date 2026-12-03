@@ -69,7 +69,7 @@ function WorkspaceContent() {
     if (!workspace) return <MemberHome name={memberName} accessError={accessError} restricted={!!requested} />;
     return <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       <header className="flex items-center justify-between gap-3">
-        <div><MinistryLogo className="mb-4 h-12 w-auto" /><h1 className="text-xl font-semibold">HBG Pulse OS</h1><details><summary className="min-h-11 cursor-pointer py-2">Workspace menu</summary><a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-purple-900 underline">Open training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-purple-900 underline">My pastoral assignment</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-purple-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-purple-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a></details></div>
+        <div><MinistryLogo className="mb-4 h-6 w-auto" /><h1 className="text-xl font-semibold">HBG Pulse OS</h1><details><summary className="min-h-11 cursor-pointer py-2">Workspace menu</summary><a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-purple-900 underline">Open training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-purple-900 underline">My pastoral assignment</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-purple-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-purple-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a></details></div>
         <button onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
       </header>
       {workspace === "evangelism" && requested === "followup" ? <FollowupBoard /> : requested && requested !== workspace ?
@@ -84,5 +84,5 @@ function WorkspaceContent() {
 }
 
 export default function StaffWorkspace({ marriagesEnabled }: { marriagesEnabled: boolean }) {
-  return <>{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-purple-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-purple-50 px-5 text-sm font-semibold text-purple-950">Marriage &amp; Counselling</a></nav>}<WorkspaceContent /></>;
+  return <div className="pulse-workspace">{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-purple-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-purple-50 px-5 text-sm font-semibold text-purple-950">Marriage &amp; Counselling</a></nav>}<WorkspaceContent /></div>;
 }
