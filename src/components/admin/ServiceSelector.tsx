@@ -1,4 +1,5 @@
 "use client";
+import { workspaceBrand } from "@/lib/workspace-brand";
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -19,13 +20,10 @@ export default function ServiceSelector({ value, onChange, exclude, headcount = 
   useEffect(() => {
     let disposed = false;
     async function load() {
-      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", dateStyle: "short" }).format();
-      const result = headcount ? await supabase.rpc("attendance_service_choices") : await supabase.from("pulse_services").select("id,title,service_date,service_time")
-        .lte("service_date", today)
-        .order("service_date", { ascending: false }).order("service_time", { ascending: false }).limit(60);
+      const result = await supabase.rpc("shared_service_choices");
       if (disposed) return;
       if (result.error) setError(true);
-      else setServices(result.data);
+      else setServices((result.data ?? []).map((service: PulseService) => ({ ...service, recorded: headcount && service.recorded })));
     }
     void load().catch(() => { if (!disposed) setError(true); });
     return () => { disposed = true; };
@@ -42,7 +40,7 @@ export default function ServiceSelector({ value, onChange, exclude, headcount = 
       <select required value={value?.id ?? ""} onChange={(event) =>
         onChange(choices.find((service) => service.id === event.target.value) ?? null)}
         className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-950">
-        <option value="">Choose an Akute service</option>
+        <option value="">Choose a {workspaceBrand.location} service</option>
         {choices.map((service) => <option key={service.id} value={service.id}>
           {service.service_date} · {service.service_time.slice(0, 5)} WAT · {service.title}{service.recorded ? " · Already saved" : ""}
         </option>)}

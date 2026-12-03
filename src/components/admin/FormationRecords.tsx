@@ -6,7 +6,7 @@ import type { LearnerRow } from "@/lib/training/content";
 type Placement = { id: string; learner_id: string; stage: string; assignment: string; review_on: string; mentor_id: string; supervisor_id: string };
 type Note = { id: string; placement_id: string; feedback?: string; next_step?: string; outcome?: string; created_at: string };
 const field = "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white p-3";
-export default function FormationRecords({ learners, isPastor, userId }: { learners: LearnerRow[]; isPastor: boolean; userId: string }) {
+export default function FormationRecords({ learners, isPastor, canApprove, userId }: { learners: LearnerRow[]; isPastor: boolean; canApprove: boolean; userId: string }) {
   const [placements, setPlacements] = useState<Placement[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [reviews, setReviews] = useState<Note[]>([]);
@@ -69,7 +69,7 @@ export default function FormationRecords({ learners, isPastor, userId }: { learn
         <label>Observed service and feedback<textarea name="feedback" minLength={5} maxLength={2000} required className={field}/></label>
         <button disabled={busy} className="min-h-11 rounded-xl border p-3">Save observation</button>
       </form>}
-      {isPastor && <form className="mt-4" onSubmit={e => { const f = new FormData(e.currentTarget); void save(e, "training_formation_reviews", { placement_id: p.id, outcome: f.get("outcome"), next_step: f.get("next_step") }); }}>
+      {canApprove && <form className="mt-4" onSubmit={e => { const f = new FormData(e.currentTarget); void save(e, "training_formation_reviews", { placement_id: p.id, outcome: f.get("outcome"), next_step: f.get("next_step") }); }}>
         <label>Pastoral review<select name="outcome" className={field}><option value="continue">Continue training</option><option value="further_preparation">Further preparation</option><option value="ready_for_consideration">Ready for pastoral consideration</option></select></label>
         <label>Agreed next step<textarea name="next_step" minLength={5} maxLength={2000} required className={field}/></label>
         <button disabled={busy} className="min-h-11 rounded-xl border p-3">Record pastoral review</button>

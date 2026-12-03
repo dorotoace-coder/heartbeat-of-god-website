@@ -1,4 +1,5 @@
 "use client";
+import { workspaceBrand } from "@/lib/workspace-brand";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import PartnershipAdministration from "@/components/partnership/PartnershipAdministration";
@@ -198,7 +199,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
         <label>Payment method<select className={field} value={method} onChange={(event) => setMethod(event.target.value)}>{methods.map((value) =>
           <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
         {needsGiver && <GiverPicker churchId={churchId} value={giverId} onChange={setGiverId} />}
-        <label>Currency<select className={field} name="currency"><option>NGN</option><option>CAD</option></select></label>
+        <label>Currency<select className={field} name="currency" defaultValue={workspaceBrand.defaultCurrency}><option>NGN</option><option>CAD</option></select></label>
         <label>Amount<input className={field} name="amount" type="number" inputMode="decimal" min="0.01" max="999999999999.99" step="0.01" required /></label>
         {method === "cash" ? <>
           <label>First cash counter<input className={field} name="counter1" maxLength={100} required /></label>

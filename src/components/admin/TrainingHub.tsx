@@ -11,6 +11,7 @@ import {
   type ProgressRow,
   type EnrolmentRow,
 } from "@/lib/training/content";
+import { useAccessFlags } from "@/lib/people/useAccessFlags";
 import TrainingReader from "./TrainingReader";
 import TrainingEditor from "./TrainingEditor";
 import TrainingManagement from "./TrainingManagement";
@@ -21,6 +22,7 @@ import { BookOpen, ArrowUpRight, Search } from "lucide-react";
 import { trainingCatalogue } from "@/lib/training/catalogue";
 
 export default function TrainingHub() {
+  const { leadPastor } = useAccessFlags();
   const [rows, setRows] = useState<ModuleRow[]>([]);
   const [learners, setLearners] = useState<LearnerRow[]>([]);
   const [progress, setProgress] = useState<ProgressRow[]>([]);
@@ -141,7 +143,7 @@ export default function TrainingHub() {
       <Link href="/admin?view=help" className="inline-flex min-h-11 items-center rounded-xl border border-purple-200 bg-white px-4 text-sm font-semibold text-purple-950">How to use Pulse OS →</Link>
       {isPastor && <FormationPlan />}
       {isPastor && <WorkerCheckin learners={learners} />}
-      {userId && <FormationRecords learners={learners} isPastor={isPastor} userId={userId} />}
+      {userId && <FormationRecords learners={learners} isPastor={isPastor} canApprove={leadPastor === true} userId={userId} />}
       <header><h1 id="training-title" className="font-serif text-3xl">My training</h1>
         {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
@@ -233,7 +235,7 @@ export default function TrainingHub() {
               <TrainingEditor
                 key={`${row.id}-${row.revision}-${row.updated_at}`}
                 row={row}
-                isPastor={isPastor}
+                isPastor={leadPastor === true}
                 onSaved={() => void load()}
               />
             ) : (
