@@ -1,4 +1,5 @@
 "use client";
+import { offerHelp } from "@/lib/help/proactive";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -168,7 +169,8 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
             setNotice("The database rejected this entry. Check your access and collection details before trying again.");
           } else {
             setRetryRequired(true);
-            setNotice("The save is unverified. Keep this page open and retry the same collection.");
+            offerHelp("save");
+      setNotice("The save is unverified. Keep this page open and retry the same collection.");
           }
           return;
         }
@@ -183,6 +185,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
       onRecorded();
     } catch {
       setRetryRequired(true);
+      offerHelp("save");
       setNotice("The save is unverified. Keep this page open and retry the same collection.");
     } finally {
       setSaving(false);

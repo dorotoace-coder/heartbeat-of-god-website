@@ -1,3 +1,10 @@
+"use client";
+import Link from "next/link";
+import type { EventRow } from "@/lib/data";
+import { eventPhase, registrationOpen, safeEventLink } from "@/lib/events/lifecycle";
+import { usePublicEvents } from "@/lib/events/usePublicEvents";
+import { useClock } from "@/lib/events/useClock";
+import { formatEventDate } from "@/lib/format";
 import Image from "next/image";
 import { CalendarDays, MapPin, Sparkles, User, ArrowUpRight } from "lucide-react";
 import { currentEvent, hasEnded } from "@/config/currentEvent";
@@ -5,8 +12,26 @@ import { buttonClass } from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 
 /** The ministry's current headline programme — content from src/config/currentEvent.ts */
-export default function FeaturedEvent({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
-  const ended = hasEnded();
+export default function FeaturedEvent({ headingLevel = "h2", events = [], archive = false }: { headingLevel?: "h1" | "h2"; events?: EventRow[]; archive?: boolean }) {
+  const now = useClock();
+  const ended = hasEnded(now);
+  const liveEvents = usePublicEvents(events);
+  const eligible = liveEvents.filter(event => ["upcoming", "live"].includes(eventPhase(event, now)));
+  const next = eligible.find(event => event.is_highlighted) ?? eligible[0];
+  const nextLink = next && registrationOpen(next, now) ? safeEventLink(next.registration_link) : null;
+  if (next) return <article className="rounded-3xl border border-white/15 bg-plum p-8 text-white sm:p-12">
+    <p className="text-sm font-semibold text-gold">{eventPhase(next, now) === "live" ? "Happening now" : "Next gathering"}</p>
+    <h2 className="mt-3 font-headline text-4xl">{next.name}</h2>
+    <p className="mt-4">{next.description}</p>
+    <p className="mt-4 text-white/75">{formatEventDate(next.event_date).full} · {formatEventDate(next.event_date).time}</p>
+    {next.location && <p className="mt-2 text-white/75">{next.location}</p>}
+    {nextLink && <a className={buttonClass("gold") + " mt-6"} href={nextLink} target="_blank" rel="noopener noreferrer">Register<span className="sr-only"> for {next.name} (opens in a new tab)</span></a>}
+  </article>;
+  if (ended) return <article className="rounded-3xl border border-white/15 bg-plum p-8 text-white">
+    <h2 className="font-headline text-3xl">{archive ? "Past gathering" : "Gather with us"}</h2>
+    <p className="mt-3 text-white/75">{archive ? `${currentEvent.name} — ${currentEvent.subtitle} took place on ${currentEvent.dateLabel}. Registration is closed.` : "Join our weekly services. New special gatherings will appear here when their dates are confirmed."}</p>
+    <Link href={archive ? "/media" : "/programs"} className="mt-5 inline-flex min-h-11 items-center font-semibold text-gold underline">{archive ? "Explore ministry recordings" : "View our ministry rhythm"}</Link>
+  </article>;
   const H = headingLevel;
   const meta = [
     { Icon: CalendarDays, text: currentEvent.dateLabel },

@@ -1,3 +1,7 @@
+"use client";
+import { usePublicEvents } from "@/lib/events/usePublicEvents";
+import { useClock } from "@/lib/events/useClock";
+import { eventPhase, registrationOpen, safeEventLink } from "@/lib/events/lifecycle";
 import Image from "next/image";
 import { Clock, MapPin, ArrowUpRight, CalendarDays } from "lucide-react";
 import type { EventRow } from "@/lib/data";
@@ -17,24 +21,24 @@ type CardData = {
   href?: string | null;
 };
 
-function fromRow(e: EventRow): CardData {
+function fromRow(e: EventRow, now?: number): CardData {
   const d = formatEventDate(e.event_date);
   return {
     key: e.id,
-    badge: d.short,
+    badge: eventPhase(e, now) === "live" ? "Happening now" : d.short,
     title: e.name,
     body: e.description ?? "",
     when: `${d.full} · ${d.time}`,
     where: e.location ?? undefined,
     image: e.image_url,
-    href: e.registration_link,
+    href: registrationOpen(e, now) ? safeEventLink(e.registration_link) : null,
   };
 }
 
 /** Real fallback built from the published weekly rhythm + the current headline event. */
-function fallbackCards(): CardData[] {
+function fallbackCards(now?: number): CardData[] {
   const cards: CardData[] = [];
-  if (!hasEnded()) {
+  if (!hasEnded(now)) {
     cards.push({
       key: "current",
       badge: currentEvent.dateLabel,
@@ -62,7 +66,10 @@ function safeImage(src?: string | null) {
 }
 
 export default function UpcomingEvents({ events }: { events: EventRow[] }) {
-  const cards = events.length > 0 ? events.slice(0, 3).map(fromRow) : fallbackCards();
+  const now = useClock();
+  const liveEvents = usePublicEvents(events);
+  const eligible = liveEvents.filter(e => ["upcoming", "live"].includes(eventPhase(e, now)));
+  const cards = eligible.length > 0 ? eligible.slice(0, 3).map(e => fromRow(e, now)) : fallbackCards(now);
 
   return (
     <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

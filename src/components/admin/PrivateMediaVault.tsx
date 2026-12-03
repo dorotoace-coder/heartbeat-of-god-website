@@ -1,4 +1,5 @@
 "use client";
+import { offerHelp } from "@/lib/help/proactive";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import * as tus from "tus-js-client";
@@ -150,6 +151,7 @@ export default function PrivateMediaVault() {
       setPage(0);
       setRevision(value => value + 1);
     } catch {
+      offerHelp("upload");
       setStatus("Upload paused or failed. Select the same file to retry, and check your connection.");
     } finally {
       setBusy(false);

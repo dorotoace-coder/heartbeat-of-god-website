@@ -10,11 +10,13 @@ import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { buttonClass } from "@/components/ui/Button";
 import { currentEvent, hasEnded } from "@/config/currentEvent";
-import { getUpcomingEvents } from "@/lib/data";
+import { safeEventLink } from "@/lib/events/lifecycle";
+import { formatEventDate } from "@/lib/format";
+import { getUpcomingEvents, getPastEvents } from "@/lib/data";
 import { cn } from "@/lib/cn";
 import { isPastDay } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 /** currentEvent times are local to the venue (Akute, Nigeria — WAT, UTC+1). */
 function withVenueOffset(iso: string) {
@@ -47,7 +49,7 @@ const ANNUAL_CALENDAR = [
 ];
 
 export default async function ProgramsPage() {
-  const events = await getUpcomingEvents(3);
+  const [events, pastEvents] = await Promise.all([getUpcomingEvents(12), getPastEvents()]);
   const ended = hasEnded();
 
   return (
@@ -63,13 +65,22 @@ export default async function ProgramsPage() {
 
         <Section tone="ink" className="pt-4 md:pt-8" aria-labelledby="flagship">
           <h2 id="flagship" className="sr-only">Flagship event</h2>
-          <FeaturedEvent />
+          <FeaturedEvent events={events} archive />
         </Section>
 
         <Section tone="ivory" aria-labelledby="upcoming-title">
           <SectionHeader id="upcoming-title" eyebrow="Coming Up" title="Upcoming Encounters" />
           <UpcomingEvents events={events} />
         </Section>
+
+        {pastEvents.length > 0 && <Section tone="ivory" aria-labelledby="past-title">
+          <SectionHeader id="past-title" eyebrow="Our journey" title="Past gatherings" />
+          <ul className="grid gap-5 md:grid-cols-2">{pastEvents.map(event => <li key={event.id} className="rounded-2xl border border-line bg-white p-6">
+            <h3 className="font-headline text-2xl">{event.name}</h3>
+            <p className="mt-2 text-sm text-muted">Completed · {formatEventDate(event.event_date).full} · Registration closed</p>
+            {safeEventLink(event.recap_url) && <a className="mt-4 inline-flex min-h-11 items-center font-semibold text-plum underline" href={safeEventLink(event.recap_url)!}>View recap or recording</a>}
+          </li>)}</ul>
+        </Section>}
 
         <Section tone="parchment" aria-labelledby="rhythm-title">
           <SectionHeader id="rhythm-title" eyebrow="Ministry Rhythm" title="Our Core Programs" />

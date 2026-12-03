@@ -1,4 +1,5 @@
 "use client";
+import { offerHelp } from "@/lib/help/proactive";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -89,6 +90,7 @@ export default function ServiceAttendance() {
       const result = await supabase.from("service_attendance").insert(report);
       if (result.error) {
         if (result.error.code === "42501") {
+          offerHelp("save");
           setError("Your account could not record this headcount. Check you are signed in with your Attendance login. Your counts are still here.");
           return;
         }
@@ -112,6 +114,7 @@ export default function ServiceAttendance() {
       setCalendarVersion(v => v + 1);
       setReportsVersion((version) => version + 1);
     } catch {
+      offerHelp("save");
       setError("We could not confirm the save. Your counts are still here. Check your connection and retry.");
     } finally {
       setSaving(false);

@@ -22,7 +22,7 @@ import { DESCRIPTION, FOUNDER, HQ_ADDRESS, MINISTRY_EMAIL, SITE_NAME, SITE_URL, 
 import { pageMetadata } from "@/lib/seo";
 
 // Re-render hourly so the Word of the Day and upcoming events stay current.
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata = {
   ...pageMetadata({
@@ -42,7 +42,7 @@ const pathways = [
 ];
 
 export default async function Home() {
-  const [events, daily] = await Promise.all([getUpcomingEvents(3), getTodaysDailyWord()]);
+  const [events, daily] = await Promise.all([getUpcomingEvents(12), getTodaysDailyWord()]);
   // Today's published Daily Word wins; otherwise the local KJV rotation.
   const local = verseForDate();
   const verse = daily ? { text: daily.scripture_text, reference: daily.scripture_ref } : local;
@@ -80,7 +80,7 @@ export default async function Home() {
         {/* Current headline programme */}
         <Section tone="ink" className="pt-4 md:pt-8" aria-labelledby="featured-event">
           <h2 id="featured-event" className="sr-only">Next gathering</h2>
-          <FeaturedEvent />
+          <FeaturedEvent events={events} />
         </Section>
 
         {/* Word of the Day — today's published Daily Word, else the local KJV rotation */}

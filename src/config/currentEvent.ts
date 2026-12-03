@@ -1,3 +1,4 @@
+import { venueInstant } from "@/lib/events/lifecycle";
 /**
  * The ministry's current headline programme.
  *
@@ -77,5 +78,5 @@ export const currentEvent: MinistryEvent = {
 
 /** True once the event has finished — drives honest past-tense copy. */
 export function hasEnded(now: number = Date.now()): boolean {
-  return now > new Date(currentEvent.endsAt).getTime();
+  return now >= venueInstant(currentEvent.endsAt);
 }
