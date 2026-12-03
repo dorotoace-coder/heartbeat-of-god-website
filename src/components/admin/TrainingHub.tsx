@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import ShareTraining from "./ShareTraining";
 import { supabase } from "@/lib/supabase";
 import {
   hydrateModule,
@@ -23,6 +25,9 @@ import { trainingCatalogue } from "@/lib/training/catalogue";
 
 export default function TrainingHub() {
   const { leadPastor } = useAccessFlags();
+  const router = useRouter();
+  const params = useSearchParams();
+  const requested = params.get("course") ?? "";
   const [rows, setRows] = useState<ModuleRow[]>([]);
   const [learners, setLearners] = useState<LearnerRow[]>([]);
   const [progress, setProgress] = useState<ProgressRow[]>([]);
@@ -30,10 +35,12 @@ export default function TrainingHub() {
   const [editors, setEditors] = useState<string[]>([]);
   const [userId, setUserId] = useState("");
   const [isPastor, setIsPastor] = useState(false);
+  const [libraryReady, setLibraryReady] = useState(false);
   const [status, setStatus] = useState("Opening the training library…");
   const [editing, setEditing] = useState(false);
   const [assistedLearnerId, setAssistedLearnerId] = useState("");
   const load = useCallback(async () => {
+    setLibraryReady(false);
     const clearLibrary = () => { setRows([]); setLearners([]); setProgress([]); setEnrolments([]); setEditors([]); setIsPastor(false); };
     const identity = await supabase.auth.getUser();
     if (!identity.data.user) {
@@ -54,6 +61,7 @@ export default function TrainingHub() {
     }
     if (!access.data?.allowed) {
       clearLibrary();
+      setLibraryReady(true);
       setStatus("Your training enrolment is awaiting a leader’s assignment.");
       return;
     }
@@ -79,6 +87,7 @@ export default function TrainingHub() {
       setStatus("Training could not load. Check your connection and retry.");
       return;
     }
+    setLibraryReady(true);
     setRows(library.data ?? []);
     setLearners(people.data ?? []);
     setProgress(records.data ?? []);
@@ -93,9 +102,12 @@ export default function TrainingHub() {
     return () => window.clearTimeout(initialLoad);
   }, [load]);
   const [query, setQuery] = useState("");
-  const [requested, setSelected] = useState("");
+  function setSelected(id: string) {
+    const query = new URLSearchParams({ view: "training", course: id });
+    router.replace("/admin?" + query.toString(), { scroll: false });
+  }
   const available = trainingCatalogue.filter(m => isPastor || editors.includes(m.id) || rows.some(row => row.id === m.id));
-  const activeModule = available.find(m => m.id === requested) ?? available[0];
+  const activeModule = requested ? available.find(m => m.id === requested) : available[0];
   const selected = activeModule?.id ?? "";
   const candidateRows = rows.filter((r) => r.id === selected);
   const row = editing
@@ -147,6 +159,10 @@ export default function TrainingHub() {
       <header><h1 id="training-title" className="font-serif text-3xl">My training</h1>
         {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
+      {libraryReady && requested && !activeModule && <div role="status" className="rounded-xl border bg-white p-5">
+        <p>This training is unavailable to your account. It may need publication or an assignment from your leader.</p>
+        <button type="button" className="mt-3 min-h-11 underline" onClick={() => router.replace("/admin?view=training")}>Open my available training</button>
+      </div>}
       {activeModule && <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <label className="block rounded-2xl border border-purple-100 bg-white p-4 text-sm font-semibold lg:hidden">
           Choose your training
@@ -222,6 +238,7 @@ export default function TrainingHub() {
               </span>
             </label>
           )}
+          {course && <ShareTraining key={selected} moduleId={selected} title={course.title} />}
           {canEdit && course && (
             <button
               onClick={() => setEditing((v) => !v)}
