@@ -19,13 +19,14 @@ assert.ok(helpSource.includes('controls playsInline preload="none"') && helpSour
 assert.ok(!helpSource.includes('autoPlay') && !helpSource.includes('href="/help/'));
 // Exercise rendered route states without connecting to any account or database.
 function render(workspace,ready,view){
- let call=0;const state=[workspace,ready,'',false];
+ let call=0;const state=[workspace,[],ready,'',false];
  const hooks={...React,useState:()=>[state[call++],()=>{}],useEffect:()=>{}};
  // Routing lives in StaffWorkspace; the admin page only wraps it in Suspense.
  const page={};
  runInNewContext(output('src/components/admin/StaffWorkspace.tsx'),{exports:page,require:(name)=>{
   if(name==='react')return hooks;
   if(name==='next/navigation')return {useSearchParams:()=>({get:()=>view})};
+  if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
   if(name==='@/lib/supabase')return {supabase:{}};
   if(name==='@/lib/people/useAccessFlags')return {useAccessFlags:()=>({treasurySeat:null,pastoralAssignment:false})};
   if(name.startsWith('@/components/')||name.startsWith('./')){
@@ -58,8 +59,10 @@ for (const view of [null, 'treasury', 'media', 'departments']) {
 }
 const home = {};
 runInNewContext(output('src/components/admin/MemberHome.tsx'), {exports:home,require:(name)=>{
+ if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
  if(name==='next/link')return {__esModule:true,default:(props)=>React.createElement('a',props)};
- if(name==='@/lib/supabase')return {supabase:{}};
+ if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
+  if(name==='@/lib/supabase')return {supabase:{}};
  if(name==='@/components/ui/MinistryLogo')return {__esModule:true,default:()=>React.createElement('img',{alt:'HBG'})};
  return require(name);
 }});

@@ -1,4 +1,5 @@
 "use client";
+import { workspaceBrand } from "@/lib/workspace-brand";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -122,7 +123,7 @@ export default function ServiceAttendance() {
   return (
     <section className="mx-auto max-w-3xl space-y-6 text-slate-950">
       <header className="rounded-2xl bg-[#2E1252] p-6 text-white sm:p-8">
-        <p className="text-sm font-semibold text-[#FFC83D]">Akute · West Africa Time</p>
+        <p className="text-sm font-semibold text-[#FFC83D]">{workspaceBrand.location} · West Africa Time</p>
         <h1 className="mt-2 text-3xl font-bold">Service attendance</h1>
         <p className="mt-2 text-white/90">Record one headcount per service.</p>
       </header>

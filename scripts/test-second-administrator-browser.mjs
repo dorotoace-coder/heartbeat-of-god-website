@@ -20,6 +20,7 @@ async function session({ workspace, role, seat, assignment }) {
     const reply = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
     const path = url.pathname;
     if (path === '/auth/v1/user') return reply({ id: uid, aud: 'authenticated', role: 'authenticated', email: 'person@example.test' });
+    if (path.endsWith('/rpc/staff_workspaces')) return reply([workspace]);
     if (path.endsWith('/rpc/staff_workspace')) return reply(workspace);
     if (path.endsWith('/profiles')) return reply({ full_name: 'Example', role });
     if (path.endsWith('/treasury_portal_access')) return reply(seat ? [{ office: 'pastor' }] : []);

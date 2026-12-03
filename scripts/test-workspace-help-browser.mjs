@@ -21,9 +21,10 @@ try {
       const reply=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
       const endpoint=url.pathname.split('/').at(-1);
       if(url.pathname==='/auth/v1/user') return reply(user);
+      if(endpoint==='staff_workspaces') return reply(['attendance']);
       if(endpoint==='staff_workspace') return reply('attendance');
       if(endpoint==='service_attendance_access') return reply({can_submit:true,can_schedule:false,can_correct:false});
-      if(endpoint==='attendance_service_choices') return reply([{...service,recorded:!!stored}]);
+      if(endpoint==='shared_service_choices') return reply([{...service,recorded:!!stored}]);
       if(endpoint==='pulse_help_guides') return reply([{guide}]);
       if(endpoint==='service_attendance') {
         if(request.method()==='POST') {

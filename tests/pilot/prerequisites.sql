@@ -1,0 +1,11 @@
+create table public.treasury_portal_access(user_id uuid primary key, office text);
+create table public.treasury_income(id uuid primary key, entry_date date, service text);
+create table public.pastorate_assignments(user_id uuid primary key,active boolean);
+create table public.events(id uuid default gen_random_uuid(),name text,recurrence text,event_date timestamptz,end_date timestamptz);
+grant select on public.treasury_portal_access,public.pastorate_assignments,public.events to authenticated;
+create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean);
+create table storage.objects(bucket_id text,name text);
+alter table storage.objects enable row level security;
+grant usage on schema storage to authenticated,anon;
+grant select on storage.objects to authenticated,anon;

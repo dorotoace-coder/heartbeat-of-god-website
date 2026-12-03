@@ -1,4 +1,5 @@
 "use client";
+import { workspaceBrand } from "@/lib/workspace-brand";
 
 import MinistryLogo from "@/components/ui/MinistryLogo";
 
@@ -27,6 +28,7 @@ function WorkspaceContent() {
   const params = useSearchParams();
   const requested = params.get("view");
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [identityReady, setIdentityReady] = useState(false);
   const [memberName, setMemberName] = useState("");
   const [accessError, setAccessError] = useState(false);
@@ -48,9 +50,12 @@ function WorkspaceContent() {
       verifiedUser = data.user.id;
       const fullName = data.user.user_metadata?.full_name;
       if (typeof fullName === "string") setMemberName(fullName);
-      const result = await supabase.rpc("staff_workspace");
+      const [result, available] = await Promise.all([
+        supabase.rpc("staff_workspace"), supabase.rpc("staff_workspaces")
+      ]);
       if (!current) return;
-      setAccessError(!!result.error);
+      setAccessError(!!result.error || !!available.error);
+      if (!available.error && Array.isArray(available.data)) setWorkspaces(available.data);
       if (!result.error && ["pastor", "media", "attendance", "treasury", "school", "evangelism"].includes(result.data)) setWorkspace(result.data);
       setIdentityReady(true);
     }
@@ -68,8 +73,17 @@ function WorkspaceContent() {
     if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><a href="/admin" className="mb-5 inline-block min-h-11 text-purple-900 underline">Back to my workspace</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a><TrainingHub /></main>;
     if (!workspace) return <MemberHome name={memberName} accessError={accessError} restricted={!!requested} />;
     return <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
+      {workspaces.length > 1 && <label className="block font-semibold">My department
+        <select className="mt-2 min-h-11 w-full rounded-lg border bg-white p-3" value={workspace} onChange={async event => {
+          const result = await supabase.rpc("choose_staff_workspace", { p_workspace: event.target.value });
+          if (result.error) { setAccessError(true); return; }
+          // Reopen the workspace so all role-bound child state is loaded afresh.
+          window.location.assign(new URL("/admin", window.location.origin));
+        }}>{workspaces.map(item => <option key={item} value={item}>{({media:"Media",attendance:"Attendance",treasury:"Treasury",school:"Foundation School",evangelism:"Evangelism",pastor:"Pastor"})[item]}</option>)}</select>
+        {accessError && <p role="alert">The department could not open. Try choosing it again.</p>}
+      </label>}
       <header className="flex items-center justify-between gap-3">
-        <div><MinistryLogo className="mb-4 h-6 w-auto" /><h1 className="text-xl font-semibold">HBG Pulse OS</h1><details><summary className="min-h-11 cursor-pointer py-2">Workspace menu</summary><a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-purple-900 underline">Open training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-purple-900 underline">My pastoral assignment</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-purple-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-purple-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a></details></div>
+        <div><MinistryLogo className="mb-4 h-6 w-auto" /><h1 className="text-xl font-semibold">{workspaceBrand.name}</h1><details><summary className="min-h-11 cursor-pointer py-2">Workspace menu</summary><a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-purple-900 underline">Open training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-purple-900 underline">My pastoral assignment</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-purple-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-purple-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a></details></div>
         <button onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
       </header>
       {workspace === "evangelism" && requested === "followup" ? <FollowupBoard /> : requested && requested !== workspace ?

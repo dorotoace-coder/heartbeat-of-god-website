@@ -1,0 +1,40 @@
+name: Pulse quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node scripts/test-training.mjs
+      - run: node scripts/test-pulse-help.mjs
+      - run: node --test tests/event-timezone.test.mjs
+      - run: npm run build -- --webpack
+
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/test-pilot-database.sh
+        env:
+          PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
