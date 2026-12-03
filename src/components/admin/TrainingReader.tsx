@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Download, Printer, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { TrainingModule } from "@/lib/training/types";
@@ -17,6 +17,7 @@ export default function TrainingReader({
   progress?: ProgressRow;
   onSaved: () => void;
 }) {
+  const request = useRef<{ id: string; signature: string } | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [panel, setPanel] = useState("lessons");
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -32,22 +33,29 @@ export default function TrainingReader({
     setBusy(true);
     setMessage("");
     try {
-      const { data, error } = await supabase.rpc("training_record", {
+      const payload = {
         p_learner: learner.id,
         p_module: course.id,
         p_revision: course.revision,
         p_lessons: quiz ? (progress?.read_lesson_ids ?? []) : [lesson.id],
         p_answers: quiz ? answers : null,
-      });
+      };
+      const signature = JSON.stringify(payload);
+      if (!request.current || request.current.signature !== signature) request.current = { id: crypto.randomUUID(), signature };
+      const { data, error } = await supabase.rpc("training_record_request", { ...payload, p_request: request.current.id });
       if (error) throw error;
+      request.current = null;
       if (quiz)
         setResult({ correct: data.quiz_correct, total: data.quiz_total });
       setMessage(
         quiz
           ? data.quiz_passed
-            ? "Knowledge check passed. Your leader will review attendance and practical service."
+            ? "Congratulations — you passed the knowledge check! Your leader will review attendance and practical service."
             : "Review the explanations, then try again when ready."
-          : "Reading progress saved.",
+          :
+            course.lessons.every(item => data.read_lesson_ids.includes(item.id))
+              ? "Congratulations — you have completed the reading for this course!"
+              : "Well done — this lesson is completed. Continue when you’re ready.",
       );
       onSaved();
     } catch {

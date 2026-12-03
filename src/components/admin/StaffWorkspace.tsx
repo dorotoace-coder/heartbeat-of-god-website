@@ -6,6 +6,7 @@ import MinistryLogo from "@/components/ui/MinistryLogo";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import WelcomeJourney from "./WelcomeJourney";
 import AskH from "./AskH";
 import TrainingHub from "@/components/admin/TrainingHub";
 import PulseHelp from "@/components/admin/PulseHelp";
@@ -94,7 +95,7 @@ function WorkspaceContent() {
         workspace === "attendance" ? <><ServiceAttendance /><details className="rounded-xl border bg-white p-4"><summary className="min-h-11 cursor-pointer font-semibold">Record a member or first-time visitor</summary><PeopleIntake /></details></> : <TreasurySummary />}
     </main>;
   }
-  return <>{screen()}<AskH topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
+  return <><WelcomeJourney name={memberName} automatic={!requested || requested === "overview"} />{screen()}<AskH topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
 }
 
 export default function StaffWorkspace({ marriagesEnabled }: { marriagesEnabled: boolean }) {

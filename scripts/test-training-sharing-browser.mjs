@@ -33,6 +33,7 @@ try {
    if(url.pathname==='/auth/v1/user')return reply(user);
    if(endpoint==='staff_workspace')return reply('media');
    if(endpoint==='staff_workspaces')return reply(['media']);
+   if(endpoint==='learning_journey_state')return reply({welcomed_at:'2026-12-03',training_emails:false,courses:[{id:'media',title:'Fictional media',revision:1,read:1,lessons:1,quiz_passed:true,approved:true,email_status:'sent'}]});
    if(endpoint==='training_access')return reply({allowed:true,pastor:false});
    if(endpoint==='training_modules')return reply([moduleRow('foundation'),moduleRow('media')]);
    if(endpoint==='pastorate_is_lead')return reply(false);
@@ -46,6 +47,7 @@ try {
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.waitForURL('**/admin?view=training&course=media');
   await expect(page.getByRole('heading',{name:'Fictional media',exact:true})).toBeVisible();
+  await expect(page.getByText('1 of 1 lessons recorded · Course approved — congratulations!',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Share training link',exact:true}).click();
   await expect(page.getByText('Training link copied. Paste it into your message.',{exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>window.sharedTrainingLink),base+'/admin?view=training&course=media');
