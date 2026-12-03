@@ -335,15 +335,15 @@ export default function TreasurySummary() {
         <h1 className="text-3xl font-bold">Treasury</h1>
         <p className="mt-2 text-white/90">Collections, confirmation, bank deposits and monthly totals</p>
       </header>
-      {status === "ready" && <PartnershipAdministration />}
       {status === "ready" && churchId && <RecordCollection churchId={churchId} onRecorded={reload} />}
-      {status === "ready" && <PendingCollections refresh={refresh} onConfirmed={reload} />}
-      {status === "ready" && <ServiceCollections refresh={refresh} onChanged={reload} />}
-      {status === "ready" && churchId && <CashDeposits churchId={churchId} revision={refresh} onChanged={reload} />}
+      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Review pending collections</summary><PendingCollections refresh={refresh} onConfirmed={reload} /></details>}
+      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Find a saved collection</summary><ServiceCollections refresh={refresh} onChanged={reload} /></details>}
+      {status === "ready" && churchId && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Cash sent to the bank</summary><CashDeposits churchId={churchId} revision={refresh} onChanged={reload} /></details>}
+      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Partnership administration</summary><PartnershipAdministration /></details>}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7">
         {status === "loading" && <p role="status">Checking Treasury access…</p>}
         {status === "denied" && <p>Treasury access is limited to the Pastor and Treasury Leader.</p>}
-        {status === "error" && <p role="alert">Treasury could not load. Refresh the page or contact your administrator.</p>}
+        {status === "error" && <p role="alert">Treasury could not load. <button type="button" className="underline" onClick={reload}>Try again</button></p>}
         {status === "ready" && rows.length === 0 && <p>No monthly totals are available yet.</p>}
         {status === "ready" && rows.length > 0 && (
           <>

@@ -89,11 +89,14 @@ export default function PastorDashboard() {
           <button className="min-h-11 rounded-lg border border-purple-200 px-4 text-sm text-purple-950"
             onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
         </div>
+        <details key={view} className="mx-auto mt-3 max-w-7xl">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Workspace menu · {menu.find(([id]) => id===view)?.[1] ?? "Overview"}</summary>
         <nav aria-label="Pastor workspaces" className="mx-auto mt-4 flex max-w-7xl flex-wrap gap-2">
           {menu.map(([id, label]) => <Link key={id} href={id === "overview" ? "/admin" : `/admin?view=${id}`}
             aria-current={view === id ? "page" : undefined}
             className={`rounded-full px-3 py-2 text-sm font-medium transition ${view === id ? "bg-[#2e1252] text-white" : "bg-purple-50 text-purple-950 hover:bg-purple-100"}`}>{label}</Link>)}
         </nav>
+        </details>
       </header>
       <main id="main-content" className="mx-auto max-w-7xl p-4 sm:p-8">{content()}</main>
     </div>

@@ -35,6 +35,7 @@ try {
   // The Pastor with the Treasury seat keeps Treasury.
   let { context, page } = await session({ workspace: 'pastor', role: 'owner', seat: true });
   await page.goto(base + '/admin');
+  await page.getByText(/^Workspace menu/).first().click();
   await expect(menu(page).getByRole('link', { name: 'Treasury' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Treasury', exact: true }).first()).toBeVisible();
   await context.close();
@@ -42,6 +43,7 @@ try {
   // A second administrator opens the same workspace without any Treasury entry.
   ({ context, page } = await session({ workspace: 'pastor', role: 'owner', seat: false }));
   await page.goto(base + '/admin');
+  await page.getByText(/^Workspace menu/).first().click();
   await expect(menu(page).getByRole('link', { name: 'People' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Pastorate' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Treasury' })).toHaveCount(0);
@@ -56,6 +58,7 @@ try {
   // A Media worker with a pastoral assignment can find it; one without cannot.
   ({ context, page } = await session({ workspace: 'media', role: 'leader', seat: false, assignment: true }));
   await page.goto(base + '/admin');
+  await page.getByText(/^Workspace menu/).first().click();
   const link = page.getByRole('link', { name: 'My pastoral assignment' });
   await expect(link).toBeVisible();
   assert.equal(await link.getAttribute('href'), '/admin?view=pastorate');
@@ -64,6 +67,7 @@ try {
   await context.close();
   ({ context, page } = await session({ workspace: 'media', role: 'leader', seat: false, assignment: false }));
   await page.goto(base + '/admin');
+  await page.getByText(/^Workspace menu/).first().click();
   await page.getByRole('link', { name: 'Open training' }).waitFor();
   assert.equal(await page.getByRole('link', { name: 'My pastoral assignment' }).count(), 0);
   await context.close();

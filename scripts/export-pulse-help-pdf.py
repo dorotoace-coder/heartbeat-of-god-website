@@ -11,8 +11,8 @@ from reportlab.lib.colors import HexColor
 from pypdf import PdfReader
 parser=argparse.ArgumentParser(description='Export the verified Pulse OS guide data as printable PDFs.')
 parser.add_argument('--data', required=True, type=Path)
-parser.add_argument('--output', default=Path('public/help'), type=Path)
-parser.add_argument('--poster', default=Path('public/help/pulse-os-overview.png'), type=Path)
+parser.add_argument('--output', required=True, type=Path)
+parser.add_argument('--poster', required=True, type=Path)
 args=parser.parse_args()
 out=args.output
 out.mkdir(parents=True, exist_ok=True)

@@ -24,7 +24,7 @@ select public.training_assign_editor('33333333-3333-4333-8333-333333333333','wor
 set request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 select public.test_assert((select count(*)=1 from public.training_learners),'learner sees only own identity');
 select public.test_assert((select count(*)=2 from public.training_enrolments),'learner sees own enrolments');
-select public.test_assert((select count(*)=13 from public.training_modules),'learner may explore all published departments');
+select public.test_assert((select count(*)=2 and bool_and(id in ('foundation','worship')) from public.training_modules),'learner can read only the two assigned modules');
 select public.test_error('update public.training_progress set approved_at=now()','permission denied');
 select public.test_error($q$select public.training_review(current_setting('test.learner')::uuid,'foundation',1,true,true,'Pretend evidence')$q$,'Assigned reviewer access required');
 select public.training_record(current_setting('test.learner')::uuid,'foundation',1,array['invented'],null);

@@ -330,8 +330,8 @@ export default function PrivateMediaVault() {
       {more && <button onClick={() => setPage(page + 1)}>More files</button>}
     </div>
 
-    <div className="space-y-4 border-t pt-5">
-      <h2 className="text-xl font-semibold">Large videos</h2>
+    <details className="space-y-4 border-t pt-5">
+      <summary className="min-h-11 cursor-pointer font-semibold">Large videos · over 50 MB</summary>
       <p className="text-sm text-slate-600">For raw videos over 50 MB. Upload the video to the shared Google Drive folder, then use Share, Copy link and paste it here. Only people the folder is shared with can open it. Move originals to the archive drive once edited.</p>
       <form onSubmit={addLink} className="grid gap-3 rounded-xl bg-purple-50 p-3">
         <label className="grid gap-1">Google Drive link<input className="w-full rounded-lg border bg-white p-2" name="url" type="url" inputMode="url" maxLength={500} placeholder="https://drive.google.com/file/d/…" required /></label>
@@ -355,6 +355,6 @@ export default function PrivateMediaVault() {
         {linkPage > 0 && <button onClick={() => setLinkPage(linkPage - 1)}>Newer videos</button>}
         {moreLinks && <button onClick={() => setLinkPage(linkPage + 1)}>Older videos</button>}
       </div>
-    </div>
+    </details>
   </section>;
 }
