@@ -23,9 +23,9 @@ export default async function ConnectPage() {
           title="Connect With Us"
           intro="Whether you have a testimony, a prayer request, or you’re ready to serve in a department, we’re here to listen and guide."
         />
-        <section className="bg-ivory px-5 pb-24 sm:px-8">
-          <div className="mx-auto -mt-12 grid max-w-6xl gap-8 lg:grid-cols-[1fr_1.7fr]">
-            <aside className="order-2 space-y-6 lg:order-1">
+        <section className="bg-ivory px-5 pt-10 pb-24 sm:px-8 sm:pt-12">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+            <aside className="order-2 min-w-0 space-y-6 lg:order-1">
               <div className="rounded-[2rem] bg-plum p-8 text-white">
                 <h2 className="font-headline text-2xl">Ministry Channels</h2>
                 <ul className="mt-8 space-y-6 text-sm">
@@ -48,7 +48,7 @@ export default async function ConnectPage() {
                   <li className="flex gap-4">
                     <MapPin size={20} className="mt-0.5 shrink-0 text-gold" aria-hidden />
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">Global Headquarters</p>
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">Lagos office</p>
                       <address className="mt-1 not-italic leading-relaxed text-white">{HQ_ADDRESS[0]}<br />{HQ_ADDRESS[1]}</address>
                     </div>
                   </li>
@@ -59,7 +59,7 @@ export default async function ConnectPage() {
                 <h2 className="font-headline text-2xl text-text">Service Times</h2>
                 <ul className="mt-5 space-y-3 text-sm">
                   {SERVICE_TIMES.map((s) => (
-                    <li key={s.name} className="flex justify-between gap-4 border-b border-line pb-3 last:border-0">
+                    <li key={s.name} className="flex flex-col gap-1 border-b border-line pb-3 last:border-0 sm:flex-row sm:justify-between sm:gap-4">
                       <span className="text-text">{s.name}</span>
                       <span className="whitespace-nowrap font-semibold text-gold-deep">{s.day.replace(/s$/, "")} · {s.time} WAT</span>
                     </li>
@@ -82,7 +82,7 @@ export default async function ConnectPage() {
               </figure>
             </aside>
 
-            <div className="order-1 rounded-[2rem] border border-line bg-white p-7 shadow-[0_40px_90px_-50px_rgba(27,20,36,0.55)] sm:p-10 lg:order-2 lg:p-12">
+            <div className="order-1 min-w-0 rounded-[2rem] border border-line bg-white p-7 shadow-[0_40px_90px_-50px_rgba(27,20,36,0.55)] sm:p-10 lg:order-2 lg:p-12">
               <h2 className="sr-only">Send us a message</h2>
               <Suspense fallback={<div className="h-[560px] animate-pulse rounded-2xl bg-ivory" aria-label="Loading form" />}>
                 <ConnectForm departments={departments} />
