@@ -16,6 +16,12 @@ class SiteCareTests(unittest.TestCase):
         self.assertTrue(result['/'])
         self.assertFalse(result['/login'])
         self.assertTrue(result['/programs'])
+    def test_login_client_shell_is_healthy(self):
+        response=MagicMock()
+        response.__enter__.return_value=response
+        response.status=200
+        response.read.return_value=b'Heartbeat Programs Opening sign in'
+        self.assertTrue(all(monitor.check_pages('https://example.test',lambda *a,**kw:response).values()))
     def test_network_failure_is_not_a_clean_report(self):
         def unavailable(*a,**kw): raise OSError('offline')
         self.assertFalse(any(monitor.check_pages('https://example.test',unavailable).values()))
