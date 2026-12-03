@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import LearningProgress from "./LearningProgress";
 import ShareTraining from "./ShareTraining";
 import { supabase } from "@/lib/supabase";
 import {
@@ -163,6 +164,7 @@ export default function TrainingHub() {
         <p>This training is unavailable to your account. It may need publication or an assignment from your leader.</p>
         <button type="button" className="mt-3 min-h-11 underline" onClick={() => router.replace("/admin?view=training")}>Open my available training</button>
       </div>}
+      <LearningProgress key={progress.map(item => [item.module_id,item.revision,item.read_lesson_ids.length,item.quiz_passed,item.quiz_attempts,item.approved_at].join(":")).join(",")} />
       {activeModule && <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <label className="block rounded-2xl border border-purple-100 bg-white p-4 text-sm font-semibold lg:hidden">
           Choose your training
