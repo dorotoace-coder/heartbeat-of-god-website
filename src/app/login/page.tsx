@@ -1,5 +1,6 @@
 "use client";
 
+import AskH from "@/components/admin/AskH";
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -89,6 +90,7 @@ function LoginContent() {
           <p className={styles.accessNote}>{profileGuidance}</p>
         </div>
       </section>
+      <AskH publicOnly />
       <footer className={styles.footer}><span>HEARTBEAT OF GOD</span><span>Faith. Community. Purpose.</span></footer>
     </main>
   );

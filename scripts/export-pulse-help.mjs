@@ -1,11 +1,13 @@
+// Prepare the private authoring pack. Pass its directory explicitly to avoid web output.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { resolve, join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
-const exports = {};
-runInNewContext(ts.transpileModule(readFileSync('src/lib/help/guides.ts', 'utf8'), {
-  compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022},
-}).outputText, {exports, require: createRequire(import.meta.url)});
-writeFileSync('public/help/pulse-os-tutorial-source.txt', exports.videoSourcePack());
-if (process.env.HELP_DATA_OUTPUT) writeFileSync(process.env.HELP_DATA_OUTPUT, JSON.stringify({edition:exports.guideEdition,start:exports.startSteps,guides:exports.pulseGuides},null,2));
-console.log(`Exported ${exports.pulseGuides.length} guides and ${exports.pulseGuides.filter(guide=>guide.narration).length} video scripts.`);
+const root=resolve(process.argv[2] ?? '.');
+if(root.startsWith(process.cwd()+'/') || root===process.cwd()) throw Error('Choose the private pack directory outside the checkout.');
+const library={};
+runInNewContext(ts.transpileModule(readFileSync(join(root,'guides-source.ts'),'utf8'),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
+}).outputText,{exports:library});
+writeFileSync(join(root,'guides.json'),JSON.stringify({edition:library.guideEdition,start:library.startSteps,guides:library.pulseGuides},null,2));
+writeFileSync(join(root,'assets/pulse-os-tutorial-source.txt'),library.videoSourcePack());

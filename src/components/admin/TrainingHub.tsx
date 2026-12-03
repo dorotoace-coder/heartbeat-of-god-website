@@ -17,7 +17,7 @@ import TrainingManagement from "./TrainingManagement";
 import FormationPlan from "./FormationPlan";
 import WorkerCheckin from "./WorkerCheckin";
 import FormationRecords from "./FormationRecords";
-import { BookOpen, ArrowUpRight, Layers3, Search } from "lucide-react";
+import { BookOpen, ArrowUpRight, Search } from "lucide-react";
 import { trainingCatalogue } from "@/lib/training/catalogue";
 
 export default function TrainingHub() {
@@ -32,8 +32,10 @@ export default function TrainingHub() {
   const [editing, setEditing] = useState(false);
   const [assistedLearnerId, setAssistedLearnerId] = useState("");
   const load = useCallback(async () => {
+    const clearLibrary = () => { setRows([]); setLearners([]); setProgress([]); setEnrolments([]); setEditors([]); setIsPastor(false); };
     const identity = await supabase.auth.getUser();
     if (!identity.data.user) {
+      clearLibrary(); setUserId("");
       setStatus(
         "Sign in with your existing Pulse OS account to open training.",
       );
@@ -42,12 +44,14 @@ export default function TrainingHub() {
     setUserId(identity.data.user.id);
     const access = await supabase.rpc("training_access");
     if (access.error) {
+      clearLibrary();
       setStatus(
         "The training library is not connected yet. No progress has been recorded.",
       );
       return;
     }
     if (!access.data?.allowed) {
+      clearLibrary();
       setStatus("Your training enrolment is awaiting a leader’s assignment.");
       return;
     }
@@ -69,6 +73,7 @@ export default function TrainingHub() {
     if (
       [library, people, records, assignments, editorRows].some((r) => r.error)
     ) {
+      clearLibrary();
       setStatus("Training could not load. Check your connection and retry.");
       return;
     }
@@ -78,7 +83,7 @@ export default function TrainingHub() {
     setEnrolments(assignments.data ?? []);
     setEditors((editorRows.data ?? []).map((r) => r.module_id));
     setStatus(
-      library.data?.length ? "" : "No curriculum has been published yet.",
+      library.data?.length ? "" : "No lessons are available for your assignments yet. Published lessons will appear here.",
     );
   }, []);
   useEffect(() => {
@@ -86,8 +91,10 @@ export default function TrainingHub() {
     return () => window.clearTimeout(initialLoad);
   }, [load]);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string>("foundation");
-  const activeModule = trainingCatalogue.find((m) => m.id === selected)!;
+  const [requested, setSelected] = useState("");
+  const available = trainingCatalogue.filter(m => isPastor || editors.includes(m.id) || rows.some(row => row.id === m.id));
+  const activeModule = available.find(m => m.id === requested) ?? available[0];
+  const selected = activeModule?.id ?? "";
   const candidateRows = rows.filter((r) => r.id === selected);
   const row = editing
     ? (candidateRows.find(
@@ -123,7 +130,7 @@ export default function TrainingHub() {
   const recordingLearner =
     assistedLearners.find((l) => l.id === assistedLearnerId) ??
     (ownEnrolment ? ownLearner : undefined);
-  const filtered = trainingCatalogue.filter((m) =>
+  const filtered = available.filter((m) =>
     `${m.title} ${m.summary}`.toLowerCase().includes(query.toLowerCase()),
   );
   return (
@@ -135,41 +142,10 @@ export default function TrainingHub() {
       {isPastor && <FormationPlan />}
       {isPastor && <WorkerCheckin learners={learners} />}
       {userId && <FormationRecords learners={learners} isPastor={isPastor} userId={userId} />}
-      <header className="relative overflow-hidden rounded-[2rem] bg-[#2e1252] p-7 text-white shadow-xl shadow-purple-950/10 sm:p-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-20 h-80 w-80 rounded-full border-[35px] border-white/10 shadow-[inset_0_0_70px_#7b2ff7,0_0_80px_#7b2ff755]"
-        />
-        <div className="relative max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[.22em] text-purple-200">
-            HBG · Formation & Service
-          </p>
-          <h1
-            id="training-title"
-            className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl"
-          >
-            Grow in the Word.
-            <br />
-            Serve with purpose.
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-purple-100">
-            A shared place to learn, practise and grow into faithful service.
-            Begin with Foundation School, then explore your department.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3 text-sm">
-            <span className="rounded-full border border-white/20 px-4 py-2">
-              Win Souls
-            </span>
-            <span className="rounded-full border border-white/20 px-4 py-2">
-              Build Believers
-            </span>
-            <span className="rounded-full border border-white/20 px-4 py-2">
-              Send Lights
-            </span>
-          </div>
-        </div>
+      <header><h1 id="training-title" className="font-serif text-3xl">My training</h1>
+        {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
-      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      {activeModule && <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <label className="block rounded-2xl border border-purple-100 bg-white p-4 text-sm font-semibold lg:hidden">
           Choose your training
           <select
@@ -181,7 +157,7 @@ export default function TrainingHub() {
             }}
             className="mt-2 min-h-12 w-full rounded-xl border border-purple-200 p-3 text-base"
           >
-            {trainingCatalogue.map((m) => (
+            {available.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.title}
               </option>
@@ -223,14 +199,6 @@ export default function TrainingHub() {
           )}
         </aside>
         <article className="min-w-0 rounded-3xl border border-purple-100 bg-white p-7 sm:p-10">
-          {status && (
-            <p
-              role="status"
-              className="mb-5 rounded-xl bg-purple-50 p-4 text-sm leading-6"
-            >
-              {status}
-            </p>
-          )}
           {canReview && assistedLearners.length > 0 && (
             <label className="mb-5 block text-sm font-medium">
               In-person learner register
@@ -303,20 +271,6 @@ export default function TrainingHub() {
               <p className="mt-4 text-lg leading-relaxed text-slate-600">
                 {activeModule.summary}
               </p>
-              <div className="mt-8 rounded-2xl bg-[#f8f5fc] p-5">
-                <h3 className="flex items-center gap-2 font-semibold">
-                  <Layers3 size={18} aria-hidden="true" />
-                  Your learning pathway
-                </h3>
-                <ol className="mt-4 grid gap-3 text-sm text-slate-700">
-                  <li>1. Read the lessons and reflect on Scripture.</li>
-                  <li>2. Practise the scripts and service scenarios.</li>
-                  <li>3. Complete the knowledge check.</li>
-                  <li>
-                    4. Receive attendance and practical assessment approval.
-                  </li>
-                </ol>
-              </div>
             </>
           )}
           {(canReview || isPastor) && (
@@ -331,7 +285,7 @@ export default function TrainingHub() {
             />
           )}
         </article>
-      </div>
+      </div>}
     </section>
   );
 }
