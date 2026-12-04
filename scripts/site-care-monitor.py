@@ -14,7 +14,7 @@ import urllib.request
 
 def check_pages(origin, opener=urllib.request.urlopen):
     results = {}
-    for path, expected in [("/", "Heartbeat"), ("/login", "PulseOS"), ("/programs", "Programs")]:
+    for path, expected in [("/", "Heartbeat"), ("/login", "Opening sign in"), ("/programs", "Programs")]:
         try:
             with opener(urllib.request.Request(origin + path, headers={"User-Agent": "MinistrySiteCare/1.0"}), timeout=20) as response:
                 text = response.read(2_000_000).decode("utf-8", errors="replace")
