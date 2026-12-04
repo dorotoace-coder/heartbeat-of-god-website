@@ -1,4 +1,5 @@
-import { Youtube, Video, Radio, CalendarClock } from "lucide-react";
+import ZoomJoinButton from "@/components/site/ZoomJoinButton";
+import { Youtube, Radio, CalendarClock } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Eyebrow } from "@/components/ui/Section";
@@ -53,9 +54,7 @@ export default async function WatchPage() {
             <a href={SOCIALS.youtubeLive} target="_blank" rel="noopener noreferrer" className={buttonClass("gold")}>
               <Youtube size={18} aria-hidden /> Watch on YouTube<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a href="/live" className={buttonClass("ghost-light")}>
-              <Video size={18} aria-hidden /> Join Live Church
-            </a>
+            <ZoomJoinButton />
             <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer" className={buttonClass("ghost-light")}>
               <Radio size={18} aria-hidden /> Subscribe to @HBG_tv<span className="sr-only"> (opens in a new tab)</span>
             </a>
