@@ -422,7 +422,7 @@ export default function LiveMarriageWorkspace() {
     <div className={s.shell}>
       <header className={s.header}>
         <div className={s.brand}>
-          <MinistryLogo className="h-12 w-auto" />
+          <MinistryLogo />
           <div>
             <strong>Heartbeat Marriages</strong>
             <p>Marriage & Counselling</p>

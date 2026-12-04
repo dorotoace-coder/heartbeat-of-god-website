@@ -7,7 +7,7 @@
 .banner { background:#302044; color:#fff; padding:10px 24px; text-align:center; font-size:12px; letter-spacing:.02em; }
 .header { padding:22px 36px; background:#fff; border-bottom:1px solid #e7e0ed; display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .brand { display:flex; align-items:center; gap:18px; }
-.brand img { width:100px; height:auto; }
+.brand img { width:auto; height:var(--ministry-logo-height); }
 .brand strong { font-family:var(--font-newsreader),Georgia,serif; font-size:25px; }
 .muted { color:var(--muted); line-height:1.7; }
 .kicker { font-size:11px; text-transform:uppercase; letter-spacing:.17em; font-weight:750; color:#7c599b; margin-bottom:10px; }
