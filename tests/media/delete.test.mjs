@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+const exports={};
+runInNewContext(ts.transpileModule(readFileSync('src/lib/media-delete.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports});
+const client=result=>({from(table){assert.equal(table,'sermons');return {delete(){return {eq(column,id){assert.equal(column,'id');assert.equal(id,'video');return {select(columns){assert.equal(columns,'id');return Promise.resolve(result);}};}};}};}});
+await exports.deleteSermon(client({data:[{id:'video'}],error:null}),'video');
+for(const data of [[],null,[{id:'different'}]])await assert.rejects(exports.deleteSermon(client({data,error:null}),'video'),/No video was deleted/);
+await assert.rejects(exports.deleteSermon(client({data:null,error:{code:'23503'}}),'video'),/featured video/);
+await assert.rejects(exports.deleteSermon(client({data:null,error:{code:'42501'}}),'video'),/could not be deleted/);
+await assert.rejects(exports.deleteSermon({from(){throw new Error('Network offline');}},'video'),/Network offline/);
+console.log('PASS confirmed deletion, silent zero-row denial, missing record, wrong response, dependency and request failures');
