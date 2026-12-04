@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Video, Play, Upload, MoreVertical, Eye, Share2, Trash2, X, Edit3, ChevronDown, Link2, CheckCircle, Loader2 } from "lucide-react";
 import { useAdminRole, canPerformAction } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
+import { deleteSermon } from "@/lib/media-delete";
 
 interface MediaItem {
   id: string;
@@ -21,7 +22,8 @@ interface MediaItem {
 const CATEGORY_OPTIONS = ["General", "Spiritual Growth", "The Holy Spirit", "Evangelism", "Prayer", "Worship", "Teaching", "Testimony"];
 
 // ─── Media Action Dropdown ───────────────────────────────
-function MediaActionDropdown({ onEdit, onDelete }: {
+function MediaActionDropdown({ onEdit, onDelete, deleting }: {
+  deleting: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -56,9 +58,9 @@ function MediaActionDropdown({ onEdit, onDelete }: {
           {canDel && (
             <>
               <div className="border-t border-slate-100 dark:border-slate-800" />
-              <button onClick={() => { onDelete(); setOpen(false); }}
+              <button disabled={deleting} onClick={() => { onDelete(); setOpen(false); }}
                 className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-              ><Trash2 size={14} />Delete</button>
+              ><Trash2 size={14} />{deleting ? "Deleting…" : "Delete"}</button>
             </>
           )}
         </div>
@@ -223,6 +225,8 @@ export function MediaView() {
   const canUpload = canPerformAction(role, "media.upload");
   const canDelete = canPerformAction(role, "media.delete");
 
+  const deletingRef = useRef(new Set<string>());
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -305,15 +309,23 @@ export function MediaView() {
 
   // ── Delete ─────────────────────────────────────────────
   const handleDelete = async (id: string) => {
+    if (!canDelete || deletingRef.current.has(id)) return;
+    const item = media.find(m => m.id === id);
+    if (!item || !window.confirm(`Remove "${item.title}" from the ministry media library? This does not delete the original video from YouTube or storage.`)) return;
+    deletingRef.current.add(id);
+    setDeletingIds(new Set(deletingRef.current));
     try {
-      const item = media.find(m => m.id === id);
-      const { error } = await supabase.from("sermons").delete().eq("id", id);
-      if (error) throw error;
-      showToast(`"${item?.title}" deleted.`);
-      await fetchMedia();
+      await deleteSermon(supabase, id);
+      setMedia(items => items.filter(m => m.id !== id));
+      if (playingItem?.id === id) setPlayingItem(null);
+      if (shareItem?.id === id) setShareItem(null);
+      showToast(`"${item.title}" deleted from the media library.`);
     } catch (err) {
       console.error("Delete failed:", err);
-      showToast(`⚠ Delete failed: ${(err as Error).message || "Unknown error"}`);
+      showToast(`⚠ ${(err as Error).message || "The video could not be deleted. Please retry."}`);
+    } finally {
+      deletingRef.current.delete(id);
+      setDeletingIds(new Set(deletingRef.current));
     }
   };
 
@@ -377,6 +389,7 @@ export function MediaView() {
                       {item.title}
                     </h3>
                     <MediaActionDropdown
+                      deleting={deletingIds.has(item.id)}
                       onEdit={() => { setEditingItem(item); setModalOpen(true); }}
                       onDelete={() => handleDelete(item.id)}
                     />
@@ -389,7 +402,7 @@ export function MediaView() {
                     <div className="flex items-center gap-3">
                        <button onClick={() => setShareItem(item)} className="hover:text-blue-500 transition-colors"><Share2 size={14} /></button>
                        {canDelete && (
-                         <button onClick={() => handleDelete(item.id)} className="hover:text-red-500 transition-colors"><Trash2 size={14} /></button>
+                         <button disabled={deletingIds.has(item.id)} aria-label={`Delete ${item.title}`} onClick={() => handleDelete(item.id)} className="hover:text-red-500 transition-colors disabled:opacity-50">{deletingIds.has(item.id) ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}</button>
                        )}
                     </div>
                  </div>
