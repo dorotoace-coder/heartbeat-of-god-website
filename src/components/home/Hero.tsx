@@ -1,3 +1,4 @@
+import ZoomJoinButton from "@/components/site/ZoomJoinButton";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
@@ -61,6 +62,7 @@ export default function Hero() {
             <Link href="/watch" className={buttonClass("gold")}>
               <Play size={17} fill="currentColor" aria-hidden /> Watch Live
             </Link>
+            <ZoomJoinButton />
             <Link href="/give" className={buttonClass("ghost-light")}>Give Now</Link>
             <Link href="/login?mode=signup&amp;callbackUrl=%2Fadmin%3Fview%3Dprofile" className="group ml-1 inline-flex items-center gap-2 px-2 py-3 text-sm font-semibold text-white/80 hover:text-white">
               Create your member profile <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
