@@ -24,7 +24,7 @@ export default function ZoomJoinButton() {
   if (status === "inactive") return null;
   return <a href={status === "active" ? "/live/join" : "/live"}
     target={status === "active" ? "_blank" : undefined} rel="noopener noreferrer"
-    className={buttonClass("ghost-light")}>
+    className={buttonClass("zoom")}>
     <Video size={18} aria-hidden />{status === "active" ? "Join live on Zoom" : "Upcoming Zoom service"}
     {status === "active" && <span className="sr-only"> (opens Zoom in a new tab)</span>}
   </a>;
