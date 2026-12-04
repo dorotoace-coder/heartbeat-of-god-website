@@ -1,0 +1,36 @@
+reset role;
+select public.test_assert(not has_function_privilege('anon','public.site_care_begin()','execute'),'anonymous callers cannot start checks');
+select public.test_assert(not has_function_privilege('authenticated','public.site_care_complete(bigint,uuid,jsonb)','execute'),'ordinary accounts cannot change monitor status');
+select public.test_assert(not has_function_privilege('hbg_ops_mailer','public.site_care_begin()','execute'),'operator summary role cannot start hosted checks');
+set role service_role;
+select set_config('test.care_run',public.site_care_begin()::text,false);
+select public.test_assert((public.site_care_begin()->>'duplicate')::boolean,'duplicate five-minute invocation is suppressed');
+select public.test_error($q$select public.site_care_complete((current_setting('test.care_run')::jsonb->>'slot')::bigint,'00000000-0000-4000-8000-000000000000','{"home":true,"login":true,"programs":true,"events_api":true}')$q$,'Run unavailable');
+select public.site_care_complete((current_setting('test.care_run')::jsonb->>'slot')::bigint,(current_setting('test.care_run')::jsonb->>'claim')::uuid,'{"home":true,"login":true,"programs":true,"events_api":true}');
+select public.test_assert(not(public.site_care_cloud_status()->>'heartbeat_stale')::boolean,'completed hosted check records a heartbeat');
+reset role;
+-- Synthetic adjacent windows, without waiting for real production schedules.
+insert into site_care_private.runs(slot,claim) select (current_setting('test.care_run')::jsonb->>'slot')::bigint+slot_delta,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid from generate_series(1,3) as slot_delta;
+set role service_role;
+select public.site_care_complete((current_setting('test.care_run')::jsonb->>'slot')::bigint+1,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{"home":false,"login":true,"programs":true,"events_api":true}');
+reset role;
+select public.test_assert((select count(*)=0 from site_care_private.notices where kind='outage'),'one failure does not page the operator');
+set role service_role;
+select public.site_care_complete((current_setting('test.care_run')::jsonb->>'slot')::bigint+2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{"home":false,"login":true,"programs":true,"events_api":true}');
+reset role;
+select public.test_assert((select count(*)=1 from site_care_private.notices where kind='outage'),'two adjacent failures queue one outage');
+set role service_role;
+-- Drain a possible daily notice first, then finish the outage without retry.
+select set_config('test.care_notice',public.site_care_claim_notice()::text,false);
+select public.site_care_finish_notice((current_setting('test.care_notice')::jsonb->>'id')::uuid,(current_setting('test.care_notice')::jsonb->>'claim')::uuid,'sent');
+select public.test_error($q$select public.site_care_finish_notice((current_setting('test.care_notice')::jsonb->>'id')::uuid,(current_setting('test.care_notice')::jsonb->>'claim')::uuid,'sent')$q$,'Notice unavailable');
+select set_config('test.care_notice',coalesce(public.site_care_claim_notice(),'null')::text,false);
+select public.site_care_finish_notice((current_setting('test.care_notice')::jsonb->>'id')::uuid,(current_setting('test.care_notice')::jsonb->>'claim')::uuid,'failed') where current_setting('test.care_notice')::jsonb<>'null';
+select public.site_care_complete((current_setting('test.care_run')::jsonb->>'slot')::bigint+3,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{"home":true,"login":true,"programs":true,"events_api":true}');
+reset role;
+select public.test_assert((select count(*)=1 from site_care_private.notices where kind='recovery'),'recovery is recorded once');
+select public.test_assert((select count(*)=0 from site_care_private.notices where kind='outage' and status='queued'),'obsolete outage notices cannot be sent after recovery');
+set role hbg_ops_mailer;
+select public.test_assert(not(public.site_care_cloud_status()->>'incident')::boolean,'operator can read counts-only recovery status');
+select public.test_error('select * from site_care_private.runs','permission denied');
+reset role;

@@ -1,0 +1,5 @@
+[functions.hbg-site-care]
+enabled = true
+# Incoming requests require the independent 64-character scheduler secret.
+verify_jwt = false
+entrypoint = "./functions/hbg-site-care/index.ts"
