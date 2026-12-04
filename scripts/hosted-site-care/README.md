@@ -23,3 +23,7 @@ A missed Edge heartbeat produces a separate watchdog alert after 15 minutes, wit
 RPC state keeps runs 30 days and completed notices/delivery history 90 days. Claimed uncertain notices remain for operator investigation. Heartbeats and alerts contain counts/status only. The monitor does not edit site content, publish events, reset passwords or change access. Browser-based authenticated save checks remain a separate release check.
 
 Rollback: run pause.sql, set HBG_SITE_CARE_SEND=0 and Vault site_care_alerts_enabled=0, and remove the deployed function if needed. Keep additive records pending review. Do not disturb other cron jobs or ministry communication workers. Future secret rotation must update both the function and Vault before resuming.
+
+## Verification before release
+
+Run `deno check supabase/functions/hbg-site-care/index.ts` and `deno test supabase/functions/hbg-site-care/logic.test.ts supabase/functions/hbg-site-care/handler.test.ts`. The tests have no network or environment permissions and use fictional credentials. The disposable PostgreSQL suite also exercises the watchdog with synthetic HTTP, Vault and Cron interfaces; this does not replace the later hosted activation checks.
