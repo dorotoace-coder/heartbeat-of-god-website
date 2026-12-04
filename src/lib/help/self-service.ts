@@ -18,6 +18,8 @@ export function helpAnswer(question: string, guides: PulseGuide[], current?: str
   if (!text) return null;
   if (/password|log[ -]?in|sign[ -]?in|reset link/.test(text))
     return { guide: signInGuide, answer: signInGuide.steps.join(" ") };
+  if (["media","treasury","attendance"].includes(current ?? "") && /service|calendar/.test(text)) return { guide: null, answer: "Choose the service beside your report or recording. If it is missing, select Add service, enter its name, date and start time in WAT, then Save service. An existing service at that time is reused. Future services become available for reports on their date." };
+  if (current === "media" && /draft|publish|recording|duplicate/.test(text)) return { guide: null, answer: "Use Website recordings to add a title and video link, then Save draft. Drafts stay private until the Pastor publishes them. Upload source files in Private files & review. If the link is already listed, edit the existing recording. Failed saves keep your details so you can retry." };
   const recovery = /sav(e|ing)|submit|fail|error|can't|cannot|couldn.t|missing|stuck|won.t|didn.t/.test(text);
   const words = text.match(/[a-z0-9]+/g)?.filter(w => w.length > 2 &&
     !["how","can","the","what","this","that","with","have","from","why","not","did","does","save","saved","help","work","please","need","want","could","couldn","didn","show","where","find","should","would","able","about","there","will"].includes(w)) ?? [];

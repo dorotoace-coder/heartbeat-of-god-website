@@ -1,4 +1,7 @@
 "use client";
+import { MediaView } from "./MediaView";
+import { AdminContext } from "@/lib/permissions";
+import ServiceSelector, { type PulseService } from "./ServiceSelector";
 import { offerHelp } from "@/lib/help/proactive";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -51,6 +54,9 @@ async function uploadResumable(file: File, path: string, onProgress: (percent: n
 }
 
 export default function PrivateMediaVault() {
+  const [section, setSection] = useState<"files" | "recordings">("files");
+  const [selectedServices, setSelectedServices] = useState<Record<string, PulseService | null>>({});
+  const [serviceLinks, setServiceLinks] = useState<Record<string, string>>({});
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [names, setNames] = useState<string[]>([]);
   const [page, setPage] = useState(0);
@@ -98,12 +104,14 @@ export default function PrivateMediaVault() {
       setMoreLinks((linkRows.data?.length ?? 0) > linkPageSize);
       const paths = [...pageNames, ...pageLinks.map(link => link.asset_path)];
       if (paths.length) {
-        const [saved, reviewRows] = await Promise.all([
+        const [saved, reviewRows, serviceRows] = await Promise.all([
           supabase.from("media_captions").select("asset_path,caption,approved_at").in("asset_path", paths),
           supabase.from("media_asset_reviews").select("asset_path,title,purpose,note,status,external_url").in("asset_path", paths),
+          supabase.from("media_service_links").select("asset_path,pulse_service_id").in("asset_path", paths),
         ]);
         if (!current) return;
-        if (saved.error || reviewRows.error) setStatus("Media review records could not load. Refresh to retry.");
+        if (!serviceRows.error) setServiceLinks(Object.fromEntries((serviceRows.data ?? []).map(row => [row.asset_path,row.pulse_service_id])));
+        if (saved.error || reviewRows.error || serviceRows.error) setStatus("Media review records could not load. Refresh to retry.");
         else {
           setCaptions(Object.fromEntries(saved.data.map(row => [row.asset_path, row])));
           setDrafts(Object.fromEntries(saved.data.map(row => [row.asset_path, row.caption])));
@@ -261,10 +269,26 @@ export default function PrivateMediaVault() {
     setRevision(value => value + 1);
   }
 
+  async function saveService(name: string) {
+    const service = selectedServices[name]; if (!service || busy) return;
+    setBusy(true);
+    try {
+      const result = await supabase.from("media_service_links").upsert({ asset_path: name, pulse_service_id: service.id }).select("asset_path").single();
+      if (result.error || !result.data) throw new Error();
+      setServiceLinks(current => ({...current,[name]:service.id}));
+      setStatus("Service linked to this media file.");
+    } catch { offerHelp("upload"); setStatus("The service link could not be saved. Your selection is still here; retry."); }
+    finally { setBusy(false); }
+  }
+
   function reviewPanel(name: string) {
     const draft = reviewDrafts[name] ?? reviewDraft(name);
     const locked = busy || !!reviews[name] && reviews[name].status !== "in_review";
     return <div className="grid gap-2 rounded-xl bg-purple-50 p-3">
+      <details><summary className="min-h-11 cursor-pointer py-2">{serviceLinks[name] ? "Service linked · change service" : "Link to a service"}</summary>
+        <ServiceSelector value={selectedServices[name] ?? null} onChange={service => setSelectedServices(current => ({...current,[name]:service}))} />
+        <button disabled={busy || !selectedServices[name]} onClick={() => void saveService(name)} className="min-h-11 rounded-lg border px-3">Save service link</button>
+      </details>
       <label className="text-sm font-semibold" htmlFor={`caption-${name}`}>Caption draft</label>
       <textarea id={`caption-${name}`} className="min-h-24 rounded-lg border bg-white p-3" maxLength={1200} value={drafts[name] ?? ""}
         onChange={event => setDrafts(current => ({ ...current, [name]: event.target.value }))} />
@@ -307,14 +331,16 @@ export default function PrivateMediaVault() {
 
   if (allowed === null) return <p role="status">Opening Media Vault…</p>;
   if (!allowed) return <p>Media Vault access is restricted to assigned staff.</p>;
-  return <section className="space-y-5 rounded-2xl bg-white p-6 text-slate-900">
+  const tabs = <nav aria-label="Media sections" className="flex flex-wrap gap-3"><button type="button" aria-pressed={section === "files"} onClick={() => setSection("files")} className="min-h-11 rounded-lg border px-4">Private files &amp; review</button><button type="button" aria-pressed={section === "recordings"} onClick={() => setSection("recordings")} className="min-h-11 rounded-lg border px-4">Website recordings</button></nav>;
+  if (section === "recordings") return <div className="space-y-5">{tabs}<AdminContext.Provider value={{role: role === "pastor" ? "pastor" : "manager"}}><MediaView /></AdminContext.Provider></div>;
+  return <section className="space-y-5 rounded-2xl bg-white p-6 text-slate-900">{tabs}
     <h2 className="text-2xl font-semibold">Private Media Vault</h2>
     <p className="text-sm text-slate-600">Private images, audio and video up to 50 MB per file. Larger videos go in the shared Google Drive folder and are added under Large videos. Uploads above 6 MB can resume after a connection interruption.</p>
     <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
       <label className="grid min-w-0 gap-2">Image, video or audio
         <input className="max-w-full" name="asset" type="file" accept="image/*,video/*,audio/*" required />
       </label>
-      <button disabled={busy} className="rounded-lg bg-purple-900 px-4 py-2 text-white">Upload file</button>
+      <button disabled={busy} className="rounded-lg bg-purple-900 px-4 py-2 text-white">{busy ? "Uploading…" : status.startsWith("Upload paused") ? "Retry upload" : "Upload file"}</button>
     </form>
     {uploadProgress !== null && <progress className="w-full accent-purple-900" max={100} value={uploadProgress} aria-label="Media upload progress">{uploadProgress}%</progress>}
     <p role="status">{status}</p>

@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Video, Play, Upload, MoreVertical, Eye, Share2, Trash2, X, Edit3, ChevronDown, Link2, CheckCircle, Loader2 } from "lucide-react";
+import { Video, Play, Upload, MoreVertical, Share2, Trash2, X, Edit3, Link2, CheckCircle, Loader2 } from "lucide-react";
 import { useAdminRole, canPerformAction } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
+import ServiceSelector, { type PulseService } from "./ServiceSelector";
+import { sermonUrl, youtubeId, formatPreached, safeHttps } from "@/lib/sermons";
+import { offerHelp } from "@/lib/help/proactive";
 import { deleteSermon } from "@/lib/media-delete";
 
 interface MediaItem {
+  publication_status?: "draft" | "published";
+  pulse_service_id?: string | null;
   id: string;
   title: string;
   preacher: string;
@@ -19,7 +24,6 @@ interface MediaItem {
   description: string | null;
 }
 
-const CATEGORY_OPTIONS = ["General", "Spiritual Growth", "The Holy Spirit", "Evangelism", "Prayer", "Worship", "Teaching", "Testimony"];
 
 // ─── Media Action Dropdown ───────────────────────────────
 function MediaActionDropdown({ onEdit, onDelete, deleting }: {
@@ -69,133 +73,63 @@ function MediaActionDropdown({ onEdit, onDelete, deleting }: {
   );
 }
 
-// ─── Upload / Edit Modal ─────────────────────────────────
-function MediaModal({ item, onClose, onSave, saving }: {
-  item: MediaItem | null;
-  onClose: () => void;
-  onSave: (data: { title: string; preacher: string; date_preached: string; duration: string; thumbnail_url: string; youtube_url: string; category: string; description: string }) => void;
-  saving: boolean;
+type MediaDraft = { title: string; preacher: string; date_preached: string; duration: string; thumbnail_url: string; youtube_url: string; category: string; description: string; pulse_service_id: string | null; publication_status: "draft" | "published" };
+function MediaModal({ item, onClose, onSave, saving, canPublish, notice }: {
+  item: MediaItem | null; onClose: () => void; onSave: (data: MediaDraft) => void; saving: boolean; canPublish: boolean; notice: string | null;
 }) {
-  const [title, setTitle] = useState(item?.title || "");
-  const [preacher, setPreacher] = useState(item?.preacher || "");
-  const [datePreached, setDatePreached] = useState(item?.date_preached || "");
-  const [duration, setDuration] = useState(item?.duration || "");
-  const [thumbnailUrl, setThumbnailUrl] = useState(item?.thumbnail_url || "");
-  const [youtubeUrl, setYoutubeUrl] = useState(item?.youtube_url || "");
-  const [category, setCategory] = useState(item?.category || "General");
-  const [description, setDescription] = useState(item?.description || "");
-  const [errors, setErrors] = useState<{ title?: string; preacher?: string }>({});
-
-  const isEdit = !!item;
-
-  const handleSubmit = () => {
-    const newErrors: typeof errors = {};
-    if (!title.trim()) newErrors.title = "Title is required.";
-    if (!preacher.trim()) newErrors.preacher = "Preacher name is required.";
-    if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
-    onSave({
-      title: title.trim(),
-      preacher: preacher.trim(),
-      date_preached: datePreached || new Date().toISOString().split("T")[0],
-      duration: duration || "0:00",
-      thumbnail_url: thumbnailUrl.trim(),
-      youtube_url: youtubeUrl.trim(),
-      category,
-      description: description || "",
-    });
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
-        <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{isEdit ? "Edit Content" : "Upload Content"}</h2>
-            <p className="text-xs text-slate-400 mt-0.5">{isEdit ? "Update media details." : "Add a new sermon or recording."}</p>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={20} /></button>
-        </div>
-        <div className="px-8 py-6 space-y-5">
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Title</label>
-            <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); setErrors(p => ({ ...p, title: undefined })); }} placeholder="e.g. Walking in Divine Authority"
-              className={`w-full px-4 py-3 rounded-xl border text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${errors.title ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`} />
-            {errors.title && <p className="text-xs text-red-500 mt-1.5">{errors.title}</p>}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Preacher / Speaker</label>
-              <input type="text" value={preacher} onChange={(e) => { setPreacher(e.target.value); setErrors(p => ({ ...p, preacher: undefined })); }} placeholder="e.g. Pst. Sarah"
-                className={`w-full px-4 py-3 rounded-xl border text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${errors.preacher ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`} />
-              {errors.preacher && <p className="text-xs text-red-500 mt-1.5">{errors.preacher}</p>}
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Date Preached</label>
-              <input type="date" value={datePreached} onChange={(e) => setDatePreached(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Duration</label>
-              <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 45:12"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Category</label>
-              <div className="relative">
-                <select value={category} onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/50 pr-10">
-                  {CATEGORY_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">YouTube URL</label>
-            <input type="text" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtu.be/…  (powers the homepage Vlog player)"
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
-            <p className="text-[11px] text-slate-400 mt-1.5">Leave the thumbnail blank to auto-use the YouTube cover.</p>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Thumbnail URL (optional)</label>
-            <input type="text" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://..."
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Description (optional)</label>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="Brief summary..."
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none" />
-          </div>
-        </div>
-        <div className="px-8 py-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
-          <button onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving}
-            className="px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] disabled:opacity-50 flex items-center gap-2">
-            {saving && <Loader2 size={14} className="animate-spin" />}
-            {isEdit ? "Save Changes" : "Upload"}
-          </button>
-        </div>
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [url, setUrl] = useState(item?.youtube_url || item?.video_url || "");
+  const [service, setService] = useState<PulseService | null>(null);
+  const [preacher, setPreacher] = useState(item?.preacher ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
+  const [thumbnail, setThumbnail] = useState(item?.thumbnail_url ?? "");
+  const [duration, setDuration] = useState(item?.duration ?? "");
+  const [category, setCategory] = useState(item?.category ?? "General");
+  const [date, setDate] = useState(item?.date_preached ?? "");
+  const [error, setError] = useState("");
+  function save(publication_status: "draft" | "published") {
+    if (!title.trim()) { setError("Enter a title."); return; }
+    if (url.trim() && !/^https:\/\//.test(url.trim())) { setError("Use a video link starting with https://."); return; }
+    if (publication_status === "published" && !url.trim()) { setError("Add a video link before publishing."); return; }
+    onSave({ title: title.trim(), youtube_url: url.trim(), preacher: preacher.trim(), description: description.trim(),
+      date_preached: service?.service_date || date || new Date().toISOString().slice(0,10),
+      pulse_service_id: service?.id || item?.pulse_service_id || null, publication_status,
+      duration: duration.trim(), thumbnail_url: thumbnail.trim(), category: category.trim() || "General" });
+  }
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <section role="dialog" aria-modal="true" aria-labelledby="recording-title" className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-slate-950 sm:p-8">
+      <header className="flex justify-between gap-3"><h2 id="recording-title" className="text-xl font-bold">{item ? "Edit recording" : "Add recording"}</h2><button type="button" disabled={saving} onClick={onClose}>Close</button></header>
+      <p className="text-sm">Save a draft while preparing the recording. Only the Pastor can publish it on the website. Upload source files in the Private Media Vault.</p>
+      <fieldset disabled={saving} className="space-y-4">
+        <label className="block">Title<input autoFocus maxLength={160} value={title} onChange={e => setTitle(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
+        <label className="block">Video link<input type="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://youtu.be/…" className="min-h-11 w-full rounded-lg border p-3" /></label>
+        <ServiceSelector required={false} value={service} onChange={setService} label="Service (optional for a draft)" />
+        {item?.pulse_service_id && !service && <p className="text-sm">The existing service link will be kept unless you choose another service.</p>}
+        <details><summary className="min-h-11 cursor-pointer py-2">More details (optional)</summary>
+          <label className="block">Speaker<input value={preacher} onChange={e => setPreacher(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
+          <label className="block">Date preached<input type="date" value={date} onChange={e => setDate(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
+          <label className="block">Duration<input value={duration} onChange={e => setDuration(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
+          <label className="block">Category<input value={category} onChange={e => setCategory(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
+          <label className="block">Thumbnail link<input type="url" value={thumbnail} onChange={e => setThumbnail(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
+          <label className="block">Description<textarea value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-lg border p-3" /></label>
+        </details>
+      </fieldset>
+      <p role="alert" className="text-sm text-red-700">{error || notice}</p>
+      <div className="flex flex-wrap gap-3">
+        {(item?.publication_status !== "published" || !item) && <button disabled={saving} onClick={() => save("draft")} className="min-h-11 rounded-lg border px-4">{saving ? "Saving…" : "Save draft"}</button>}
+        {canPublish && <button disabled={saving} onClick={() => save("published")} className="min-h-11 rounded-lg bg-purple-900 px-4 text-white">{saving ? "Saving…" : item?.publication_status === "published" ? "Save changes" : "Publish"}</button>}
       </div>
-    </div>
-  );
+    </section>
+  </div>;
 }
 
 // ─── Share Popover ───────────────────────────────────────
-function SharePopover({ title, onClose }: { title: string; onClose: () => void }) {
+function SharePopover({ item, onClose }: { item: MediaItem; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const fakeLink = `https://hbg.church/watch/${title.toLowerCase().replace(/\s+/g, "-")}`;
+  const sharedLink = sermonUrl(item);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(fakeLink).catch(() => {});
-    setCopied(true);
-    setTimeout(onClose, 1200);
+  const handleCopy = async () => {
+    try { await navigator.clipboard.writeText(sharedLink); setCopied(true); setTimeout(onClose, 1200); } catch { setCopied(false); }
   };
 
   return (
@@ -207,7 +141,7 @@ function SharePopover({ title, onClose }: { title: string; onClose: () => void }
         </div>
         <p className="text-xs text-slate-500 mb-3 font-bold uppercase tracking-widest">Shareable Link</p>
         <div className="flex gap-2">
-          <input type="text" readOnly value={fakeLink}
+          <input type="text" readOnly value={sharedLink}
             className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 truncate" />
           <button onClick={handleCopy}
             className={`px-4 py-3 rounded-xl font-bold text-sm transition-all ${copied ? "bg-emerald-500 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}>
@@ -224,6 +158,7 @@ export function MediaView() {
   const role = useAdminRole();
   const canUpload = canPerformAction(role, "media.upload");
   const canDelete = canPerformAction(role, "media.delete");
+  const canPublish = role === "owner" || role === "pastor";
 
   const deletingRef = useRef(new Set<string>());
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
@@ -234,6 +169,7 @@ export function MediaView() {
   const [editingItem, setEditingItem] = useState<MediaItem | null>(null);
   const [shareItem, setShareItem] = useState<MediaItem | null>(null);
   const [playingItem, setPlayingItem] = useState<MediaItem | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 3000); };
@@ -261,50 +197,26 @@ export function MediaView() {
   useEffect(() => { queueMicrotask(() => { void fetchMedia(); }); }, [fetchMedia]);
 
   // ── Create / Update ────────────────────────────────────
-  const handleSave = async (data: { title: string; preacher: string; date_preached: string; duration: string; thumbnail_url: string; youtube_url: string; category: string; description: string }) => {
+  const handleSave = async (data: MediaDraft) => {
+    if (saving) return;
     setSaving(true);
+    setSaveNotice(null);
     try {
-      if (editingItem) {
-        const { error } = await supabase
-          .from("sermons")
-          .update({
-            title: data.title,
-            preacher: data.preacher,
-            date_preached: data.date_preached,
-            duration: data.duration,
-            thumbnail_url: data.thumbnail_url,
-            youtube_url: data.youtube_url,
-            category: data.category,
-            description: data.description,
-          })
-          .eq("id", editingItem.id);
-        if (error) throw error;
-        showToast(`✓ "${data.title}" updated.`);
-      } else {
-        const { error } = await supabase
-          .from("sermons")
-          .insert({
-            title: data.title,
-            preacher: data.preacher,
-            date_preached: data.date_preached,
-            duration: data.duration,
-            thumbnail_url: data.thumbnail_url,
-            youtube_url: data.youtube_url,
-            category: data.category,
-            description: data.description,
-          });
-        if (error) throw error;
-        showToast(`✓ "${data.title}" uploaded.`);
+      const key = youtubeId(data.youtube_url) || data.youtube_url;
+      if (key && media.some(m => m.id !== editingItem?.id && (youtubeId(m.youtube_url || m.video_url) || m.youtube_url || m.video_url) === key)) {
+        throw new Error("That video link is already in the library. Open the existing recording to edit it.");
       }
-      setModalOpen(false);
-      setEditingItem(null);
+      const query = editingItem ? supabase.from("sermons").update(data).eq("id", editingItem.id) : supabase.from("sermons").insert(data);
+      const result = await query.select("id").single();
+      if (result.error?.code === "23505") throw new Error("That video link is already in the library. Open the existing recording to edit it.");
+      if (result.error || !result.data?.id) throw new Error("The recording could not be saved. Your details are still here. Check your connection and retry.");
+      setModalOpen(false); setEditingItem(null);
       await fetchMedia();
-    } catch (err) {
-      console.error("Save failed:", err);
-      showToast(`⚠ Save failed: ${(err as Error).message || "Unknown error"}`);
-    } finally {
-      setSaving(false);
-    }
+      showToast(data.publication_status === "published" ? "Recording published on the website." : "Draft saved. It is not visible on the public website.");
+    } catch (error) {
+      if (!/already in the library/.test((error as Error).message)) offerHelp("save");
+      setSaveNotice((error as Error).message || "Could not save. Your details are still here; retry when connected.");
+    } finally { setSaving(false); }
   };
 
   // ── Delete ─────────────────────────────────────────────
@@ -335,14 +247,14 @@ export function MediaView() {
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
             <Video className="text-blue-600" size={24} />
-            Media Vault
+            Recordings
           </h1>
           <p className="text-sm text-slate-500">Manage sermons, live streams, and ministry digital assets.</p>
         </div>
         {canUpload && (
-          <button onClick={() => { setEditingItem(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 hover:scale-[1.02]">
+          <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 hover:scale-[1.02]">
             <Upload size={18} />
-            Upload Content
+            Add recording
           </button>
         )}
       </div>
@@ -387,20 +299,21 @@ export function MediaView() {
                  <div className="flex items-start justify-between mb-2">
                     <h3 className="font-bold text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
                       {item.title}
+                      <span className="block text-xs font-normal text-purple-700">{item.publication_status === "draft" ? "Draft · private" : "Published"}</span>
                     </h3>
-                    <MediaActionDropdown
+                    {(canPublish || item.publication_status === "draft") && <MediaActionDropdown
                       deleting={deletingIds.has(item.id)}
-                      onEdit={() => { setEditingItem(item); setModalOpen(true); }}
+                      onEdit={() => { setEditingItem(item); setToast(null); setSaveNotice(null); setModalOpen(true); }}
                       onDelete={() => handleDelete(item.id)}
-                    />
+                    />}
                  </div>
-                 <p className="text-xs text-slate-500 mb-4">{item.preacher} • {item.date_preached ? new Date(item.date_preached).toLocaleDateString() : "Recent"}</p>
+                 <p className="text-xs text-slate-500 mb-4">{item.preacher} • {formatPreached(item.date_preached) || "Recent"}</p>
                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-400">
                     <div className="flex items-center gap-1.5 text-xs font-medium">
                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded text-[10px] font-bold uppercase">{item.category}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                       <button onClick={() => setShareItem(item)} className="hover:text-blue-500 transition-colors"><Share2 size={14} /></button>
+                       {item.publication_status !== "draft" && <button onClick={() => setShareItem(item)} className="hover:text-blue-500 transition-colors"><Share2 size={14} /></button>}
                        {canDelete && (
                          <button disabled={deletingIds.has(item.id)} aria-label={`Delete ${item.title}`} onClick={() => handleDelete(item.id)} className="hover:text-red-500 transition-colors disabled:opacity-50">{deletingIds.has(item.id) ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}</button>
                        )}
@@ -411,11 +324,11 @@ export function MediaView() {
           ))}
 
           {canUpload && (
-            <button onClick={() => { setEditingItem(null); setModalOpen(true); }} className="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center gap-4 text-slate-300 dark:text-slate-700 hover:border-blue-400 hover:text-blue-400 transition-all p-12 h-full min-h-[300px]">
+            <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center gap-4 text-slate-300 dark:text-slate-700 hover:border-blue-400 hover:text-blue-400 transition-all p-12 h-full min-h-[300px]">
                <div className="w-12 h-12 rounded-full border-2 border-dashed border-current flex items-center justify-center">
                   <Upload size={24} />
                </div>
-               <span className="font-bold text-sm tracking-widest uppercase">Add Sermon</span>
+               <span className="font-bold text-sm tracking-widest uppercase">Add recording</span>
             </button>
           )}
         </div>
@@ -423,8 +336,8 @@ export function MediaView() {
 
       {!loading && media.length === 0 && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
-          <p className="text-slate-400 font-medium">No media in Supabase.</p>
-          <p className="text-xs text-slate-300 mt-1">Upload content to populate the public Media page.</p>
+          <p className="text-slate-400 font-medium">No recordings yet.</p>
+          <p className="text-xs text-slate-300 mt-1">Add a recording and save it as a draft to get started.</p>
         </div>
       )}
 
@@ -434,28 +347,30 @@ export function MediaView() {
           item={editingItem}
           onClose={() => { setModalOpen(false); setEditingItem(null); }}
           onSave={handleSave}
+          notice={saveNotice}
+          canPublish={canPublish}
           saving={saving}
         />
       )}
 
-      {shareItem && <SharePopover title={shareItem.title} onClose={() => setShareItem(null)} />}
+      {shareItem && <SharePopover item={shareItem} onClose={() => setShareItem(null)} />}
 
       {/* Play Preview Modal */}
       {playingItem && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200" onClick={() => setPlayingItem(null)}>
           <div className="bg-slate-900 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="aspect-video bg-slate-800 relative flex items-center justify-center">
-              <img src={playingItem.thumbnail_url || "/pastor-amos-2026.jpg"} alt={playingItem.title} className="w-full h-full object-cover opacity-40" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                <Play size={48} className="mb-4 opacity-60" />
-                <p className="font-bold text-lg">{playingItem.title}</p>
-                <p className="text-sm text-slate-400 mt-1">Video playback preview — connect media source to enable</p>
-              </div>
+              {youtubeId(playingItem.youtube_url || playingItem.video_url) ? <iframe
+                title={playingItem.title} className="h-full w-full" allow="encrypted-media; picture-in-picture" allowFullScreen
+                src={`https://www.youtube-nocookie.com/embed/${youtubeId(playingItem.youtube_url || playingItem.video_url)}`} /> :
+                safeHttps(playingItem.youtube_url || playingItem.video_url) ? <video controls className="h-full w-full" src={safeHttps(playingItem.youtube_url || playingItem.video_url)!} /> :
+                <p className="p-6 text-white">This draft does not have a video link yet.</p>}
+
             </div>
             <div className="p-6 flex items-center justify-between">
               <div>
                 <p className="font-bold text-white">{playingItem.preacher}</p>
-                <p className="text-xs text-slate-400">{playingItem.date_preached ? new Date(playingItem.date_preached).toLocaleDateString() : "Recent"} • {playingItem.duration || "N/A"}</p>
+                <p className="text-xs text-slate-400">{formatPreached(playingItem.date_preached) || "Recent"} • {playingItem.duration || "N/A"}</p>
               </div>
               <button onClick={() => setPlayingItem(null)} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-white font-bold text-sm transition-all">Close</button>
             </div>

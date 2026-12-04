@@ -22,7 +22,7 @@ cat tests/training-fixture.sql tests/pilot/prerequisites.sql \
   tests/training-curriculum-fixture.sql tests/training-security.sql tests/pulse-workspace-access.sql \
   tests/pilot/access-fixture.sql \
   supabase/migrations/*_pilot_access_foundations.sql \
-  supabase/migrations/*_shared_service_choices.sql tests/pilot-foundations.sql   tests/journey/prerequisites.sql supabase/migrations/*_welcome_learning_journey.sql tests/journey/lifecycle.sql supabase/migrations/*_event_lifecycle.sql tests/event-lifecycle.sql supabase/migrations/*_hosted_site_care.sql tests/site-care/hosted.sql tests/site-care/watchdog-fixture.sql scripts/hosted-site-care/watchdog.sql tests/site-care/watchdog.sql tests/media/prerequisites.sql supabase/migrations/*_sermon_delete_access.sql tests/media/delete-security.sql |
+  supabase/migrations/*_shared_service_choices.sql tests/pilot-foundations.sql   tests/journey/prerequisites.sql supabase/migrations/*_welcome_learning_journey.sql tests/journey/lifecycle.sql supabase/migrations/*_event_lifecycle.sql tests/event-lifecycle.sql supabase/migrations/*_hosted_site_care.sql tests/site-care/hosted.sql tests/site-care/watchdog-fixture.sql scripts/hosted-site-care/watchdog.sql tests/site-care/watchdog.sql tests/media/prerequisites.sql supabase/migrations/*_sermon_delete_access.sql tests/media/delete-security.sql tests/service-media/prerequisites.sql supabase/migrations/*_service_creation_media_workflow.sql tests/service-media/security.sql |
   docker exec -i "$container" psql -Xq -v ON_ERROR_STOP=1 -U postgres -d "$database"
 docker exec "$container" createdb -U postgres "$restored"
 docker exec "$container" pg_dump -U postgres --no-owner --no-privileges "$database" |

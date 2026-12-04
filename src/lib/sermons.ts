@@ -97,7 +97,7 @@ export function formatPreached(date?: string | null, month: "long" | "short" = "
 export async function getSermon(id: string): Promise<Vlog | null> {
   if (!isSupabaseConfigured) return null;
   try {
-    const { data, error } = await supabase.from("sermons").select("*").eq("id", id).maybeSingle();
+    const { data, error } = await supabase.from("sermons").select("*").eq("publication_status", "published").eq("id", id).maybeSingle();
     if (error) throw error;
     return (data as Vlog) ?? null;
   } catch (err) {
@@ -112,7 +112,7 @@ export async function getRecentSermons(exceptId: string, limit = 3): Promise<Vlo
   try {
     const { data, error } = await supabase
       .from("sermons")
-      .select("*")
+      .select("*").eq("publication_status", "published")
       .neq("id", exceptId)
       .order("date_preached", { ascending: false })
       .limit(limit);
@@ -128,7 +128,7 @@ export async function getSermonLinks(): Promise<{ id: string; title: string; dat
   try {
     const { data, error } = await supabase
       .from("sermons")
-      .select("id,title,date_preached")
+      .select("id,title,date_preached").eq("publication_status", "published")
       .order("date_preached", { ascending: false })
       .limit(2000);
     if (error) throw error;
