@@ -15,7 +15,6 @@ import {
   formatPreached,
   getRecentSermons,
   getSermon,
-  getSermonLinks,
   isOwnFile,
   safeHttps,
   sameOriginPath,
@@ -29,14 +28,10 @@ import {
 } from "@/lib/sermons";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-export const revalidate = 3600;
+// Always recheck publication so a withdrawn recording cannot remain on a cached page.
+export const dynamic = "force-dynamic";
 
 type Params = Promise<{ slug: string }>;
-
-export async function generateStaticParams() {
-  const rows = await getSermonLinks();
-  return rows.slice(0, 40).map((r) => ({ slug: sermonPath(r).slice("/media/".length) }));
-}
 
 async function load(slug: string): Promise<Vlog | null> {
   const id = sermonIdFrom(slug);

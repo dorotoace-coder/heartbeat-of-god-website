@@ -3,8 +3,8 @@ import { SITE_URL } from "@/lib/site";
 import { getPublishedDailyWordSlugs } from "@/lib/dailyWordData";
 import { getSermonLinks, sermonUrl } from "@/lib/sermons";
 
-// Rebuilt hourly so newly published Daily Words appear without a redeploy.
-export const revalidate = 3600;
+// Publication changes must also remove withdrawn message links.
+export const dynamic = "force-dynamic";
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "daily" },

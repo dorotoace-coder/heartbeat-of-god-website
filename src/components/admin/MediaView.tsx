@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import ServiceSelector, { type PulseService } from "./ServiceSelector";
 import { sermonUrl, youtubeId, formatPreached, safeHttps } from "@/lib/sermons";
 import { offerHelp } from "@/lib/help/proactive";
+import { withdrawRecording } from "@/lib/media-publication";
 import { deleteSermon } from "@/lib/media-delete";
 
 interface MediaItem {
@@ -172,7 +173,12 @@ export function MediaView() {
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 3000); };
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  const showToast = (msg: string) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast(msg); toastTimer.current = setTimeout(() => setToast(null), 5000);
+  };
 
   // ── Fetch from Supabase ────────────────────────────────
   const fetchMedia = useCallback(async () => {
@@ -241,6 +247,22 @@ export function MediaView() {
     }
   };
 
+  const [withdrawing, setWithdrawing] = useState<string | null>(null);
+  const withdrawingRef = useRef(false);
+  async function removeFromWebsite(item: MediaItem) {
+    if (!canPublish || withdrawingRef.current) return;
+    if (!window.confirm(`Remove "${item.title}" from the website? It will become a private draft. The original video will be kept.`)) return;
+    withdrawingRef.current = true; setWithdrawing(item.id);
+    try {
+      await withdrawRecording(supabase, item.id);
+      setMedia(items => items.map(row => row.id === item.id ? {...row,publication_status:"draft"} : row));
+      if (shareItem?.id === item.id) setShareItem(null);
+      if (playingItem?.id === item.id) setPlayingItem(null);
+      showToast("Removed from the website. Kept as a private draft; the original video is unchanged.");
+    } catch (error) { showToast((error as Error).message); }
+    finally { withdrawingRef.current = false; setWithdrawing(null); }
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -307,6 +329,7 @@ export function MediaView() {
                       onDelete={() => handleDelete(item.id)}
                     />}
                  </div>
+                 {canPublish && item.publication_status === "published" && <button type="button" disabled={withdrawing !== null} onClick={() => void removeFromWebsite(item)} className="mb-3 min-h-11 rounded-lg border border-purple-700 px-3 text-sm font-semibold text-purple-900 disabled:opacity-50">{withdrawing === item.id ? "Removing…" : "Remove from website"}</button>}
                  <p className="text-xs text-slate-500 mb-4">{item.preacher} • {formatPreached(item.date_preached) || "Recent"}</p>
                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-400">
                     <div className="flex items-center gap-1.5 text-xs font-medium">

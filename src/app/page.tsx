@@ -11,7 +11,6 @@ import UpcomingEvents from "@/components/site/UpcomingEvents";
 import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader, Eyebrow } from "@/components/ui/Section";
 import { buttonClass } from "@/components/ui/Button";
-import LatestVideos from "@/components/site/LatestVideos";
 import FollowHBG from "@/components/site/FollowHBG";
 import JsonLd from "@/components/site/JsonLd";
 import { verseForDate } from "@/lib/scripture";
@@ -158,7 +157,6 @@ export default async function Home() {
 
         <VlogSection />
 
-        <LatestVideos tone="ivory" />
 
         {/* Heart Beat Television */}
         <Section tone="dark" className="overflow-hidden" aria-labelledby="hbtv-title">

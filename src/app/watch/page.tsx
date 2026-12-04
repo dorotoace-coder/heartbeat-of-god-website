@@ -4,15 +4,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Eyebrow } from "@/components/ui/Section";
 import { buttonClass } from "@/components/ui/Button";
-import LiteYouTube from "@/components/site/LiteYouTube";
-import { SERVICE_TIMES, SOCIALS, YOUTUBE_LIVE_EMBED } from "@/lib/site";
-import { getLatestVideos } from "@/lib/youtube";
+import VlogSection from "@/components/VlogSection";
+import { SERVICE_TIMES, SOCIALS } from "@/lib/site";
 
-// The latest-upload feed is cached for an hour.
+// Recording cards are loaded from the published Pulse OS library.
 export const revalidate = 3600;
 
-export default async function WatchPage() {
-  const [latest] = await getLatestVideos(1);
+export default function WatchPage() {
 
   return (
     <>
@@ -32,22 +30,8 @@ export default async function WatchPage() {
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-white/70">
               Join us live every <strong className="text-white">Sunday at 9:00 AM</strong> and <strong className="text-white">Wednesday at 6:00 PM</strong>.
-              Outside service times the player may show that the stream is offline — our past messages are always on the channel.
+              Use YouTube for the live broadcast or Zoom when joining is open. The recordings below are selected and published by our ministry team.
             </p>
-          </div>
-
-          <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-white/10 bg-black shadow-[0_50px_120px_-40px_rgba(0,0,0,0.9)]">
-            <div className="relative aspect-video">
-              <iframe
-                className="absolute inset-0 h-full w-full"
-                src={YOUTUBE_LIVE_EMBED}
-                title="HBG TV — Heartbeat of God live stream on YouTube"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -60,17 +44,7 @@ export default async function WatchPage() {
             </a>
           </div>
 
-          {latest && (
-            <section aria-labelledby="latest-title" className="mx-auto mt-20 max-w-4xl">
-              <h2 id="latest-title" className="mb-2 flex items-center justify-center gap-2 text-center text-xs font-bold uppercase tracking-[0.24em] text-gold">
-                <Youtube size={16} aria-hidden /> Not live right now? Latest upload
-              </h2>
-              <p className="mb-6 text-center font-headline text-2xl text-white md:text-3xl">{latest.title}</p>
-              <div className="relative aspect-video overflow-hidden rounded-[1.5rem] border border-white/10 bg-black">
-                <LiteYouTube id={latest.id} title={latest.title} thumbnail={latest.thumbnail} sizes="(min-width: 1024px) 896px, 100vw" />
-              </div>
-            </section>
-          )}
+          <VlogSection />
 
           <section aria-labelledby="times-title" className="mt-20">
             <h2 id="times-title" className="mb-6 flex items-center justify-center gap-2 text-center text-xs font-bold uppercase tracking-[0.24em] text-gold">

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+const exports={};
+runInNewContext(ts.transpileModule(readFileSync('src/lib/media-publication.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports});
+const client=result=>({from(table){assert.equal(table,'sermons');return {update(change){assert.deepEqual({...change},{publication_status:'draft'});return {eq(key,id){assert.equal(key,'id');assert.equal(id,'recording');return {select(columns){assert.equal(columns,'id,publication_status');return {single(){return Promise.resolve(result);}};}};}};}};}});
+await exports.withdrawRecording(client({data:{id:'recording',publication_status:'draft'},error:null}),'recording');
+for(const result of [{data:null,error:null},{data:{id:'other',publication_status:'draft'},error:null},{data:{id:'recording',publication_status:'published'},error:null},{data:null,error:{code:'42501'}}])await assert.rejects(exports.withdrawRecording(client(result),'recording'),/Could not remove/);
+console.log('PASS withdrawal changes only publication status and rejects unconfirmed saves');
