@@ -852,6 +852,7 @@ export default function MarriageWorkspace() {
       <header className={s.header}>
         <div className={s.brand}>
           <Image
+            className="ministry-logo"
             src="/hbg-logo-premium.png"
             alt="Heartbeat of God"
             width={1200}

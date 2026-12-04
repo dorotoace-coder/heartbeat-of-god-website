@@ -336,3 +336,7 @@
   .h-helper-welcome .h-bible-pages { transform-origin: 24px 22px; animation: h-bible-open 2.4s ease-in-out 2; }
 }
 @keyframes h-bible-open { 0%, 100% { transform: scaleX(.35); } 45%, 75% { transform: scaleX(1); } }
+
+/* Shared by every standalone HBG logo; matches the Pastor workspace reference. */
+:root { --ministry-logo-height: 1.5rem; }
+.ministry-logo { height: var(--ministry-logo-height); width: auto; max-width: 100%; flex-shrink: 0; object-fit: contain; }

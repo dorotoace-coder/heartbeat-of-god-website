@@ -169,7 +169,7 @@ export default async function Home() {
                 <div aria-hidden className="absolute inset-0 grain opacity-70" />
                 <div aria-hidden className="absolute inset-6 rounded-2xl border border-white/10" />
                 <div className="relative text-center">
-                  <Image src="/hbg-logo-premium.png" alt="" width={1200} height={633} className="mx-auto h-24 w-auto" />
+                  <Image src="/hbg-logo-premium.png" alt="" width={1200} height={633} className="ministry-logo mx-auto" />
                   <p className="mt-4 text-xs font-bold uppercase tracking-[0.3em] text-white/60">HBG TV · @HBG_tv</p>
                 </div>
               </div>

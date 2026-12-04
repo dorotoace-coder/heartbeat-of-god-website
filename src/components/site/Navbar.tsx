@@ -50,8 +50,8 @@ export default function Navbar() {
       )}
     >
       <nav aria-label="Main" className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
-        <Link href="/" className="group flex items-center gap-3" aria-label="Heartbeat of God — home">
-          <Image src="/hbg-logo-premium.png" alt="" width={1200} height={633} className="h-10 w-auto object-contain transition-transform duration-500 group-hover:scale-105" preload />
+        <Link href="/" className="group flex min-h-11 items-center gap-3" aria-label="Heartbeat of God — home">
+          <Image src="/hbg-logo-premium.png" alt="" width={1200} height={633} className="ministry-logo" preload />
           <span className="hidden font-headline text-lg italic text-white sm:inline xl:hidden 2xl:inline">Heartbeat of God</span>
         </Link>
 
