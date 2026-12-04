@@ -10,8 +10,8 @@ try {
  const user={id:'00000000-0000-4000-8000-000000000001',email:'worker@example.test',aud:'authenticated',role:'authenticated'};
  const token=['eyJhbGciOiJIUzI1NiJ9',Buffer.from(JSON.stringify({sub:user.id,role:user.role,exp:Date.now()/1000+3600})).toString('base64url'),'fixture'].join('.');
  await context.addInitScript(({user,token})=>localStorage.setItem('sb-placeholder-auth-token',JSON.stringify({user,access_token:token,refresh_token:'fixture',expires_at:Date.now()/1000+3600,token_type:'bearer'})),{user,token});
- let services=[],recordings=[],failService=true,failRecording=true;
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ let services=[],recordings=[],failService=true,failRecording=true,failWithdrawal=true;
+ const page=await context.newPage(),errors=[];page.on('dialog',dialog=>dialog.accept());page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
  const req=route.request(),url=new URL(req.url()),endpoint=url.pathname.split('/').at(-1);
  if(url.origin===base)return route.continue();
@@ -39,8 +39,8 @@ try {
  if(failRecording){failRecording=false;return reply({message:'Disconnected'},500);}
  const data=req.postDataJSON();recordings.push({id:'00000000-0000-4000-8000-000000000004',...data});return reply({id:recordings[0].id});
  }
- if(req.method()==='PATCH'){Object.assign(recordings[0],req.postDataJSON());return reply({id:recordings[0].id});}
- return reply(recordings);
+ if(req.method()==='PATCH'){const change=req.postDataJSON();if(change.publication_status==='draft'&&failWithdrawal){failWithdrawal=false;return reply({message:'Disconnected'},500);}Object.assign(recordings[0],change);return reply({id:recordings[0].id,publication_status:recordings[0].publication_status});}
+ return reply(url.searchParams.get("publication_status")==="eq.published"?recordings.filter(row=>row.publication_status==="published"):recordings);
  }
  return reply([]);
  });
@@ -94,6 +94,12 @@ try {
  await page.getByRole('button',{name:'Edit Details',exact:true}).click();
  await page.getByRole('button',{name:'Publish',exact:true}).click();
  await expect(page.getByRole('dialog')).toHaveCount(0);assert.equal(recordings[0].publication_status,'published');
+ const original=recordings[0].youtube_url;
+ await page.getByRole('button',{name:'Remove from website',exact:true}).click();
+ await expect(page.getByText(/Could not remove this recording/)).toBeVisible();assert.equal(recordings[0].publication_status,'published');
+ await page.getByRole('button',{name:'Remove from website',exact:true}).click();
+ await expect(page.getByText(/Removed from the website/)).toBeVisible();assert.equal(recordings[0].publication_status,'draft');assert.equal(recordings[0].youtube_url,original);
+ await page.goto(base+'/media');await expect(page.getByText('Example recording',{exact:true})).toHaveCount(0);
  }
  }
  assert.deepEqual(errors,[]);
