@@ -25,6 +25,7 @@ jobs:
       - run: node tests/media/delete.test.mjs
       - run: node tests/media/publication.test.mjs
       - run: node tests/media/curation.test.mjs
+      - run: node --test tests/live-meeting.test.mjs tests/live-welcome/schedule.test.mjs
       - run: node scripts/test-training.mjs
       - run: node scripts/test-pulse-help.mjs
       - run: node --test tests/event-timezone.test.mjs tests/event-lifecycle.test.mjs
