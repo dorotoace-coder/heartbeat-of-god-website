@@ -107,15 +107,16 @@ export default function ServiceAttendance() {
               if (message) setCounts({ men: 0, women: 0, children: 0, first_timers: 0 });
               setService(next); setMessage(""); setError("");
             }} />
-            {service && !service.recorded && fields.map(([key, label]) => (
+            {fields.map(([key, label]) => (
               <label key={key} className="text-sm font-semibold">{label}
                 <input className={input} type="number" inputMode="numeric" min="0" max="100000" required
-                  value={counts[key]} onChange={(event) => setCounts({ ...counts, [key]: Number(event.target.value) })} />
+                  disabled={!service || service.recorded} placeholder={service?.recorded ? "See Recent reports" : undefined}
+                  value={service?.recorded ? "" : counts[key]} onChange={(event) => setCounts({ ...counts, [key]: Number(event.target.value) })} />
               </label>
             ))}
           </fieldset>
-          {!service && <p>Choose a service to enter its headcount.</p>}
-          {service?.recorded && !message && <p role="status">Already saved. You can check the totals under Recent reports.</p>}
+          {!service && <p>Choose a service above to unlock Men, Women, Children and First-timers.</p>}
+          {service?.recorded && !message && <p role="status">This service already has a saved headcount. Open Recent reports below to see its totals; a second entry is not needed.</p>}
           {service && !service.recorded && <><p className="text-sm">Include first-timers in the men, women, or children counts above.</p>
           <p className="font-bold">Total attendance: {total}</p>
           <button disabled={saving || !service} className="min-h-11 rounded-lg bg-[#2E1252] px-5 py-2 font-semibold text-white disabled:opacity-60">
