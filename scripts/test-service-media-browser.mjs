@@ -51,6 +51,7 @@ try {
  await page.getByLabel('Title',{exact:true}).fill('Example recording');
  await page.getByLabel('Video link',{exact:true}).fill('https://youtu.be/abcdefghijk');
  }
+ if(workspace==='attendance')for(const name of ['Men','Women','Children','First-timers']){await expect(page.getByLabel(name,{exact:true})).toBeVisible();await expect(page.getByLabel(name,{exact:true})).toBeDisabled();}
  const add=page.getByRole('button',{name:'Add service',exact:true});await expect(add).toBeVisible();await add.click();
  await page.getByLabel('Service name',{exact:true}).fill('Example service');
  await page.getByLabel('Date',{exact:true}).fill('2026-01-06');
@@ -62,12 +63,19 @@ try {
  await expect(page.getByText('Service saved and selected.',{exact:true})).toBeVisible();
  const serviceSelect=page.getByRole('combobox').filter({has:page.locator('option[value="00000000-0000-4000-8000-000000000002"]')});
  await expect(serviceSelect).toHaveValue(services[0].id);
+ if(workspace==='attendance')for(const name of ['Men','Women','Children','First-timers'])await expect(page.getByLabel(name,{exact:true})).toBeEnabled();
  await page.getByRole('button',{name:'Add service',exact:true}).click();
  await page.getByLabel('Service name',{exact:true}).fill('Another title');
  await page.getByLabel('Date',{exact:true}).fill('2026-01-06');
  await page.getByLabel('Start time (WAT)',{exact:true}).fill('10:00');
  await page.getByRole('button',{name:'Save service',exact:true}).click();
  await expect(page.getByText(/A service already exists at that time/)).toBeVisible();assert.equal(services.length,1);
+ if(workspace==='attendance'){
+ services[0].recorded=true;await page.reload();
+ await page.getByRole('combobox').first().selectOption(services[0].id);
+ for(const name of ['Men','Women','Children','First-timers']){await expect(page.getByLabel(name,{exact:true})).toBeVisible();await expect(page.getByLabel(name,{exact:true})).toBeDisabled();await expect(page.getByLabel(name,{exact:true})).toHaveValue('');}
+ await expect(page.getByText(/already has a saved headcount/)).toBeVisible();
+ }
  if(['media','pastor'].includes(workspace)){
  const dialog=page.getByRole('dialog');
  if(workspace==='media')await expect(dialog.getByRole('button',{name:'Publish',exact:true})).toHaveCount(0);
