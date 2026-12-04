@@ -34,7 +34,7 @@ export default function VlogSection() {
     let cancelled = false;
     supabase
       .from("sermons")
-      .select("*")
+      .select("*").eq("publication_status", "published")
       .order("date_preached", { ascending: false })
       .limit(30)
       .then(({ data, error }) => {

@@ -19,6 +19,7 @@ try {
  if(url.hostname!=='placeholder.supabase.co')return route.abort();
  const reply=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
  if(url.pathname==='/auth/v1/user')return reply(user);
+ if(endpoint==='can_use_media_vault')return reply(true);
  if(endpoint==='staff_workspace')return reply('pastor');
  if(endpoint==='staff_workspaces')return reply(['pastor']);
  if(endpoint==='profiles')return reply({full_name:'Example Pastor',role:'owner'});
@@ -36,6 +37,7 @@ try {
  return reply([]);
  });
  await page.goto(base+'/admin?view=media');
+ await page.getByRole('button',{name:'Website recordings',exact:true}).click();
  const button=page.getByRole('button',{name:'Delete Fictional test video',exact:true});
  await expect(button).toBeVisible();
  cancel=true;await button.click();assert.equal(deletes,0);cancel=false;
@@ -43,7 +45,7 @@ try {
  await expect(button).toBeVisible();assert.equal(deletes,1);
  mode='dependency';await button.click();await expect(page.getByText(/Choose a different featured video/)).toBeVisible();await expect(button).toBeVisible();
  mode='success';await button.click();await expect(page.getByText('"Fictional test video" deleted from the media library.',{exact:true})).toBeVisible();await expect(button).toHaveCount(0);
- await page.reload();await expect(page.getByRole('heading',{name:'Fictional test video'})).toHaveCount(0);
+ await page.reload();await page.getByRole('button',{name:'Website recordings',exact:true}).click();await expect(page.getByRole('heading',{name:'Fictional test video'})).toHaveCount(0);
  console.log('PASS cancellation, zero-row failure, dependency guidance, confirmed removal and reload at '+width+'px');
  await context.close();
  }

@@ -19,7 +19,6 @@ import Evangelism from "./Evangelism";
 import FollowupBoard from "./FollowupBoard";
 import ServiceAttendance from "./ServiceAttendance";
 import TreasurySummary from "./TreasurySummary";
-import { MediaView } from "./MediaView";
 import { EventsView } from "./EventsView";
 import { InquiriesView } from "./InquiriesView";
 import { DailyWordView } from "./DailyWordView";
@@ -69,7 +68,7 @@ export default function PastorDashboard() {
       case "members": return <PeopleDirectory />;
       case "departments": return <DepartmentsView />;
       case "treasury": return treasurySeat === null ? <p role="status">Checking Treasury access…</p> : treasurySeat === false ? <p role="status" className="rounded-2xl bg-white p-6">Treasury is limited to the Pastor and the Treasury Leader.</p> : <TreasurySummary />;
-      case "media": return <div className="space-y-8"><PrivateMediaVault /><MediaView /></div>;
+      case "media": return <PrivateMediaVault />;
       case "school": return <SchoolAdministration />;
       case "followup": return <FollowupBoard />;
       case "evangelism": return <Evangelism />;

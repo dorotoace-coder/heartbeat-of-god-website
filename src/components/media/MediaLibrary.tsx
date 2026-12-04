@@ -31,7 +31,7 @@ export default function MediaLibrary() {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const fetchPage = useCallback(async (cat: string, from: number) => {
-    let q = supabase.from("sermons").select("*").order("date_preached", { ascending: false }).range(from, from + PAGE - 1);
+    let q = supabase.from("sermons").select("*").eq("publication_status", "published").order("date_preached", { ascending: false }).range(from, from + PAGE - 1);
     if (cat !== "All Messages") q = q.eq("category", cat);
     const { data, error: err } = await q;
     if (err) throw err;
