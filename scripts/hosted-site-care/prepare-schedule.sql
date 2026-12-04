@@ -18,5 +18,5 @@ end $$;
 revoke all on function site_care_private.invoke_worker() from public,anon,authenticated;
 select cron.schedule('hbg-site-care-hosted','*/5 * * * *','select site_care_private.invoke_worker();');
 -- Prepared paused: activation is a separate, observable step.
-update cron.job set active=false where jobname='hbg-site-care-hosted';
+select cron.alter_job(jobid, active := false) from cron.job where jobname='hbg-site-care-hosted';
 commit;

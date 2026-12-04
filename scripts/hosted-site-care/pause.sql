@@ -1,1 +1,1 @@
-update cron.job set active=false where jobname in ('hbg-site-care-hosted','hbg-site-care-watchdog');
+select cron.alter_job(jobid, active := false) from cron.job where jobname in ('hbg-site-care-hosted','hbg-site-care-watchdog');

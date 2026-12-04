@@ -40,5 +40,5 @@ begin
 end $$;
 revoke all on function site_care_private.watchdog() from public,anon,authenticated;
 select cron.schedule('hbg-site-care-watchdog','2-59/5 * * * *','select site_care_private.watchdog();');
-update cron.job set active=false where jobname='hbg-site-care-watchdog';
+select cron.alter_job(jobid, active := false) from cron.job where jobname='hbg-site-care-watchdog';
 commit;
