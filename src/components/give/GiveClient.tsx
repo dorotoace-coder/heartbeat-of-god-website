@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberTicker } from "@/components/magicui/number-ticker";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CreditCard, Landmark, CheckCircle2, AlertCircle, Copy, Check, ArrowUpRight, Mail } from "lucide-react";
@@ -202,6 +203,7 @@ function StripePanel({ config }: { config: GivingConfig }) {
         </select>
       </div>
       <AmountPicker name="card" currency={currency} amount={amount} custom={custom} onPreset={(v) => { setAmount(v); setCustom(""); }} onCustom={(v) => { setCustom(v); setAmount(null); }} />
+      <SelectedGift value={final} currency={currency} />
       <div>
         <label htmlFor="card-email" className={label}>Email for receipt</label>
         <input id="card-email" required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={input} />
@@ -338,6 +340,7 @@ function NairaPanel({ config, bank }: { config: GivingConfig; bank: { bankName: 
     <div className="space-y-6">
       <h3 className="font-headline text-2xl text-text">Give in Naira</h3>
       <AmountPicker name="ngn" currency="NGN" amount={amount} custom={custom} onPreset={(v) => { setAmount(v); setCustom(""); }} onCustom={(v) => { setCustom(v); setAmount(null); }} />
+      <SelectedGift value={final} currency="NGN" />
       <Frequency name="ngn-frequency" value={frequency} onChange={setFrequency} options={["One Time", "Monthly Pledge"]} />
 
       {hasCard && (
@@ -531,6 +534,12 @@ function InteracPanel({ to }: { to: string }) {
       </form>
     </div>
   );
+}
+
+/** The donor's current selection, never a fabricated ministry-wide total. */
+function SelectedGift({ value, currency }: { value: number; currency: keyof typeof SYMBOLS }) {
+  if (!Number.isFinite(value) || value <= 0) return null;
+  return <p className="text-sm text-muted">Selected gift · <span className="font-semibold text-plum"><span className="sr-only">{SYMBOLS[currency]}{value.toFixed(2)}</span><span aria-hidden>{SYMBOLS[currency]}<NumberTicker value={value} decimalPlaces={2} className="text-inherit dark:text-inherit tracking-normal" /></span></span></p>;
 }
 
 function SuccessBanner() {

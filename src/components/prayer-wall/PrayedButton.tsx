@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { HandHeart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import type { LordIconElement } from "@lordicon/react";
+import PrayerHeart from "./PrayerHeart";
+import { useMotionAllowed } from "@/lib/useMotionAllowed";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { cn } from "@/lib/cn";
 
@@ -17,6 +20,8 @@ function prayedIds(): string[] {
 
 /** "We prayed" — one tap per entry per browser. */
 export default function PrayedButton({ id, initial }: { id: string; initial: number }) {
+  const allowed = useMotionAllowed();
+  const heart = useRef<LordIconElement | null>(null);
   const [count, setCount] = useState(initial);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,6 +34,7 @@ export default function PrayedButton({ id, initial }: { id: string; initial: num
 
   const pray = async () => {
     if (done || busy || !isSupabaseConfigured) return;
+    if (allowed && heart.current?.ready) void heart.current.play({ from: "start" });
     setBusy(true);
     const { data, error } = await supabase.rpc("prayer_wall_pray", { entry_id: id });
     setBusy(false);
@@ -54,7 +60,7 @@ export default function PrayedButton({ id, initial }: { id: string; initial: num
         done ? "border-gold-deep/40 bg-gold/15 text-gold-deep" : "border-line text-plum hover:border-plum/40 hover:bg-plum/5",
       )}
     >
-      <HandHeart size={15} aria-hidden />
+      <span aria-hidden className="inline-flex h-5 w-5 shrink-0">{allowed ? <PrayerHeart onReady={event => { heart.current = event.currentTarget as LordIconElement; }} /> : <Image src="/icons/lordicon/heart.svg" alt="" width={20} height={20} />}</span>
       {done ? "You prayed" : "I prayed"}
       {count > 0 && <span className="font-semibold text-muted">· {count}</span>}
     </button>

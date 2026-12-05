@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, HandHeart, Users, Radio, Youtube, CalendarClock, BookOpen } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import Hero from "@/components/home/Hero";
+import Hero, { HeroPsalm } from "@/components/home/Hero";
 import VlogSection from "@/components/VlogSection";
 import FeaturedEvent from "@/components/site/FeaturedEvent";
 import UpcomingEvents from "@/components/site/UpcomingEvents";
@@ -265,17 +265,14 @@ export default async function Home() {
 
         {/* Closing scripture */}
         <section aria-label="Scripture" className="hero-aura relative overflow-hidden px-5 py-28 text-center text-white sm:px-8 md:py-36">
-          <Reveal className="relative mx-auto max-w-4xl">
-            <p className="text-xs font-bold uppercase tracking-[0.35em] text-gold">Psalm 46:10</p>
-            <p className="mt-8 font-headline text-balance text-4xl font-light leading-tight md:text-6xl">
-              “Be still, and <em className="text-gold-soft">know</em> that I am God.”
-            </p>
+          <div className="relative mx-auto max-w-4xl">
+            <HeroPsalm />
             <div className="mt-12 flex flex-wrap justify-center gap-3">
               <Link href="/connect?type=First-Timer%20Card" className={buttonClass("gold")}>Plan Your First Visit</Link>
               <Link href="/connect?type=Prayer%20Request" className={buttonClass("ghost-light")}>Send a Prayer Request</Link>
               <Link href="/prayer-wall" className={buttonClass("ghost-light")}>Visit the Prayer Wall</Link>
             </div>
-          </Reveal>
+          </div>
         </section>
       </main>
       <Footer />

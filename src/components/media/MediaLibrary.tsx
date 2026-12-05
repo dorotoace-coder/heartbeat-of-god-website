@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroVideoDialog } from "@/components/magicui/hero-video-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -85,8 +86,16 @@ export default function MediaLibrary() {
   const directVideo = player && !vid ? safeUrl(videoUrlOf(player.sermon)) : null;
   const audio = player ? safeUrl(player.sermon.audio_url) : null;
 
+  const featured = sermons.find(item => youtubeId(videoUrlOf(item)));
+  const featuredId = featured ? youtubeId(videoUrlOf(featured)) : null;
+
   return (
     <>
+      {!loading && featured && featuredId && <section aria-label="Featured sermon" className="mb-12 mx-auto max-w-4xl">
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-gold-deep">Featured recording</p>
+        <HeroVideoDialog videoSrc={`https://www.youtube-nocookie.com/embed/${featuredId}?rel=0`} thumbnailSrc={thumbFor(featured) || "/hbg-logo-premium.png"} thumbnailAlt={featured.title} />
+        <h3 className="mt-4 font-headline text-2xl text-text">{featured.title}</h3><p className="text-sm text-muted">{featured.preacher}</p>
+      </section>}
       <div role="group" aria-label="Filter by category" className="mb-12 flex flex-wrap justify-center gap-2">
         {CATEGORIES.map((c) => (
           <button
