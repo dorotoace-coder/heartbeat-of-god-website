@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,8 +10,14 @@ import { NAV_LINKS } from "@/lib/site";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export default function Navbar() {
   const pathname = usePathname();
+  // ISR/rewrite HTML can have no pathname. Keep the first client tree identical.
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const reduce = useReducedMotion();
@@ -40,7 +46,7 @@ export default function Navbar() {
     };
   }, [open]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
+  const isActive = (href: string) => hydrated && (href === "/" ? pathname === "/" : pathname?.startsWith(href));
 
   return (
     <header
