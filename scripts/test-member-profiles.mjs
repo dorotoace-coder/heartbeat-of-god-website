@@ -8,9 +8,9 @@ function load(file,state){let hook=0;const exports={};runInNewContext(ts.transpi
  if(id==='next/navigation')return {useRouter:()=>({push:()=>{}}),useSearchParams:()=>new URLSearchParams()};
  if(id==='@/lib/help/proactive')return {offerHelp:()=>{}};
  if(id==='@/components/admin/AskH')return {__esModule:true,default:()=>null};
- if(id==='@/lib/pulseos'){const module={};runInNewContext(ts.transpileModule(readFileSync('src/lib/pulseos.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:module});return module;}
+ if(id==='@/lib/pulseos'){const pulseExports={};runInNewContext(ts.transpileModule(readFileSync('src/lib/pulseos.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:pulseExports});return pulseExports;}
  if(id==='next/link')return {__esModule:true,default:(props)=>React.createElement('a',props)};
- if(id==='next/image')return {__esModule:true,default:({priority,preload,fill,...props})=>React.createElement('img',props)};
+ if(id==='next/image')return {__esModule:true,default:(props)=>{const imageProps={...props};for(const key of ['priority','preload','fill'])delete imageProps[key];return React.createElement('img',imageProps);}};
  if(id.endsWith('.module.css'))return new Proxy({},{get:(_,key)=>String(key)});
  if(id==='@/lib/auth/callback')return {safeCallback:()=>'/admin'};
  if(id==='@/components/ui/MinistryLogo')return {__esModule:true,default:()=>React.createElement('img',{alt:'HBG'})};
