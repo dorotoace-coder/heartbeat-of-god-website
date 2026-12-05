@@ -70,7 +70,7 @@ export function NumberTicker({
       )}
       {...props}
     >
-      {Intl.NumberFormat("en-US", { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces }).format(allowed ? startValue : value)}
+      {Intl.NumberFormat("en-US", { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces }).format(value)}
     </span>
   )
 }
