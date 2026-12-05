@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 "use client";
 import { useClock } from "@/lib/events/useClock";
 import Image from "next/image";
@@ -32,7 +33,7 @@ const columns = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ credit }: { credit?: ReactNode }) {
   const now = useClock();
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
@@ -87,6 +88,7 @@ export default function Footer() {
           <a href={`mailto:${MINISTRY_EMAIL}`} className="hover:text-white">{MINISTRY_EMAIL}</a>
         </div>
       </div>
+      {credit && <div className="mt-4 text-center">{credit}</div>}
     </footer>
   );
 }
