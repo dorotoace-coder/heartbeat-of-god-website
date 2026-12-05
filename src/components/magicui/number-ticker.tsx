@@ -25,6 +25,7 @@ export function NumberTicker({
 }: NumberTickerProps) {
   const allowed = useMotionAllowed()
   const ref = useRef<HTMLSpanElement>(null)
+  const settled = useRef(true)
   const motionValue = useMotionValue(direction === "down" ? value : startValue)
   const springValue = useSpring(motionValue, {
     damping: 60,
@@ -34,24 +35,34 @@ export function NumberTicker({
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null
+    let finish: ReturnType<typeof setTimeout> | null = null
+    settled.current = true
 
     if (isInView && allowed) {
+      settled.current = false
+      // A throttled animation frame must never leave a selected gift mid-count.
+      finish = setTimeout(() => {
+        settled.current = true
+        if (ref.current) ref.current.textContent = Intl.NumberFormat("en-US", { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces }).format(direction === "down" ? startValue : value)
+      }, delay * 1000 + 1200)
       timer = setTimeout(() => {
         motionValue.set(direction === "down" ? startValue : value)
       }, delay * 1000)
     }
 
     return () => {
+      settled.current = true
+      if (finish !== null) clearTimeout(finish)
       if (timer !== null) {
         clearTimeout(timer)
       }
     }
-  }, [motionValue, isInView, delay, value, direction, startValue, allowed])
+  }, [motionValue, isInView, delay, value, direction, startValue, allowed, decimalPlaces])
 
   useEffect(
     () =>
       springValue.on("change", (latest) => {
-        if (ref.current && allowed) {
+        if (ref.current && allowed && !settled.current) {
           ref.current.textContent = Intl.NumberFormat("en-US", {
             minimumFractionDigits: decimalPlaces,
             maximumFractionDigits: decimalPlaces,
