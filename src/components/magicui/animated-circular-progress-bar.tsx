@@ -23,6 +23,7 @@ export function AnimatedCircularProgressBar({
 
   return (
     <div
+      data-pulse-motion
       className={cn("relative size-40 text-2xl font-semibold", className)}
       style={
         {
@@ -43,7 +44,7 @@ export function AnimatedCircularProgressBar({
         fill="none"
         className="size-full"
         strokeWidth="2"
-        viewBox="0 100"
+        viewBox="0 0 100 100"
       >
         {currentPercent <= 90 && currentPercent >= 0 && (
           <circle

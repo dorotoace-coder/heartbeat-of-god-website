@@ -368,3 +368,9 @@
     }
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  [data-pulse-motion], [data-pulse-motion] *, [data-motion], [data-motion] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

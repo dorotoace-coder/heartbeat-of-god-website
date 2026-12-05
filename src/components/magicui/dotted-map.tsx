@@ -1,3 +1,5 @@
+"use client"
+import { useMotionAllowed } from "@/lib/useMotionAllowed"
 import * as React from "react"
 import { createMap } from "svg-dotted-map"
 
@@ -53,6 +55,7 @@ export function DottedMap<M extends Marker = Marker>({
   style,
   ...svgProps
 }: DottedMapProps<M>) {
+  const allowed = useMotionAllowed()
   const { points, addMarkers } = React.useMemo(
     () => createMap({ width, height, mapSamples }),
     [width, height, mapSamples]
@@ -112,9 +115,9 @@ export function DottedMap<M extends Marker = Marker>({
         const x = marker.x + offsetX
         const y = marker.y
         const r = marker.size ?? dotRadius
-        const shouldPulse = pulse
+        const shouldPulse = allowed && (pulse
           ? marker.pulse !== false
-          : marker.pulse === true
+          : marker.pulse === true)
         const pulseTo = r * 2.8
 
         return (

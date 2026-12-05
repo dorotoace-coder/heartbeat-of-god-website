@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type RefObject } from "react"
 import { motion } from "motion/react"
 
+import { useMotionAllowed } from "@/lib/useMotionAllowed"
 import { cn } from "@/lib/cn"
 
 export interface AnimatedBeamProps {
@@ -48,6 +49,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
   endXOffset = 0,
   endYOffset = 0,
 }) => {
+  const allowed = useMotionAllowed()
   const id = useId()
   const [pathD, setPathD] = useState("")
   const [svgDimensions, setSvgDimensions] = useState({ width: 0, height: 0 })
@@ -145,11 +147,11 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
       <path
         d={pathD}
         strokeWidth={pathWidth}
-        stroke={`url(#${id})`}
+        stroke={allowed ? `url(#${id})` : gradientStopColor}
         strokeOpacity="1"
         strokeLinecap="round"
       />
-      <defs>
+      {allowed && <defs>
         <motion.linearGradient
           className="transform-gpu"
           id={id}
@@ -183,7 +185,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
             stopOpacity="0"
           ></stop>
         </motion.linearGradient>
-      </defs>
+      </defs>}
     </svg>
   )
 }

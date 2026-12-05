@@ -1,5 +1,7 @@
 "use client";
 
+import { BentoGrid } from "@/components/magicui/bento-grid";
+import OperationsFlow from "./OperationsFlow";
 import { useCallback, useEffect, useState } from "react";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import Link from "next/link";
@@ -81,16 +83,17 @@ export default function PastorOverview() {
         <button type="button" onClick={refresh} disabled={loading} className="min-h-11 rounded-xl border border-purple-200 px-4 text-sm font-semibold text-purple-900 disabled:opacity-50">Refresh counts</button>
       </div>
       {partial && <p role="alert" className="mt-3 text-sm text-red-800">Some counts could not load. Open the department for its current records.</p>}
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {visible(tasks).map(task => <Link key={task.key} href={`/admin?view=${task.view}`} className="rounded-2xl border border-purple-100 bg-[#faf8fc] p-5 transition hover:border-purple-400 hover:bg-purple-50">
+      <BentoGrid className="mt-5 auto-rows-auto grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {visible(tasks).map(task => <Link key={task.key} href={`/admin?view=${task.view}`} className="rounded-2xl border border-purple-100 bg-[#faf8fc] p-5 shadow-[0_8px_20px_-18px_#2e1252] motion-safe:transition motion-safe:hover:-translate-y-1 hover:border-purple-400 hover:bg-purple-50">
           <span className="text-3xl font-semibold tabular-nums text-[#2e1252]">{loading ? "…" : counts[task.key] === null ? "—" : <AnimatedNumber value={counts[task.key]!} />}</span>
           <h3 className="mt-2 font-semibold text-slate-950">{task.label}</h3>
           <p className="mt-1 text-sm text-slate-600">{task.detail}</p>
           <span className="mt-4 inline-block text-sm font-semibold text-purple-900">Open workspace →</span>
         </Link>)}
-      </div>
+      </BentoGrid>
       <p className="mt-4 text-xs text-slate-500">Counts show records currently visible to the Pastor. They are not a financial reconciliation or a record of who is online.</p>
     </div>
+    <OperationsFlow />
     <PastorStaffAccess />
     <StaffInvitations />
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
