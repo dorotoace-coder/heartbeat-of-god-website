@@ -9,6 +9,7 @@ import { SOCIALS } from "@/lib/site";
 import ShareButtons from "@/components/site/ShareButtons";
 import { formatPreached, isOwnFile, sameOriginPath, sermonPath, sermonUrl, thumbFor, youtubeId, videoUrlOf, type Vlog } from "@/lib/sermons";
 import { buttonClass } from "@/components/ui/Button";
+import { mediaRequest } from "@/lib/media-request";
 import { cn } from "@/lib/cn";
 
 const CATEGORIES = ["All Messages", "Spiritual Growth", "The Holy Spirit", "Evangelism", "Prayer"];
@@ -27,13 +28,14 @@ export default function MediaLibrary() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Player>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const fetchPage = useCallback(async (cat: string, from: number) => {
     let q = supabase.from("sermons").select("*").eq("publication_status", "published").order("date_preached", { ascending: false }).range(from, from + PAGE - 1);
     if (cat !== "All Messages") q = q.eq("category", cat);
-    const { data, error: err } = await q;
+    const { data, error: err } = await mediaRequest((signal) => q.abortSignal(signal));
     if (err) throw err;
     return (data as Vlog[]) ?? [];
   }, []);
@@ -50,13 +52,13 @@ export default function MediaLibrary() {
       })
       .catch((e) => {
         console.error("Error fetching sermons:", e);
-        if (!cancelled) setError(true);
+        if (!cancelled) { setSermons([]); setError(true); }
       })
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [category, fetchPage]);
+  }, [category, fetchPage, attempt]);
 
   const loadMore = async () => {
     setLoadingMore(true);
@@ -64,6 +66,7 @@ export default function MediaLibrary() {
       const rows = await fetchPage(category, sermons.length);
       setSermons((s) => [...s, ...rows]);
       setHasMore(rows.length === PAGE);
+      setError(false);
     } catch (e) {
       console.error(e);
       setError(true);
@@ -117,8 +120,9 @@ export default function MediaLibrary() {
       ) : sermons.length === 0 ? (
         <div className="rounded-3xl border border-line bg-white px-6 py-16 text-center">
           <p className="font-headline text-3xl text-text">{error ? "The archive is unavailable right now" : "No messages in this category yet"}</p>
-          <p className="mx-auto mt-3 max-w-md text-muted">Every teaching, worship moment and testimony is also on our YouTube channel.</p>
+          <p className="mx-auto mt-3 max-w-md text-muted">{error ? "We could not load the recordings. Please try again, or visit HBG TV." : "Every teaching, worship moment and testimony is also on our YouTube channel."}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {error && <button type="button" onClick={() => { setLoading(true); setError(false); setAttempt((n) => n + 1); }} className={buttonClass("ghost-dark")}>Try again</button>}
             <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer" className={buttonClass("dark")}>
               <Youtube size={18} aria-hidden /> Watch on YouTube<span className="sr-only"> (opens in a new tab)</span>
             </a>
@@ -173,6 +177,7 @@ export default function MediaLibrary() {
               );
             })}
           </ul>
+          {error && <p role="alert" className="mt-6 text-center text-muted">More messages could not load. Your current list is unchanged; use Load More Messages to retry.</p>}
           {hasMore && (
             <div className="mt-16 text-center">
               <button type="button" onClick={loadMore} disabled={loadingMore} className={buttonClass("ghost-dark")}>
