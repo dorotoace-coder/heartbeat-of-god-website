@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, Youtube, ArrowRight } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { mediaRequest } from "@/lib/media-request";
 import { SOCIALS } from "@/lib/site";
 import { buttonClass } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Section";
@@ -28,29 +29,35 @@ export default function VlogSection() {
   const [featured, setFeatured] = useState<Vlog | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let cancelled = false;
-    supabase
+    mediaRequest((signal) => supabase
       .from("sermons")
       .select("*").eq("publication_status", "published")
       .order("date_preached", { ascending: false })
-      .limit(30)
+      .limit(30).abortSignal(signal))
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (error) console.error("Failed to load vlogs:", error);
+        if (error) throw error;
+        setError(false);
         // Only list messages that can actually be played as video. Audio-only
         // messages live in the Media library, so fetch extra rows and keep 7 videos.
         const rows = ((data as Vlog[]) || []).filter((v) => youtubeId(videoUrlOf(v))).slice(0, 7);
         setVlogs(rows);
         setFeatured(rows[0] ?? null);
-        setLoading(false);
+      }).catch(() => {
+        if (!cancelled) setError(true);
+      }).finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   const featuredVid = youtubeId(videoUrlOf(featured));
 
@@ -78,8 +85,9 @@ export default function VlogSection() {
         ) : !featured ? (
           <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-10 text-center md:p-16">
             <Youtube size={34} className="mx-auto mb-5 text-gold" aria-hidden />
-            <h3 className="font-headline text-3xl">New messages are on the way</h3>
-            <p className="mx-auto mt-3 max-w-md text-white/65">Catch every teaching, worship moment, and testimony on our YouTube channel.</p>
+            <h3 className="font-headline text-3xl">{error ? "Recordings could not load right now" : "New messages are on the way"}</h3>
+            <p className="mx-auto mt-3 max-w-md text-white/65">{error ? "Please try again, or visit HBG TV while the library reconnects." : "Catch every teaching, worship moment, and testimony on our YouTube channel."}</p>
+            {error && <button type="button" onClick={() => { setLoading(true); setError(false); setAttempt((n) => n + 1); }} className={buttonClass("ghost-light", "lg", "mt-8 mr-3")}>Try again</button>}
             <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer" className={buttonClass("gold", "lg", "mt-8")}>
               <Youtube size={18} aria-hidden /> Watch on YouTube<span className="sr-only"> (opens in a new tab)</span>
             </a>

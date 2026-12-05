@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ts from 'typescript';
+import vm from 'node:vm';
+const exports={};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/media-request.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,AbortController,setTimeout,clearTimeout});
+const {mediaRequest}=exports;
+assert.deepEqual(await mediaRequest(()=>Promise.resolve(['published recording']),50),['published recording']);
+await assert.rejects(mediaRequest(()=>Promise.reject(new Error('offline')),50),/offline/);
+let signal;
+await assert.rejects(mediaRequest(s=>{signal=s;return new Promise(()=>{});},10),/timed out/);
+assert.equal(signal.aborted,true);
+assert.equal(await mediaRequest(()=>Promise.resolve('retry recovered'),50),'retry recovered');
+console.log('PASS media success, failure, hung request cancellation and recovery');
