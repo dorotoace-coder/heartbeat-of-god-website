@@ -1,5 +1,6 @@
 "use client";
 
+import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import { useEffect, useState } from "react";
 
 function parts(target: number, now: number) {
@@ -42,7 +43,7 @@ export default function Countdown({ to, label }: { to: string; label: string }) 
           ["Minutes", p.mins],
         ] as const).map(([l, v]) => (
           <div key={l} className="rounded-2xl bg-ink/60 py-5 text-center">
-            <span className="block font-headline text-5xl font-light tabular-nums text-white">{String(v).padStart(2, "0")}</span>
+            <span className="block font-headline text-5xl font-light tabular-nums text-white"><AnimatedNumber value={v} minDigits={2} intro={false} /></span>
             <span className="mt-1 block text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-white/55">{l}</span>
           </div>
         ))}
