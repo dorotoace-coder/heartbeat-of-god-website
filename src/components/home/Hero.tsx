@@ -1,3 +1,5 @@
+import { LightRays } from "@/components/magicui/light-rays";
+import { AuroraText } from "@/components/magicui/aurora-text";
 import ZoomJoinButton from "@/components/site/ZoomJoinButton";
 import Image from "next/image";
 import Link from "next/link";
@@ -83,4 +85,17 @@ export default function Hero() {
       </div>
     </HeroStage>
   );
+}
+
+/** The existing closing Psalm, kept in its original location by the homepage. */
+export function HeroPsalm() {
+  return <>
+    <LightRays count={3} color="rgba(217,180,90,0.20)" speed={18} length="100%" aria-hidden />
+    <div className="relative">
+      <p className="text-xs font-bold uppercase tracking-[0.35em] text-gold">Psalm 46:10</p>
+      <p className="mt-8 font-headline text-balance text-4xl font-light leading-tight md:text-6xl">
+        <AuroraText colors={["#f4e4b0", "#d9b45a", "#bba2dd", "#a8d8ee"]}>“Be still, and know that I am God.”</AuroraText>
+      </p>
+    </div>
+  </>;
 }
