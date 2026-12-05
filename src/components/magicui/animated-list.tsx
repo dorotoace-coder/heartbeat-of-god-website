@@ -1,79 +1,18 @@
-"use client"
-
-import React, {
-  useEffect,
-  useMemo,
-  useState,
-  type ComponentPropsWithoutRef,
-} from "react"
-import { AnimatePresence, motion, type MotionProps } from "motion/react"
-
-import { cn } from "@/lib/cn"
-
-export function AnimatedListItem({ children }: { children: React.ReactNode }) {
-  const animations: MotionProps = {
-    initial: { scale: 0, opacity: 0 },
-    animate: { scale: 1, opacity: 1, originY: 0 },
-    exit: { scale: 0, opacity: 0 },
-    transition: { type: "spring", stiffness: 350, damping: 40 },
-  }
-
-  return (
-    <motion.div {...animations} layout className="mx-auto w-full">
-      {children}
-    </motion.div>
-  )
+"use client";
+// Magic UI (MIT), adapted to retain every real request and its original order.
+import { Children, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { cn } from "@/lib/cn";
+import { useMotionAllowed } from "@/lib/useMotionAllowed";
+export function AnimatedList({ children, className }: { children: ReactNode; className?: string }) {
+  const allowed = useMotionAllowed();
+  const items = Children.toArray(children);
+  return <ul className={cn("grid gap-6 md:grid-cols-2 lg:grid-cols-3", className)} data-motion="prayers">
+    <AnimatePresence initial={false}>{items.map(item => <motion.li key={(item as { key: string }).key}
+      initial={allowed ? { opacity: 0, y: 14 } : false}
+      animate={{ opacity: 1, y: 0 }} exit={allowed ? { opacity: 0, y: -8 } : undefined}
+      transition={{ duration: allowed ? 0.3 : 0 }} layout={allowed} className="h-fit">
+      {item}
+    </motion.li>)}</AnimatePresence>
+  </ul>;
 }
-
-export interface AnimatedListProps extends ComponentPropsWithoutRef<"div"> {
-  children: React.ReactNode
-  delay?: number
-}
-
-export const AnimatedList = React.memo(
-  ({ children, className, delay = 1000, ...props }: AnimatedListProps) => {
-    const [index, setIndex] = useState(0)
-    const childrenArray = useMemo(
-      () => React.Children.toArray(children),
-      [children]
-    )
-
-    useEffect(() => {
-      let timeout: ReturnType<typeof setTimeout> | null = null
-
-      if (index < childrenArray.length - 1) {
-        timeout = setTimeout(() => {
-          setIndex((prevIndex) => (prevIndex + 1) % childrenArray.length)
-        }, delay)
-      }
-
-      return () => {
-        if (timeout !== null) {
-          clearTimeout(timeout)
-        }
-      }
-    }, [index, delay, childrenArray.length])
-
-    const itemsToShow = useMemo(() => {
-      const result = childrenArray.slice(0, index + 1).reverse()
-      return result
-    }, [index, childrenArray])
-
-    return (
-      <div
-        className={cn(`flex flex-col items-center gap-4`, className)}
-        {...props}
-      >
-        <AnimatePresence>
-          {itemsToShow.map((item) => (
-            <AnimatedListItem key={(item as React.ReactElement).key}>
-              {item}
-            </AnimatedListItem>
-          ))}
-        </AnimatePresence>
-      </div>
-    )
-  }
-)
-
-AnimatedList.displayName = "AnimatedList"

@@ -2,7 +2,7 @@ import { HandHeart, Sparkles } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/site/PageHero";
-import Reveal from "@/components/ui/Reveal";
+import { AnimatedList } from "@/components/magicui/animated-list";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import PrayerWallForm from "@/components/prayer-wall/PrayerWallForm";
 import PrayedButton from "@/components/prayer-wall/PrayedButton";
@@ -70,9 +70,9 @@ export default async function PrayerWallPage() {
               </p>
             </div>
           ) : (
-            <ul className="columns-1 gap-6 md:columns-2 lg:columns-3">
-              {entries.map((e, i) => (
-                <Reveal as="li" key={e.id} delay={(i % 3) * 0.05} className="mb-6 break-inside-avoid">
+            <AnimatedList>
+              {entries.map((e) => (
+                <div key={e.id}>
                   <article className="rounded-3xl border border-line bg-white p-7">
                     <p
                       className={cn(
@@ -90,9 +90,9 @@ export default async function PrayerWallPage() {
                       {e.kind === "prayer" && <PrayedButton id={e.id} initial={e.prayed_count ?? 0} />}
                     </div>
                   </article>
-                </Reveal>
+                </div>
               ))}
-            </ul>
+            </AnimatedList>
           )}
         </Section>
       </main>
