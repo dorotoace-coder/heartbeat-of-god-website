@@ -261,6 +261,7 @@ export default function TrainingHub() {
               <TrainingReader
                 key={`${course.id}-${course.revision}-${recordingLearner?.id ?? "reader"}`}
                 course={course}
+                canSeeTeacherGuide={canEdit || canReview}
                 learner={recordingLearner}
                 progress={progress.find(
                   (p) =>
