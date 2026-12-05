@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+    inputs:
+      test_failure:
+        description: Controlled notification test; does not interrupt the website
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -15,4 +20,10 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Controlled failure notification test
+        if: github.event_name == 'workflow_dispatch' && inputs.test_failure
+        run: |
+          echo "Controlled monitoring notification test. The production site was not changed."
+          exit 1
       - run: node scripts/independent-site-care/check.mjs
+        if: github.event_name != 'workflow_dispatch' || !inputs.test_failure
