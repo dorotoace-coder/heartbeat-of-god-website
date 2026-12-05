@@ -1,0 +1,18 @@
+begin;
+update public.live_meetings set starts_at='2099-12-06 08:00:00+00',opens_at='2099-12-06 07:45:00+00' where program='sunday';
+update public.live_meetings set title='PRIVATE LEADERSHIP',starts_at='2099-12-07 08:00:00+00' where program='leadership';
+set local role anon;
+select public.test_assert(public.public_live_meeting()->>'starts_at' is not null,'Public welcome has a service date');
+select public.test_assert(not(public.public_live_meeting() ? 'invitation_url'),'Invitation never included in public welcome');
+select public.test_assert(public.public_live_meeting()->>'title'<>'PRIVATE LEADERSHIP','Leadership metadata stays restricted');
+select public.test_assert(public.public_live_join() is null,'Schedule alone does not open joining');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+update public.live_meetings set starts_at='2099-12-06 09:00:00+00',opens_at='2099-12-06 08:45:00+00' where program='sunday';
+select public.test_assert(public.public_live_meeting()->>'opens_at' is not null,'Pastor can manage public schedule');
+select public.test_error($q$update public.live_meetings set opens_at=starts_at+interval '1 minute' where program='sunday'$q$,'live_meeting_schedule_order');
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+with changes as (update public.live_meetings set title='DENIED' where program='sunday' returning *) select public.test_assert((select count(*)=0 from changes),'Unassigned staff cannot change schedule');
+reset role;
+rollback;

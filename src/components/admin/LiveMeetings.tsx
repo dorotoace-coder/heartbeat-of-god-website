@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { watInput, watInstant } from "@/lib/liveSchedule";
 import { isZoomInvitation } from "@/lib/liveMeeting";
 
-type Meeting = { program: string; title: string; audience: "public" | "restricted"; status: "active" | "inactive" | "upcoming"; invitation_url: string | null };
+type Meeting = { program: string; title: string; audience: "public" | "restricted"; status: "active" | "inactive" | "upcoming"; invitation_url: string | null; starts_at: string | null; opens_at: string | null };
 export default function LiveMeetings() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [message, setMessage] = useState("Loading meetings…");
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     let current = true;
-    void supabase.from("live_meetings").select("program,title,audience,status,invitation_url").order("program").then(({ data, error }) => {
+    void supabase.from("live_meetings").select("program,title,audience,status,invitation_url,starts_at,opens_at").order("program").then(({ data, error }) => {
       if (!current) return;
       setMeetings(data ?? []); setMessage(error ? "Could not load meeting configuration." : "");
     });
@@ -25,11 +26,16 @@ export default function LiveMeetings() {
     if ((url && !isZoomInvitation(url)) || (meeting.status === "active" && !url)) {
       setMessage("Enter the complete official Zoom invitation URL before activating."); return;
     }
+    if (meeting.opens_at && (!meeting.starts_at || Date.parse(meeting.opens_at)>Date.parse(meeting.starts_at))) {
+      setMessage("Planned Zoom opening must be at or before the service start."); return;
+    }
     setSaving(true); setMessage("");
-    const { data, error } = await supabase.from("live_meetings").update({ status: meeting.status, invitation_url: url })
-      .eq("program", meeting.program).select("program");
-    setSaving(false);
-    setMessage(error || data?.length !== 1 ? "Meeting could not be saved. Check your access and try again." : "Meeting saved. Changes apply immediately to new joining requests.");
+    try {
+      const { data, error } = await supabase.from("live_meetings").update({ status: meeting.status, invitation_url: url, title: meeting.title.trim(), starts_at: meeting.starts_at, opens_at: meeting.opens_at })
+        .eq("program", meeting.program).select("program");
+      setMessage(error || data?.length !== 1 ? "Meeting could not be saved. Your details are still here; check your access and retry." : "Meeting saved. The welcome page will refresh automatically; joining remains under host control.");
+    } catch { setMessage("Could not confirm the save. Your details are still here; check your connection and retry."); }
+    finally { setSaving(false); }
   }
   return <section className="space-y-6"><h1 className="text-2xl font-semibold">Live Church meetings</h1>
     <p>Only Sunday service is connected to the public Live Church page. Other programs remain restricted. Availability is set manually and does not detect Zoom activity.</p>
@@ -37,6 +43,12 @@ export default function LiveMeetings() {
     <p role="status">{message}</p>
     {meetings.map(meeting => <form key={meeting.program} className="space-y-4 rounded-xl border bg-white p-6" onSubmit={event => { event.preventDefault(); void save(meeting); }}>
       <h2 className="text-xl font-semibold">{meeting.title}</h2><p>{meeting.audience === "restricted" ? "Restricted meeting" : "Public Sunday service"}</p>
+      <label className="block">Program name<input required maxLength={120} value={meeting.title} onChange={event => update(meeting.program,{title:event.target.value})} className="mt-2 block w-full rounded border p-3" /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label>Service date and start time (WAT)<input type="datetime-local" value={watInput(meeting.starts_at)} onChange={event => { try { update(meeting.program,{starts_at:watInstant(event.target.value)}); } catch(error) { setMessage((error as Error).message); } }} className="mt-2 block w-full rounded border p-3" /></label>
+        <label>Planned Zoom opening (WAT)<input type="datetime-local" value={watInput(meeting.opens_at)} onChange={event => { try { update(meeting.program,{opens_at:watInstant(event.target.value)}); } catch(error) { setMessage((error as Error).message); } }} className="mt-2 block w-full rounded border p-3" /></label>
+      </div>
+      <p className="text-sm">These times appear on the public welcome page for Sunday service. They do not open the room automatically. Set Active when your host is ready.</p>
       <label className="block">Official invitation URL<input type="password" autoComplete="off" value={meeting.invitation_url ?? ""} onChange={event => update(meeting.program, { invitation_url: event.target.value })} className="mt-2 block w-full rounded border p-3" /></label>
       <label className="block">Meeting status<select value={meeting.status} onChange={event => update(meeting.program, { status: event.target.value as Meeting["status"] })} className="ml-3 rounded border p-3">
         <option value="inactive">Inactive</option><option value="upcoming">Upcoming</option><option value="active">Active — joining open</option>
