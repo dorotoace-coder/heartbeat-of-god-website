@@ -122,6 +122,17 @@ assert.ok(html.includes("&lt;script&gt;"));
 assert.ok(html.includes("default-src 'none'"));
 assert.ok(!html.includes("correctIndex"));
 assert.ok(html.includes("Offline reading does not save progress"));
+const snapshot = JSON.stringify(course);
+const studentCopy = trainingOfflineHtml(course, "student");
+const teacherCopy = trainingOfflineHtml(course, "teacher");
+assert.ok(studentCopy.includes("Student lessons"));
+assert.ok(studentCopy.includes("A fictional test placeholder"));
+assert.ok(!studentCopy.includes("Words for real situations"));
+assert.ok(!studentCopy.includes("Service checklist"));
+assert.ok(teacherCopy.includes("Teacher’s guide"));
+assert.ok(teacherCopy.includes("Words for real situations"));
+assert.ok(!teacherCopy.includes("<h2>Lesson</h2>"));
+assert.equal(JSON.stringify(course), snapshot, "Role views do not mutate curriculum");
 console.log(
   "Training domain, malformed content and offline export checks passed.",
 );

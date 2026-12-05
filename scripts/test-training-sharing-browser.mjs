@@ -53,7 +53,7 @@ try {
   assert.equal(await page.evaluate(()=>window.sharedTrainingLink),base+'/admin?view=training&course=media');
   if(width<500) await page.getByLabel('Choose your training').selectOption('foundation');
   else await page.getByRole('navigation',{name:'Training modules'}).getByRole('button',{name:'Foundation School',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Fictional foundation',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fictional foundation · Student lessons',exact:true})).toBeVisible();
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('unavailable');}}}));
   await page.getByRole('button',{name:'Share training link',exact:true}).click();
   await expect(page.getByLabel('Training link',{exact:true})).toHaveValue(base+'/admin?view=training&course=foundation');
@@ -65,7 +65,7 @@ try {
   await expect(page.getByRole('heading',{name:'Fictional media',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Share training link',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Open my available training'}).click();
-  await expect(page.getByRole('heading',{name:'Fictional foundation',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fictional foundation · Student lessons',exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await context.close();
   console.log('PASS sign-in return, exact course, copy, manual fallback, cancelled sharing and unavailable course at '+width+'px');

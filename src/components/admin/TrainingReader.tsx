@@ -1,4 +1,5 @@
 "use client";
+import ScripturePassage from "./ScripturePassage";
 import { useRef, useState } from "react";
 import { Download, Printer, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -11,12 +12,17 @@ export default function TrainingReader({
   learner,
   progress,
   onSaved,
+  canSeeTeacherGuide = false,
 }: {
   course: TrainingModule;
+  canSeeTeacherGuide?: boolean;
   learner?: LearnerRow;
   progress?: ProgressRow;
   onSaved: () => void;
 }) {
+  const foundation = course.id === "foundation";
+  const [audience, setAudience] = useState<"student" | "teacher">("student");
+  const teacherGuide = foundation && canSeeTeacherGuide && audience === "teacher";
   const request = useRef<{ id: string; signature: string } | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [panel, setPanel] = useState("lessons");
@@ -29,7 +35,7 @@ export default function TrainingReader({
   } | null>(null);
   const lesson = course.lessons[lessonIndex];
   async function save(quiz: boolean) {
-    if (!learner) return;
+    if (!learner || teacherGuide) return;
     setBusy(true);
     setMessage("");
     try {
@@ -68,7 +74,7 @@ export default function TrainingReader({
   }
   function download() {
     const url = URL.createObjectURL(
-      new Blob([trainingOfflineHtml(course)], {
+      new Blob([trainingOfflineHtml(course, foundation ? teacherGuide ? "teacher" : "student" : "all")], {
         type: "text/html;charset=utf-8",
       }),
     );
@@ -107,31 +113,33 @@ export default function TrainingReader({
           </button>
         </div>
       </div>
+      {foundation && <nav aria-label="Foundation School views" className="flex flex-wrap gap-3 print:hidden">
+        <button type="button" aria-pressed={!teacherGuide} onClick={() => { setAudience("student"); setPanel("lessons"); }} className={`min-h-11 rounded-xl border px-4 ${!teacherGuide ? "bg-purple-900 text-white" : "bg-white"}`}>Student lessons</button>
+        {canSeeTeacherGuide && <button type="button" aria-pressed={teacherGuide} onClick={() => { setAudience("teacher"); setPanel("role"); }} className={`min-h-11 rounded-xl border px-4 ${teacherGuide ? "bg-purple-900 text-white" : "bg-white"}`}>Teacher’s guide</button>}
+      </nav>}
       <div id="training-print">
         <header className="mb-6">
           <p className="text-sm font-semibold text-purple-700">
-            Heartbeat of God · Workers Training
+            Heartbeat of God · {foundation ? "Foundation School" : "Workers Training"}
           </p>
           <p className="hidden text-sm font-semibold print:block">
             {course.status === "published"
               ? `Published · Revision ${course.revision}`
               : `DRAFT · For pastoral review · Revision ${course.revision}`}
           </p>
-          <h2 className="mt-2 text-3xl font-semibold">{course.title}</h2>
+          <h2 className="mt-2 text-3xl font-semibold">{course.title}{foundation ? teacherGuide ? " · Teacher’s guide" : " · Student lessons" : ""}</h2>
           <p className="mt-3 text-lg text-slate-600">{course.summary}</p>
+          {foundation && <p className="mt-4 rounded-xl bg-purple-50 p-4 text-sm leading-6">{teacherGuide ? "For teachers and reviewers: prepare the class, support students and review their learning. Student lessons are in the other view." : "For students: read one lesson, open its Scripture passages, reflect and practise, then complete the knowledge check. Your teacher reviews the next step."}</p>}
         </header>
         <nav
           aria-label="Training sections"
           className="mb-6 flex flex-wrap gap-2 print:hidden"
         >
-          {[
-            ["lessons", "Lessons"],
-            ["role", "Role & standards"],
-            ["scripts", "Scripts"],
-            ["practice", "Practice"],
-            ["checklist", "Checklist"],
-            ["quiz", "Knowledge check"],
-          ].map(([id, label]) => (
+          {(foundation ? teacherGuide ? [
+            ["role", "Teaching preparation"], ["scripts", "Conversations"], ["practice", "Class practice"], ["checklist", "Class checklist"], ["quiz", "Assessment preview"],
+          ] : [["lessons", "Lessons"], ["quiz", "Knowledge check"]] : [
+            ["lessons", "Lessons"], ["role", "Role & standards"], ["scripts", "Scripts"], ["practice", "Practice"], ["checklist", "Checklist"], ["quiz", "Knowledge check"],
+          ]).map(([id, label]) => (
             <button
               key={id}
               onClick={() => setPanel(id)}
@@ -142,7 +150,7 @@ export default function TrainingReader({
             </button>
           ))}
         </nav>
-        {learner && course.status === "published" && (
+        {learner && !teacherGuide && course.status === "published" && (
           <p className="mb-5 rounded-xl bg-purple-50 p-3 text-sm leading-6 print:hidden">
             {progress?.read_lesson_ids.length ?? 0} / {course.lessons.length}{" "}
             lessons read ·{" "}
@@ -155,7 +163,7 @@ export default function TrainingReader({
               : "Leader assessment pending"}
           </p>
         )}
-        <div className={panel === "lessons" ? "" : "hidden print:block"}>
+        {!teacherGuide && <div className={panel === "lessons" ? "" : "hidden print:block"}>
           <nav
             aria-label="Lessons"
             className="mb-5 flex flex-wrap gap-2 print:hidden"
@@ -192,17 +200,7 @@ export default function TrainingReader({
                   {p}
                 </p>
               ))}
-              {l.scripture.map((s, i) => (
-                <blockquote
-                  key={i}
-                  className="border-l-4 border-purple-300 pl-4 leading-7"
-                >
-                  <p>{s.text}</p>
-                  <cite className="mt-2 block text-sm not-italic text-purple-800">
-                    {s.reference} · {s.version}
-                  </cite>
-                </blockquote>
-              ))}
+              {l.scripture.map((scripture, i) => foundation ? <ScripturePassage key={i} {...scripture} /> : <blockquote key={i} className="border-l-4 border-purple-300 pl-4 leading-7"><p>{scripture.text}</p><cite className="mt-2 block text-sm not-italic text-purple-800">{scripture.reference} · {scripture.version}</cite></blockquote>)}
               <p className="rounded-xl border border-purple-100 p-4 leading-7">
                 <strong>Reflect and practise: </strong>
                 {l.reflection}
@@ -215,7 +213,7 @@ export default function TrainingReader({
               )}
             </section>
           ))}
-          {learner && course.status === "published" && (
+          {learner && !teacherGuide && course.status === "published" && (
             <button
               disabled={busy}
               onClick={() => save(false)}
@@ -240,8 +238,10 @@ export default function TrainingReader({
               Next lesson
             </button>
           </div>
-        </div>
-        <Section visible={panel === "role"} title="Your role">
+          {foundation && <details className="rounded-xl border p-4"><summary className="min-h-11 cursor-pointer font-semibold">My learning commitments</summary><List items={course.role.duties} /></details>}
+        </div>}
+        {(!foundation || teacherGuide) && <>
+        <Section visible={panel === "role"} title={foundation ? "Student commitments to support" : "Your role"}>
           <List items={course.role.duties} />
           <h4 className="mt-4 font-semibold">Boundaries</h4>
           <List items={course.role.boundaries} />
@@ -293,6 +293,7 @@ export default function TrainingReader({
             </div>
           </div>
         </Section>
+        </>}
         <Section visible={panel === "quiz"} title="Knowledge check">
           <p className="mb-4 text-sm text-slate-600">
             Answer all three correctly. Review and retry as needed. Attendance
@@ -329,7 +330,7 @@ export default function TrainingReader({
               )}
             </fieldset>
           ))}
-          {learner && course.status === "published" && (
+          {learner && !teacherGuide && course.status === "published" && (
             <button
               disabled={
                 busy || course.quiz.some((q) => answers[q.id] === undefined)
@@ -346,14 +347,14 @@ export default function TrainingReader({
             </p>
           )}
         </Section>
-        <Section visible={panel === "practice"} title="Worker testimony">
+        {(!foundation || teacherGuide) && <Section visible={panel === "practice"} title="Worker testimony">
           <p className="leading-7">
             {course.testimony.kind === "placeholder" && (
               <strong>Placeholder — </strong>
             )}
             {course.testimony.text}
           </p>
-        </Section>
+        </Section>}
         <footer className="mt-8 border-t pt-4 text-xs text-slate-500">
           Heartbeat of God · {course.title} · Revision {course.revision} ·{" "}
           {course.status === "published"
