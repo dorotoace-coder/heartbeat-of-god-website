@@ -1,3 +1,4 @@
+import { TextReveal } from "@/components/magicui/text-reveal";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Search, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -111,7 +112,8 @@ export default async function DailyWordArchive({ searchParams }: { searchParams:
                         </time>
                         <h3 className="mt-3 font-headline text-2xl leading-snug text-text">{w.title}</h3>
                         <p className="mt-2 text-sm font-semibold text-plum">{w.scripture_ref}</p>
-                        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">{excerpt(w.devotional || w.scripture_text, 160)}</p>
+                        <TextReveal className="mt-3 font-headline text-lg italic leading-relaxed text-plum">{w.scripture_text}</TextReveal>
+                        {w.devotional && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">{excerpt(w.devotional, 160)}</p>}
                         <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-plum">
                           Read <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
                         </span>

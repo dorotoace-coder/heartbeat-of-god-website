@@ -1,3 +1,4 @@
+import { TextReveal } from "@/components/magicui/text-reveal";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -133,7 +134,7 @@ export default async function DailyWordPost({ params }: { params: Params }) {
           <h1 id="devotional-title" className="mt-4 font-headline text-4xl font-semibold leading-tight text-text sm:text-5xl">{word.title}</h1>
           <p className="mt-2 font-headline text-xl italic text-plum">Divine Preservation</p>
           <section className="mt-8 border-l-[6px] border-gold bg-[#fff8e8] px-5 py-6" aria-labelledby="scripture-title">
-            <div className="flex gap-4"><BookOpen className="mt-1 shrink-0 text-gold-deep" aria-hidden /><div><h2 id="scripture-title" className="font-bold text-plum">Opening Scripture</h2><p className="mt-1 font-headline text-lg italic leading-relaxed text-text">“{word.scripture_text}” — {translation.ref} ({translation.short})</p></div></div>
+            <div className="flex gap-4"><BookOpen className="mt-1 shrink-0 text-gold-deep" aria-hidden /><div><h2 id="scripture-title" className="font-bold text-plum">Opening Scripture</h2><TextReveal className="mt-1 font-headline text-lg italic leading-relaxed text-text">{word.scripture_text}</TextReveal><p className="mt-1 text-sm text-muted">{translation.ref} ({translation.short})</p></div></div>
           </section>
           <div className="mt-8 space-y-7">
             {sections.map(({ heading, body }) => {
