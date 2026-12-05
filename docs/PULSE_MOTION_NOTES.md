@@ -9,3 +9,5 @@ All components are from the free Magic UI MIT registry. The FREE Lordicon System
 8. ILPC: attendee map is omitted. Existing event venue and speaker origins are not a verified list of attending nations/cities. No registrations, coordinates or locations are exposed or invented. The free component is installed without demo markers.
 
 9. Administration: tiles use the existing permission-filtered work queue. The beam illustration is labelled as an operations diagram, not a claim of health or a real serial mailer→inbox→site-care data pipeline. No synthetic operational metrics or unapproved private health endpoints.
+
+Partnership review: no progress ring is shown merely because a pledge exists. Rendering requires a defined goal and comparable received amount in the same currency/period, which the current page does not supply.
