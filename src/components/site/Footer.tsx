@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 "use client";
+import type { ReactNode } from "react";
 import { useClock } from "@/lib/events/useClock";
 import Image from "next/image";
 import Link from "next/link";

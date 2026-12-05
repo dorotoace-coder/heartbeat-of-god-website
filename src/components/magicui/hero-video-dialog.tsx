@@ -1,150 +1,27 @@
-"use client"
-
-import { useState } from "react"
-import { Play, XIcon } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
-
-import { cn } from "@/lib/cn"
-
-type AnimationStyle =
-  | "from-bottom"
-  | "from-center"
-  | "from-top"
-  | "from-left"
-  | "from-right"
-  | "fade"
-  | "top-in-bottom-out"
-  | "left-in-right-out"
-
-interface HeroVideoProps {
-  animationStyle?: AnimationStyle
-  videoSrc: string
-  thumbnailSrc: string
-  thumbnailAlt?: string
-  className?: string
-}
-
-const animationVariants = {
-  "from-bottom": {
-    initial: { y: "100%", opacity: 0 },
-    animate: { y: 0, opacity: 1 },
-    exit: { y: "100%", opacity: 0 },
-  },
-  "from-center": {
-    initial: { scale: 0.5, opacity: 0 },
-    animate: { scale: 1, opacity: 1 },
-    exit: { scale: 0.5, opacity: 0 },
-  },
-  "from-top": {
-    initial: { y: "-100%", opacity: 0 },
-    animate: { y: 0, opacity: 1 },
-    exit: { y: "-100%", opacity: 0 },
-  },
-  "from-left": {
-    initial: { x: "-100%", opacity: 0 },
-    animate: { x: 0, opacity: 1 },
-    exit: { x: "-100%", opacity: 0 },
-  },
-  "from-right": {
-    initial: { x: "100%", opacity: 0 },
-    animate: { x: 0, opacity: 1 },
-    exit: { x: "100%", opacity: 0 },
-  },
-  fade: {
-    initial: { opacity: 0 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0 },
-  },
-  "top-in-bottom-out": {
-    initial: { y: "-100%", opacity: 0 },
-    animate: { y: 0, opacity: 1 },
-    exit: { y: "100%", opacity: 0 },
-  },
-  "left-in-right-out": {
-    initial: { x: "-100%", opacity: 0 },
-    animate: { x: 0, opacity: 1 },
-    exit: { x: "100%", opacity: 0 },
-  },
-}
-
-export function HeroVideoDialog({
-  animationStyle = "from-center",
-  videoSrc,
-  thumbnailSrc,
-  thumbnailAlt = "Video thumbnail",
-  className,
-}: HeroVideoProps) {
-  const [isVideoOpen, setIsVideoOpen] = useState(false)
-  const selectedAnimation = animationVariants[animationStyle]
-
-  return (
-    <div className={cn("relative", className)}>
-      <button
-        type="button"
-        aria-label="Play video"
-        className="group relative cursor-pointer border-0 bg-transparent p-0"
-        onClick={() => setIsVideoOpen(true)}
-      >
-        <img
-          src={thumbnailSrc}
-          alt={thumbnailAlt}
-          width={1920}
-          height={1080}
-          className="w-full rounded-md border border-oklch(0.922 0 0) shadow-lg transition-all duration-200 ease-out group-hover:brightness-[0.8] dark:border-oklch(1 0 0 / 10%)"
-        />
-        <div className="absolute inset-0 flex scale-[0.9] items-center justify-center rounded-2xl transition-all duration-200 ease-out group-hover:scale-100">
-          <div className="bg-oklch(0.205 0 0)/10 flex size-28 items-center justify-center rounded-full backdrop-blur-md dark:bg-oklch(0.922 0 0)/10">
-            <div
-              className={`from-primary/30 to-primary relative flex size-20 scale-100 items-center justify-center rounded-full bg-linear-to-b shadow-md transition-all duration-200 ease-out group-hover:scale-[1.2]`}
-            >
-              <Play
-                className="size-8 scale-100 fill-white text-white transition-transform duration-200 ease-out group-hover:scale-105"
-                style={{
-                  filter:
-                    "drop-shadow(0 4px 3px rgb(0 0 / 0.07)) 2px 0.06))",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </button>
-      <AnimatePresence>
-        {isVideoOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" || e.key === "Enter" || e.key === "") {
-                setIsVideoOpen(false)
-              }
-            }}
-            onClick={() => setIsVideoOpen(false)}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-md"
-          >
-            <motion.div
-              {...selectedAnimation}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="relative mx-4 aspect-video w-full max-w-4xl md:mx-0"
-            >
-              <motion.button className="absolute -top-16 right-0 rounded-full bg-neutral-900/50 p-2 text-xl text-white ring-1 backdrop-blur-md dark:bg-neutral-100/50 dark:text-black">
-                <XIcon className="size-5" />
-              </motion.button>
-              <div className="relative isolate z-1 size-full overflow-hidden rounded-2xl border-2 border-white">
-                <iframe
-                  src={videoSrc}
-                  title="Hero Video player"
-                  className="mt-0 size-full rounded-2xl"
-                  allowFullScreen
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                ></iframe>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
+"use client";
+// Magic UI (MIT), adapted to a native accessible modal with focus/Escape handling.
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { Play, X } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { useMotionAllowed } from "@/lib/useMotionAllowed";
+export function HeroVideoDialog({ videoSrc, thumbnailSrc, thumbnailAlt = "Featured recording", className }: {
+  videoSrc: string; thumbnailSrc: string; thumbnailAlt?: string; className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const allowed = useMotionAllowed();
+  useEffect(() => { const element = dialog.current; if (open && element && !element.open) element.showModal(); if (!open && element?.open) element.close(); }, [open]);
+  return <div className={cn("relative", className)}>
+    <button type="button" onClick={() => setOpen(true)} aria-label={`Play featured recording: ${thumbnailAlt}`} className="group relative block aspect-video w-full overflow-hidden rounded-3xl bg-ink focus-visible:outline-4 focus-visible:outline-gold">
+      <Image src={thumbnailSrc} alt="" fill sizes="(min-width: 768px) 60vw, 100vw" unoptimized={!thumbnailSrc.startsWith("/")} className="object-cover opacity-80 motion-safe:transition-opacity group-hover:opacity-100" />
+      <span className="absolute inset-0 grid place-items-center"><span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-ink shadow-lg"><Play fill="currentColor" aria-hidden /></span></span>
+    </button>
+    <dialog ref={dialog} aria-label={thumbnailAlt} onClose={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) { dialog.current?.close(); setOpen(false); } }} className="m-auto w-[min(960px,calc(100vw-2rem))] overflow-hidden rounded-3xl bg-ink p-0 text-white backdrop:bg-ink/80">
+      {open && <div className={allowed ? "motion-safe:animate-fade-up" : ""}>
+        <div className="flex items-center justify-between gap-3 px-5 py-3"><p className="font-semibold">{thumbnailAlt}</p><button type="button" autoFocus aria-label="Close featured recording" onClick={() => { dialog.current?.close(); setOpen(false); }} className="min-h-11 min-w-11 rounded-full hover:bg-white/10"><X className="mx-auto" aria-hidden /></button></div>
+        <iframe src={videoSrc} title={thumbnailAlt} className="aspect-video w-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+      </div>}
+    </dialog>
+  </div>;
 }
