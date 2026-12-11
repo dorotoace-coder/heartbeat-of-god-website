@@ -55,7 +55,7 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
  // A failed refresh must clear stale action controls and recover cleanly.
  failLoad=true;await p.getByRole('button',{name:'Refresh',exact:true}).click();await expect(p.getByRole('alert').filter({hasText:'Your tasks could not load'})).toBeVisible();await expect(p.getByRole('link',{name:'Open my duty',exact:true})).toHaveCount(0);
  failLoad=false;await p.getByRole('button',{name:'Refresh',exact:true}).click();await expect(p.getByRole('link',{name:'Open my duty',exact:true})).toBeVisible();await p.getByRole('link',{name:'Open my duty',exact:true}).click();await expect(p.locator(`#duty-${task.id}`)).toBeFocused();await session.close();
- session=await open('lead','/admin');p=session.page;
+ session=await open('lead','/admin?view=pastor');p=session.page;
  const attention=p.getByRole('region',{name:'What needs attention'});await expect(attention.getByText('Needs cover',{exact:true})).toBeVisible();await expect(attention.getByRole('link',{name:/Needs cover: Prepare generator fuel/})).toBeVisible();
  await p.screenshot({path:`/tmp/hbg-next-action-screenshots/pastor-${width}-${reducedMotion}.png`,fullPage:true});await session.close();
  // Completed work with no funding action shows a clear empty state.

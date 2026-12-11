@@ -15,7 +15,7 @@ try{for(const width of [390,1280])for(const treasury of [true,false]){
  if(req.method()==='HEAD')return route.fulfill({status:200,headers:{'content-range':`0-0/${count}`,'access-control-expose-headers':'content-range'},body:''});
  return reply([]);
  });
- await page.goto(base+'/admin');const queue=page.getByRole('link').filter({has:page.getByRole('heading',{name:'Media awaiting review',exact:true})});
+ await page.goto(base+'/admin?view=pastor');const queue=page.getByRole('link').filter({has:page.getByRole('heading',{name:'Media awaiting review',exact:true})});
  await expect(queue.locator('.hbg-counter__sr')).toHaveText('9');count=10;await page.getByRole('button',{name:'Refresh counts',exact:true}).click();await expect(queue.locator('.hbg-counter__sr')).toHaveText('10');
  if(!treasury){assert.equal(treasuryQueries,0);await expect(page.getByRole('heading',{name:'Collections to confirm',exact:true})).toHaveCount(0);}
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);console.log(`PASS dashboard refresh and Treasury boundary ${width}px treasury=${treasury}`);await context.close();

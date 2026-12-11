@@ -25,10 +25,18 @@ const ServicePreparation = dynamic(() => import("./ServicePreparation"), {loadin
 import MemberProfile from "@/components/admin/MemberProfile";
 import PastoratePilot from "./PastoratePilot";
 import InvitationAccept from "./InvitationAccept";
+import PulseHome from "./PulseHome";
+import { isHomeView, pulseMenu, type MenuEntry, type Workspace } from "@/lib/pulse/menu";
 import { useAccessFlags } from "@/lib/people/useAccessFlags";
 
-type Workspace = "pastor" | "media" | "attendance" | "treasury" | "school" | "evangelism";
-function WorkspaceContent() {
+/** One clear way back to the calm home from every screen the menu opens. */
+function HomeLink() {
+  return <nav aria-label="Pulse OS home" className="border-b border-purple-100 bg-white px-5 print:hidden">
+    <a href="/admin" className="inline-flex min-h-11 items-center gap-2 font-semibold text-purple-950 underline-offset-4 hover:underline"><span aria-hidden="true">←</span> Home</a>
+  </nav>;
+}
+
+function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
   const params = useSearchParams();
   const requested = params.get("view");
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -37,6 +45,9 @@ function WorkspaceContent() {
   const [memberName, setMemberName] = useState("");
   const [accessError, setAccessError] = useState(false);
   const access = useAccessFlags();
+  const [journeyRequest, setJourneyRequest] = useState(0);
+  const [homeStatus, setHomeStatus] = useState("");
+  const home = isHomeView(requested);
   useEffect(() => {
     let current = true;
     let verifiedUser: string | undefined;
@@ -67,24 +78,39 @@ function WorkspaceContent() {
     return () => { current = false; listener.subscription.unsubscribe(); };
   }, []);
   if (!identityReady) return <p role="status" className="p-8">{requested === "help" ? "Opening Pulse OS Help…" : "Opening your workspace…"}</p>;
+  async function runEntry(entry: MenuEntry) {
+    if (entry.action === "journey") { setJourneyRequest(n => n + 1); return; }
+    if (entry.action === "signout") { await supabase.auth.signOut(); window.location.replace("/login"); return; }
+    if (entry.action === "department" && entry.department) {
+      setHomeStatus("");
+      const result = await supabase.rpc("choose_staff_workspace", { p_workspace: entry.department });
+      if (result.error) { setHomeStatus("The department could not open. Try choosing it again."); return; }
+      // Reopen the workspace so all role-bound child state is loaded afresh.
+      window.location.assign(new URL("/admin?view=" + entry.department, window.location.origin));
+    }
+  }
   function screen() {
+    if (home) return <PulseHome name={memberName} onAction={entry => void runEntry(entry)}
+      status={homeStatus || (accessError ? "Staff access could not be checked. Your staff tools remain closed. Refresh to try again." : "")}
+      entries={pulseMenu({ workspace, workspaces, pastoralAssignment: access.pastoralAssignment, marriagesEnabled })} />;
     if (requested === "invitation") return <InvitationAccept token={params.get("token") ?? ""} />;
     if (requested === "help") return <main id="main-content" className="mx-auto max-w-7xl bg-[#f5f2f7] p-4 sm:p-8"><PulseHelp workspace={workspace} /></main>;
     if (requested === "profile") return <MemberProfile />;
-    if (requested === "next-action") return <main className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><a href="/admin" className="mb-4 inline-flex min-h-11 items-center underline">Back to my workspace</a><MyNextAction /></main>;
+    if (requested === "next-action") return <main className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><MyNextAction /></main>;
     if (workspace === "pastor") return <PastorDashboard />;
     if (requested === "pastorate" && access.pastoralAssignment !== true) return <p role="status" className="p-6">{access.pastoralAssignment === null ? "Checking pastoral assignment…" : "An active pastoral assignment is required."} <a className="underline" href="/admin">My workspace</a></p>;
     if (requested === "pastorate") return <main className="mx-auto max-w-4xl p-6"><PastoratePilot /></main>;
-    if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><a href="/admin" className="mb-5 inline-block min-h-11 text-purple-900 underline">Back to my workspace</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a><TrainingHub /></main>;
+    if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><a href="/admin?view=help" className="mb-5 inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a><TrainingHub /></main>;
     if (requested === "preparation") return <main className="mx-auto max-w-5xl p-4 sm:p-8"><ServicePreparation key={params.get("service") ?? ""} /></main>;
+    if (!workspace && requested === "member") return <MemberHome name={memberName} accessError={accessError} restricted={false} />;
     if (!workspace) return <MemberHome name={memberName} accessError={accessError} restricted={!!requested} />;
     return <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       {workspaces.length > 1 && <label className="block font-semibold">My department
         <select className="mt-2 min-h-11 w-full rounded-lg border bg-white p-3" value={workspace} onChange={async event => {
           const result = await supabase.rpc("choose_staff_workspace", { p_workspace: event.target.value });
           if (result.error) { setAccessError(true); return; }
-          // Reopen the workspace so all role-bound child state is loaded afresh.
-          window.location.assign(new URL("/admin", window.location.origin));
+          // Reopen the chosen department so all role-bound child state is loaded afresh.
+          window.location.assign(new URL("/admin?view=" + event.target.value, window.location.origin));
         }}>{workspaces.map(item => <option key={item} value={item}>{({media:"Media",attendance:"Attendance",treasury:"Treasury",school:"Foundation School",evangelism:"Evangelism",pastor:"Pastor"})[item]}</option>)}</select>
         {accessError && <p role="alert">The department could not open. Try choosing it again.</p>}
       </label>}
@@ -101,9 +127,11 @@ function WorkspaceContent() {
         workspace === "attendance" ? <><ServiceAttendance /><details className="rounded-xl border bg-white p-4"><summary className="min-h-11 cursor-pointer font-semibold">Record a member or first-time visitor</summary><PeopleIntake /></details></> : <TreasurySummary />}
     </main>;
   }
-  return <><WelcomeJourney name={memberName} automatic={!requested || requested === "overview"} />{screen()}<AskH topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
+  // Home stays calm: no welcome popup, banner or helper. Getting started in the menu opens the journey.
+  if (home) return <><WelcomeJourney name={memberName} automatic={false} showTrigger={false} openRequest={journeyRequest} />{screen()}</>;
+  return <>{requested !== "invitation" && <HomeLink />}{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-purple-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-purple-50 px-5 text-sm font-semibold text-purple-950">Marriage &amp; Counselling</a></nav>}<WelcomeJourney name={memberName} automatic={requested === "overview"} />{screen()}<AskH topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
 }
 
 export default function StaffWorkspace({ marriagesEnabled }: { marriagesEnabled: boolean }) {
-  return <div className="pulse-workspace">{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-purple-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-purple-50 px-5 text-sm font-semibold text-purple-950">Marriage &amp; Counselling</a></nav>}<WorkspaceContent /></div>;
+  return <div className="pulse-workspace"><WorkspaceContent marriagesEnabled={marriagesEnabled} /></div>;
 }

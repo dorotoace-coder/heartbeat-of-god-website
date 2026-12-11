@@ -44,7 +44,7 @@ try {
  }
  return reply([]);
  });
- await page.goto(base+(workspace==='pastor'?'/admin?view=media':'/admin'));
+ await page.goto(base+(workspace==='pastor'?'/admin?view=media':'/admin?view='+workspace));
  if(['media','pastor'].includes(workspace)){
  await page.getByRole('button',{name:'Website recordings',exact:true}).click();
  await page.getByRole('button',{name:'Add recording',exact:true}).first().click();

@@ -33,7 +33,7 @@ try {
    }
    return reply([]);
   });
-  await page.goto(base+'/admin');
+  await page.goto(base+'/admin?view=attendance');
   await expect(page.getByLabel('My department')).toBeVisible();
   await expect(page.getByRole('option',{name:'Treasury',exact:true})).toHaveCount(0);
   await page.getByLabel('My department').selectOption('media');
