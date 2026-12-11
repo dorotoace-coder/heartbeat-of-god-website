@@ -37,6 +37,7 @@ select public.preparation_command(md5('blocked')::uuid,'status',md5('service')::
 select public.preparation_command(md5('receipt')::uuid,'receipt',md5('service')::uuid,md5('task')::uuid,6,'{"reference":"Fictional fuel receipt","actual_amount":10000}');
 select public.preparation_command(md5('done')::uuid,'status',md5('service')::uuid,md5('task')::uuid,7,'{"status":"done"}');
 select public.test_assert(not (public.preparation_state()->'tasks'->0->'funding'->>'settled')::boolean,'receipt alone is not reconciliation');
+select public.test_denied($q$select public.preparation_command(md5('decline-done')::uuid,'respond',md5('service')::uuid,md5('task')::uuid,8,'{"response":"declined"}')$q$,'completed duty must be reopened before changing its response');
 select public.test_denied($q$select public.preparation_pay_expense(md5('task')::uuid,md5('expense')::uuid)$q$,'worker cannot confirm payment');
 select set_config('request.jwt.claim.sub',md5('treasurer')::uuid::text,false);
 select public.preparation_pay_expense(md5('task')::uuid,md5('expense')::uuid);

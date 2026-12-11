@@ -97,7 +97,7 @@ export default function ServicePreparation() {
     summary = counts(tasks, plan?.cancelled);
   return (
     <section
-      className="space-y-5 text-slate-950"
+      className="space-y-5 pb-28 text-slate-950"
       aria-labelledby="preparation-title"
     >
       <header>
@@ -154,7 +154,7 @@ export default function ServicePreparation() {
         state && (
           <fieldset disabled={busy} className="min-w-0 space-y-5">
             <div className="flex flex-wrap items-end gap-3">
-              <label className="min-w-0 flex-1 font-semibold">
+              <label className="min-w-0 basis-full font-semibold sm:flex-1">
                 Service
                 <select
                   value={selected}
@@ -178,7 +178,7 @@ export default function ServicePreparation() {
                 disabled={busy}
                 onClick={() => void refresh()}
               >
-                Refresh preparation
+                Refresh
               </button>
             </div>
             {!state.services.length && (
@@ -198,7 +198,13 @@ export default function ServicePreparation() {
             {plan && (
               <>
                 <div className="rounded-2xl border border-purple-100 bg-white p-5">
-                  <p className="font-semibold">
+                  <h2 className="text-xl font-semibold text-purple-950">
+                    {plan.title}
+                  </h2>
+                  <p className="mt-1 text-sm">
+                    {plan.service_date} · {plan.service_time.slice(0, 5)} WAT
+                  </p>
+                  <p className="mt-3 font-semibold">
                     Coordinator: {plan.coordinator ?? "Not assigned"}
                   </p>
                   <p className="mt-2 text-sm">

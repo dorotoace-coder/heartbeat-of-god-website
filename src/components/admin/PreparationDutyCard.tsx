@@ -52,7 +52,7 @@ export default function DutyCard({
           {t.note}
         </p>
       )}
-      {available && (owner || backup) && (
+      {available && t.status !== "done" && (owner || backup) && (
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             disabled={busy}

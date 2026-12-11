@@ -124,7 +124,7 @@ begin
   return saved.result;
  end if;
  select (s.service_date+s.service_time) at time zone 'Africa/Lagos' into start_at from public.pulse_services s where s.id=p_service;
- if not found then raise exception 'Choose an existing service' using errcode='22023'; end if;
+ if not found or not isfinite(start_at) then raise exception 'Choose an existing service with a valid date' using errcode='22023'; end if;
  select * into plan from preparation_private.plans where service_id=p_service for update;
  if p_action='plan' then
   if not preparation_private.lead() then raise exception 'Lead Pastor approval required' using errcode='42501'; end if;
@@ -167,6 +167,7 @@ begin
      response='pending',backup_response='pending',status='todo',note='',version=tasks.version+1;
   elsif p_action='respond' then
    if t.id is null or actor not in (t.owner_id,coalesce(t.backup_id,t.owner_id)) then raise exception 'Respond only to your own duty' using errcode='42501'; end if;
+   if actor=t.owner_id and t.status='done' then raise exception 'Reopen progress before changing a completed duty response' using errcode='22023'; end if;
    if p_body->>'response' is null or p_body->>'response' not in ('accepted','declined') then raise exception 'Accept or decline the duty' using errcode='22023'; end if;
    update preparation_private.tasks set response=case when actor=owner_id then p_body->>'response' else response end,
     backup_response=case when actor=backup_id then p_body->>'response' else backup_response end,version=version+1 where id=t.id;
