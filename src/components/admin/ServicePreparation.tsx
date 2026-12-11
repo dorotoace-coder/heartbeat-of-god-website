@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import AddService from "./AddService";
 import DutyCard from "./PreparationDutyCard";
 import TaskForm from "./PreparationTaskForm";
@@ -8,8 +9,9 @@ import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
 import { counts, type PreparationState } from "@/lib/preparation/model";
 import { field, button, type Run } from "./preparationShared";
 export default function ServicePreparation() {
+  const requestedService = useSearchParams().get("service");
   const [state, setState] = useState<PreparationState | null>(null),
-    [selected, setSelected] = useState(""),
+    [selected, setSelected] = useState(requestedService ?? ""),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -61,6 +63,12 @@ export default function ServicePreparation() {
       clearTimeout(timer);
     };
   }, [refresh]);
+  useEffect(() => {
+    if (loading || !state || !window.location.hash.startsWith("#duty-")) return;
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.focus({preventScroll: true});
+    target?.scrollIntoView({block: "start", behavior: "instant"});
+  }, [loading, selected, state]);
   const plan = state?.services.find((s) => s.id === selected);
   const run: Run = async (action, target, version, body) => {
     if (busy || !plan) return false;

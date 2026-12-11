@@ -1,6 +1,7 @@
 "use client";
 
 import { BentoGrid } from "@/components/magicui/bento-grid";
+import PreparationAttention from "./PreparationAttention";
 import OperationsFlow from "./OperationsFlow";
 import { useCallback, useEffect, useState } from "react";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
@@ -76,6 +77,7 @@ export default function PastorOverview() {
       <h1 className="mt-2 font-serif text-3xl">Pastor&apos;s workspace</h1>
       <p className="mt-2 text-purple-100">See what needs attention, then open each department&apos;s actual records.</p>
     </header>
+    <PreparationAttention />
     <div className="rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-purple-700">Live work queue</p>
