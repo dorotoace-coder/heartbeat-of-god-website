@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import AddService from "./AddService";
+import { supabase } from "@/lib/supabase";
 import DutyCard from "./PreparationDutyCard";
 import TaskForm from "./PreparationTaskForm";
 import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
@@ -18,6 +19,7 @@ export default function ServicePreparation() {
     [loading, setLoading] = useState(true);
   const retry = useRef<{ signature: string; request: string } | null>(null);
   const mounted = useRef(true);
+  const coordinatorEmail = useRef<HTMLInputElement>(null);
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -83,17 +85,19 @@ export default function ServicePreparation() {
     if (retry.current?.signature !== signature)
       retry.current = { signature, request: crypto.randomUUID() };
     setBusy(true);
-    setMessage("Saving…");
+    setMessage(action === "plan" ? "Saving coordinator…" : "Saving…");
     try {
       await savePreparation(args, retry.current.request);
-      setMessage("Saved.");
+      setMessage(action === "plan" ? "Coordinator saved. Next, add a preparation duty below." : "Saved.");
       retry.current = null;
       await refresh();
       return true;
     } catch (e) {
       setMessage(
         e instanceof Error
-          ? e.message
+          ? e.message.includes("Use an existing verified login email")
+            ? "Coordinator not saved: this email needs an existing, confirmed Pulse OS login. Use your own login email for the first test, or ask the worker to create and confirm their account first. A contact record alone is not a login."
+            : e.message
           : "Save could not be confirmed. Retry the same entries.",
       );
       return false;
@@ -195,14 +199,11 @@ export default function ServicePreparation() {
                 service coordinator if you expected an assignment.
               </p>
             )}
-            {state.lead && (
-              <details className="rounded-2xl border bg-white p-5">
-                <summary className="min-h-11 cursor-pointer font-semibold">
-                  Missing service? Add it to the shared calendar
-                </summary>
-                <AddService onSaved={() => void refresh()} />
-              </details>
-            )}
+            <AddService label="Add a missing service" onSaved={async (service) => {
+              setSelected(service.id);
+              setMessage(`Calendar service selected: ${service.title}. Next, set its coordinator below.`);
+              await refresh();
+            }} />
             {plan && (
               <>
                 <div className="rounded-2xl border border-purple-100 bg-white p-5">
@@ -248,15 +249,24 @@ export default function ServicePreparation() {
                       <label>
                         Coordinator’s existing login email
                         <input
+                          ref={coordinatorEmail}
                           name="email"
+                          autoComplete="email"
                           type="email"
                           required
                           className={field}
                         />
                       </label>
+                      <p className="text-sm text-slate-600">The coordinator must already have a confirmed Pulse OS login. For the first test, you can use your own account.</p>
+                      <button type="button" disabled={busy} className={button} onClick={async () => {
+                        const result = await supabase.auth.getUser();
+                        if (result.error || !result.data.user?.email) { setMessage("Your login email could not load. Enter the email you used to sign in."); return; }
+                        if (coordinatorEmail.current) coordinatorEmail.current.value = result.data.user.email;
+                      }}>Use my login email</button>
                       <button disabled={busy} className={button}>
-                        Save coordinator
+                        {busy ? "Saving coordinator…" : "Save coordinator"}
                       </button>
+                      {message && <p role="status" className="rounded-xl bg-purple-50 p-3 text-sm">{message}</p>}
                     </form>
                   </details>
                 )}
@@ -284,6 +294,7 @@ export default function ServicePreparation() {
                     )}
                   </div>
                 ) : null}
+                {plan.version === 0 && <p className="rounded-2xl border border-purple-100 bg-white p-5">Add duty will appear here after the coordinator is saved successfully.</p>}
                 {plan.version > 0 &&
                   plan.can_manage &&
                   !plan.cancelled &&

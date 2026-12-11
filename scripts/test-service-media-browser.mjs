@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const {chromium,expect}=await import(process.env.PLAYWRIGHT_MODULE || '@playwright/test');
 const base=process.env.TEST_BASE_URL || 'http://127.0.0.1:3226';
 assert.equal(new URL(base).hostname,'127.0.0.1');
-const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try {
  for(const width of [390,1280]) for(const workspace of ['attendance','treasury','media','pastor']) {
  const context=await browser.newContext({viewport:{width,height:900}});

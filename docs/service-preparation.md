@@ -47,3 +47,13 @@ Rollback the UI through the normal reviewed source rollback. Preserve new privat
 ## Deferred phases
 
 Automatic reminders, WhatsApp posting, availability/leave calendars, private absence follow-up, departure workflows, pastoral meeting acknowledgements, naming/dedication, baptism classes/certificates and further marriage logistics remain subsequent work. No cron, email delivery, WhatsApp integration, paid plan or new runtime is activated here.
+
+## Setup form recovery
+
+The shared Add service control reads the visible input values on save, including native date/time or autofill edits that have not dispatched React change events. It intentionally is not a nested HTML form because it also appears inside the Media recording form. Empty fields receive a specific inline message and focus; failed requests preserve values; requests have a deadline and concurrent clicks are ignored. Existing date/time uniqueness handles uncertain retry without creating a second service.
+
+In preparation, the newly saved/existing service is selected before refreshing. Calendar creation is shown through the existing `can_add_pulse_service` check, rather than a separate Lead Pastor-only UI gate. No calendar permissions are granted: pastoral assignment alone is insufficient; existing Attendance, Treasury or Media creation access still governs.
+
+Coordinator lookup failures are explained beside the coordinator form. A contact record is not an authenticated login. Use my login email fills the current verified session's address, but saving still uses the existing server-side account check. Add duty appears only after the service plan is successfully saved.
+
+`scripts/test-service-setup-browser.mjs` reproduces the former visible-input/empty-state bug against the previous build with `EXPECT_OLD_BUG=1`. Against the corrected build it checks native-value saving, retry, automatic service selection, an inline unregistered-account failure, current-login selection, duty form visibility and the unchanged calendar permission gate at mobile/desktop widths and both motion settings. All identities are fictional. The existing service/media and preparation workflows remain separate regression checks.
