@@ -28,7 +28,7 @@ const departmentKeywords: Record<Workspace, string> = {
   attendance: "attendance headcount record visitor first-timer intake",
   treasury: "treasury collections deposits finance money offering",
   school: "foundation school students classes",
-  evangelism: "evangelism outreach follow-up followup souls",
+  evangelism: "evangelism outreach follow-up followup souls newcomer first-timer convert",
 };
 
 export function isHomeView(view: string | null | undefined) {

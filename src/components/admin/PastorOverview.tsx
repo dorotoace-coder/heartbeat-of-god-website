@@ -8,6 +8,7 @@ import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import PastorStaffAccess from "./PastorStaffAccess";
+import NewcomerAttention from "./NewcomerAttention";
 import StaffInvitations from "./StaffInvitations";
 import { useAccessFlags } from "@/lib/people/useAccessFlags";
 
@@ -93,6 +94,7 @@ export default function PastorOverview() {
           <span className="mt-4 inline-block text-sm font-semibold text-purple-900">Open workspace →</span>
         </Link>)}
       </BentoGrid>
+      <NewcomerAttention refreshKey={revision} />
       <p className="mt-4 text-xs text-slate-500">Counts show records currently visible to the Pastor. They are not a financial reconciliation or a record of who is online.</p>
     </div>
     <OperationsFlow />

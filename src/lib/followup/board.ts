@@ -1,4 +1,4 @@
-export type FollowupSource = "outreach" | "visitor" | "ministry";
+export type FollowupSource = "outreach" | "visitor" | "ministry" | "newcomer";
 export type BoardItem = {
   id: string;
   source?: FollowupSource;
@@ -6,7 +6,9 @@ export type BoardItem = {
   followup_date: string;
   assigned_to: string | null;
   completed_at: string | null;
-  closure_outcome: "completed" | "declined" | null;
+  closure_outcome: "completed" | "declined" | "no_response" | null;
+  /** Newcomer checkpoints are due at a time, not only on a date. */
+  due_at?: string | null;
 };
 export type BoardLane = "overdue" | "today" | "upcoming" | "closed";
 export const boardLanes: { id: BoardLane; label: string }[] = [
@@ -22,8 +24,9 @@ export function ministryToday(now = new Date()): string {
   const part = (name: string) => parts.find(value => value.type === name)!.value;
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
-export function followupLane(item: BoardItem, today: string): BoardLane {
+export function followupLane(item: BoardItem, today: string, now: Date = new Date()): BoardLane {
   if (item.completed_at) return "closed";
+  if (item.due_at && Date.parse(item.due_at) < now.getTime()) return "overdue";
   if (item.followup_date < today) return "overdue";
   return item.followup_date === today ? "today" : "upcoming";
 }
