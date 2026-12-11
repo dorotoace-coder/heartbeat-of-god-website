@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { myNewcomerActions, stepLabels, wat, kindLabels, type NewcomerPlan } from "@/lib/followup/newcomer";
+import { actionTitle, myNewcomerActions, wat, kindLabels, type NewcomerPlan } from "@/lib/followup/newcomer";
 
 const stateText = { overdue: "Overdue", today: "Due today", upcoming: "Next", done: "Done" } as const;
 
-/** The newcomer checkpoints assigned to me. Shows nothing until there is something to do. */
+/** The newcomer checkpoints and next steps assigned to me, soonest first. Shows nothing until there is something to do. */
 export default function NewcomerNextAction({ refreshKey = 0 }: { refreshKey?: number }) {
   const [plans, setPlans] = useState<NewcomerPlan[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
@@ -32,10 +32,10 @@ export default function NewcomerNextAction({ refreshKey = 0 }: { refreshKey?: nu
   if (!actions.length) return null;
   const [next, ...rest] = actions;
   return <div className="mt-3 space-y-2 rounded-2xl border border-purple-100 bg-[#faf8fc] p-4" aria-label="Newcomer follow-up">
-    <p className="text-sm text-slate-600">Newcomer follow-up · {kindLabels[next.plan.kind]}</p>
-    <h3 className="break-words text-xl font-semibold">{stepLabels[next.checkpoint.step]} for {next.plan.full_name}</h3>
-    <p className={`text-sm font-medium ${next.state === "overdue" ? "text-red-800" : "text-purple-900"}`}>{stateText[next.state]} · {next.state === "overdue" ? "was due" : "due"} {wat(next.checkpoint.due_at)}</p>
+    <p className="text-sm text-slate-600">Newcomer follow-up · {kindLabels[next.plan.kind]}{next.kind === "checkpoint" ? "" : " · Next step"}</p>
+    <h3 className="break-words text-xl font-semibold">{actionTitle(next)}</h3>
+    <p className={`text-sm font-medium ${next.state === "overdue" ? "text-red-800" : "text-purple-900"}`}>{stateText[next.state]} · {next.state === "overdue" ? "was due" : "due"} {wat(next.due_at)}</p>
     <Link href="/admin?view=followup&assigned=mine" className="inline-flex min-h-11 items-center rounded-xl border border-purple-200 bg-white px-4 font-semibold text-purple-950">Open my follow-ups</Link>
-    {rest.length > 0 && <p className="text-sm text-slate-600">{rest.length} more {rest.length === 1 ? "newcomer" : "newcomers"} assigned to you.</p>}
+    {rest.length > 0 && <p className="text-sm text-slate-600">{rest.length} more newcomer {rest.length === 1 ? "action" : "actions"} assigned to you.</p>}
   </div>;
 }

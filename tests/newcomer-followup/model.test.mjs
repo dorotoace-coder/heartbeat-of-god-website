@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   checkpointDueDates, checkpointState, nextCheckpoint, entryKind, completesCheckpoint, contactsFor,
   noResponseReady, phoneKey, nameKey, findDuplicate, myNewcomerActions, ministryDate, intakeMessage, newcomerRejection,
+  nextStepDueAt, nextStepProblem, nextStepPromptDue, planDueAt, actionTitle, addDays, isActive,
 } from '../../src/lib/followup/newcomer.ts';
 
 const iso = date => date.toISOString();
@@ -50,6 +51,7 @@ const plan = (overrides = {}) => ({
   id: 'plan-a', full_name: 'Fictional Newcomer', phone: null, kind: 'first_timer', status: 'open', review_state: null,
   owner_id: 'owner-a', registered_at: '2026-12-06T10:30:00Z', closed_at: null, version: 1, linked_registrations: 0,
   call_attempts: 0, first_call_attempt: null,
+  next_action: null, next_detail: null, next_due_at: null, next_set_at: null, handoff_reason: null,
   checkpoints: [
     { step: 'welcome', due_at: '2026-12-07T10:30:00Z', completed_at: null, attempts: 0 },
     { step: 'call', due_at: '2026-12-07T22:30:00Z', completed_at: null, attempts: 0 },
@@ -103,10 +105,55 @@ test('my next action lists only open plans I own, soonest checkpoint first', () 
   assert.equal(nextCheckpoint(welcomed)?.step, 'call');
 });
 
+test('next step: due 23:59 Lagos time on its date, from today up to 90 days, short detail', () => {
+  assert.equal(nextStepDueAt('2026-12-14').toISOString(), '2026-12-14T22:59:00.000Z');
+  assert.equal(nextStepDueAt('2027-01-01').toISOString(), '2027-01-01T22:59:00.000Z');
+  assert.equal(addDays('2026-12-28', 7), '2027-01-04');
+  // 23:30 UTC on 6 Dec is already 7 Dec in Lagos, so 6 Dec is in the past.
+  const now = new Date('2026-12-06T23:30:00Z');
+  assert.equal(nextStepProblem({ action: 'call_again', detail: '', due: '2026-12-07' }, now), null);
+  assert.match(nextStepProblem({ action: 'call_again', detail: '', due: '2026-12-06' }, now), /from today/);
+  assert.equal(nextStepProblem({ action: 'visit', detail: '', due: addDays('2026-12-07', 90) }, now), null);
+  assert.match(nextStepProblem({ action: 'visit', detail: '', due: addDays('2026-12-07', 91) }, now), /90 days/);
+  assert.match(nextStepProblem({ action: '', detail: '', due: '2026-12-08' }, now), /Choose a next step/);
+  assert.match(nextStepProblem({ action: 'other', detail: '  ', due: '2026-12-08' }, now), /Say what/);
+  assert.match(nextStepProblem({ action: 'invite_department', detail: 'x'.repeat(141), due: '2026-12-08' }, now), /140/);
+  assert.equal(nextStepProblem({ action: 'invite_department', detail: 'x'.repeat(140), due: '2026-12-08' }, now), null);
+});
+
+test('my next action orders next steps with checkpoints by due time', () => {
+  const now = new Date('2026-12-07T12:00:00Z');
+  // Plan A: welcome overdue (10:30Z today); next step due 23:59 WAT yesterday (overdue, earlier).
+  const a = plan({ next_action: 'call_again', next_due_at: '2026-12-06T22:59:00Z', next_set_at: '2026-12-06T09:00:00Z' });
+  // Plan B: all checkpoints done; next step due later this week.
+  const doneAll = plan().checkpoints.map(c => ({ ...c, completed_at: '2026-12-07T08:00:00Z' }));
+  const b = plan({ id: 'plan-b', status: 'next_step', checkpoints: doneAll, next_action: 'invite_foundation_school', next_due_at: '2026-12-10T22:59:00Z', next_set_at: '2026-12-07T08:00:00Z' });
+  // Plan C: all checkpoints done, no next step yet: prompt due by the end of that Lagos day.
+  const c = plan({ id: 'plan-c', status: 'next_step', checkpoints: doneAll });
+  const handed = plan({ id: 'plan-d', status: 'handed_on', handoff_reason: 'foundation_school', closed_at: '2026-12-07T09:00:00Z', checkpoints: doneAll });
+  const actions = myNewcomerActions([b, c, handed, a], 'owner-a', now);
+  assert.deepEqual(actions.map(x => [x.plan.id, x.kind, x.state]), [
+    ['plan-a', 'next_step', 'overdue'], ['plan-a', 'checkpoint', 'overdue'],
+    ['plan-c', 'set_next_step', 'today'], ['plan-b', 'next_step', 'upcoming'],
+  ]);
+  assert.equal(actionTitle(actions[0]), 'Call again · Fictional Newcomer');
+  assert.equal(actionTitle(actions[2]), 'Set the next step for Fictional Newcomer');
+  assert.equal(nextStepPromptDue(c), '2026-12-07T22:59:00.000Z');
+  assert.equal(nextStepPromptDue(b), null);
+  assert.equal(planDueAt(a), '2026-12-06T22:59:00Z');
+  assert.equal(planDueAt(b), '2026-12-10T22:59:00Z');
+  assert.equal(planDueAt(handed), null);
+  assert.equal(isActive(b), true); assert.equal(isActive(handed), false);
+  assert.deepEqual(myNewcomerActions([b], 'owner-b', now), [], 'only the named follow-up person sees it');
+});
+
 test('worker messages stay operational', () => {
   assert.match(intakeMessage({ outcome: 'no_permission' }), /No contact permission/);
   assert.match(intakeMessage({ outcome: 'duplicate', registered_on: '2026-12-06', status: 'open' }), /already registered on 2026-12-06/);
   assert.match(intakeMessage({ outcome: 'created' }), /within 24 hours/);
   assert.equal(newcomerRejection('HB056'), 'No response can be recorded after three call attempts over about 72 hours.');
   assert.equal(newcomerRejection('XX000'), null);
+  assert.match(newcomerRejection('HB057'), /no open next step/);
+  assert.match(newcomerRejection('HB058'), /90 days/);
+  assert.match(newcomerRejection('HB059'), /three checkpoints/);
 });

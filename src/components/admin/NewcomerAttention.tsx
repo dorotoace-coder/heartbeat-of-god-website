@@ -10,11 +10,12 @@ const groups = [
   ["overdue_welcome", "Welcome message overdue (24 hours)"],
   ["overdue_call", "Phone call overdue (36 hours)"],
   ["overdue_visit", "Visit or video call overdue (7 days)"],
+  ["overdue_next_step", "Next step overdue"],
   ["no_response_review", "No response, awaiting review"],
 ] as const;
 
 /**
- * Newcomers who need the Follow-Up Lead or Pastor: overdue checkpoints and No response closures.
+ * Newcomers who need the Follow-Up Lead or Pastor: overdue checkpoints, overdue next steps and No response closures.
  * The database returns names only to those roles; anyone else sees nothing here.
  */
 export default function NewcomerAttention({ refreshKey = 0, compact = false }: { refreshKey?: number; compact?: boolean }) {

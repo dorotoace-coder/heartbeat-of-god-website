@@ -12,7 +12,7 @@ Cancelled/completed duties leave the personal queue, except a released advance s
 
 ## Newcomer follow-up
 
-When the signed-in worker is the named follow-up person for a newcomer, the card also shows that newcomer's soonest open checkpoint (welcome message, phone call, or visit or video call) with its WAT due time and a link to their follow-ups on the board. It stays hidden when there is nothing to do. See `docs/newcomer-followup.md`.
+When the signed-in worker is the named follow-up person for a newcomer, the card also shows that newcomer's soonest open checkpoint (welcome message, phone call, or visit or video call) and their open next step, ordered together by WAT due time (after the three checkpoints with no next step yet, a prompt to set one) and a link to their follow-ups on the board. It stays hidden when there is nothing to do. See `docs/newcomer-followup.md`.
 
 ## Pastor
 

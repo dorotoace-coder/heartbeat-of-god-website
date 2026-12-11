@@ -4,6 +4,9 @@
 --   call within 7 days (end of that ministry day, Africa/Lagos).
 -- Additive only: new tables, new functions and one extra help topic. Existing
 -- people, follow-up, permission and outreach records are not changed.
+-- After the three checkpoints the plan stays open as "Next step": the follow-up person
+-- keeps one dated next step at a time until one is done with none after it, or the
+-- Follow-Up Lead closes the plan as "Handed on" (for example to Foundation School).
 -- No message, call or reminder is sent by anything in this file.
 -- The Follow-Up Lead is a role held as data; no account is named here.
 begin;
@@ -33,14 +36,26 @@ create table public.newcomer_followups (
  first_visit date,
  registered_at timestamptz not null default now(),
  owner_id uuid references public.outreach_workers(user_id),
- status text not null check (status in ('no_permission','open','completed','no_response')),
+ status text not null check (status in ('no_permission','open','next_step','completed','no_response','handed_on')),
  review_state text check (review_state in ('awaiting','kept_closed')),
+ handoff_reason text check (handoff_reason in ('foundation_school','department','settled_member','not_continuing')),
+ -- The one open next step. Earlier, replaced and done next steps stay in the history.
+ next_action text check (next_action in ('call_again','visit','invite_service','invite_foundation_school','invite_department','other')),
+ next_detail text check (next_detail is null or length(next_detail) between 1 and 140),
+ next_due_at timestamptz,
+ next_set_by uuid references auth.users(id),
+ next_set_at timestamptz,
  closed_at timestamptz,
  created_by uuid not null references auth.users(id),
  version integer not null default 1 check (version > 0),
  check ((status = 'no_permission') = (not contact_permission)),
- check ((status in ('completed','no_response')) = (closed_at is not null)),
- check ((status = 'no_response') = (review_state is not null))
+ check ((status in ('completed','no_response','handed_on')) = (closed_at is not null)),
+ check ((status = 'no_response') = (review_state is not null)),
+ check ((status = 'handed_on') = (handoff_reason is not null)),
+ check ((next_action is null) = (next_due_at is null) and (next_action is null) = (next_set_by is null)
+   and (next_action is null) = (next_set_at is null)),
+ check (next_detail is null or next_action is not null),
+ check (next_action is null or status in ('open','next_step'))
 );
 create index newcomer_followups_owner on public.newcomer_followups(owner_id, status);
 create index newcomer_followups_phone on public.newcomer_followups(phone_key) where phone_key is not null;
@@ -72,20 +87,28 @@ create table public.newcomer_followup_events (
  id uuid primary key,
  followup_id uuid not null references public.newcomer_followups(id),
  entry text not null check (entry in ('created','attempt','contact','assigned','duplicate_linked',
-   'permission_recorded','closed_no_response','reopened','kept_closed')),
+   'permission_recorded','closed_no_response','reopened','kept_closed',
+   'next_step_set','next_step_replaced','next_step_done','handed_on')),
  step text check (step in ('welcome','call','visit')),
  outcome text check (outcome in ('no_answer','message_sent','left_voicemail',
    'call_answered','reply_received','visit_made','video_call')),
  note text check (note is null or length(trim(note)) between 1 and 500),
  owner_id uuid references public.outreach_workers(user_id),
  linked_person uuid references public.congregation_people(id),
+ next_action text check (next_action in ('call_again','visit','invite_service','invite_foundation_school','invite_department','other')),
+ next_due_at timestamptz,
+ handoff_reason text check (handoff_reason in ('foundation_school','department','settled_member','not_continuing')),
  actor_id uuid not null references auth.users(id),
  occurred_at timestamptz not null default now(),
  check ((entry in ('attempt','contact')) = (step is not null and outcome is not null)),
  check (entry <> 'attempt' or outcome in ('no_answer','message_sent','left_voicemail')),
  check (entry <> 'contact' or outcome in ('call_answered','reply_received','visit_made','video_call')),
  check ((entry = 'assigned') = (owner_id is not null)),
- check ((entry = 'duplicate_linked') = (linked_person is not null))
+ check ((entry = 'duplicate_linked') = (linked_person is not null)),
+ check ((entry in ('next_step_set','next_step_replaced','next_step_done')) = (next_action is not null)),
+ check ((next_action is null) = (next_due_at is null)),
+ check (entry <> 'next_step_done' or note is not null),
+ check ((entry = 'handed_on') = (handoff_reason is not null))
 );
 create index newcomer_events_plan_time on public.newcomer_followup_events(followup_id, occurred_at desc);
 
@@ -179,6 +202,41 @@ language sql security definer set search_path='' as $$
   where public.newcomer_checkpoints.completed_at is null
 $$;
 revoke all on function newcomer_private.open_checkpoints(uuid, timestamptz) from public, anon, authenticated;
+
+-- ── Next step: one open at a time, due at 23:59 Lagos time on its date ──
+create function newcomer_private.next_step_due(p_date date) returns timestamptz
+language sql stable set search_path='' as $$
+ select (p_date + time '23:59') at time zone 'Africa/Lagos'
+$$;
+revoke all on function newcomer_private.next_step_due(date) from public, anon;
+grant execute on function newcomer_private.next_step_due(date) to authenticated;
+
+-- Sets (or replaces) the open next step. The caller has checked access and holds the plan row lock.
+create function newcomer_private.set_next_step(p_followup uuid, p_request uuid, p_action text, p_detail text, p_due date) returns void
+language plpgsql security definer set search_path='' as $$
+declare plan public.newcomer_followups; clean_detail text := nullif(trim(p_detail),'');
+ today date := (now() at time zone 'Africa/Lagos')::date;
+begin
+ if p_action is null or p_action not in ('call_again','visit','invite_service','invite_foundation_school','invite_department','other')
+    or p_due is null or p_due < today or p_due > today + 90 or length(coalesce(clean_detail,'')) > 140
+    or (p_action = 'other' and clean_detail is null) then
+  raise exception 'Choose a next step and a due date from today up to 90 days ahead' using errcode='HB058';
+ end if;
+ select * into plan from public.newcomer_followups where id = p_followup;
+ if plan.status not in ('open','next_step') then raise exception 'Follow-up is closed' using errcode='HB054'; end if;
+ -- The step being replaced is written to the history before the new one.
+ if plan.next_action is not null then
+  insert into public.newcomer_followup_events(id, followup_id, entry, next_action, next_due_at, note, actor_id, occurred_at)
+  values (gen_random_uuid(), p_followup, 'next_step_replaced', plan.next_action, plan.next_due_at, plan.next_detail, auth.uid(), clock_timestamp());
+ end if;
+ update public.newcomer_followups set next_action = p_action, next_detail = clean_detail,
+  next_due_at = newcomer_private.next_step_due(p_due), next_set_by = auth.uid(), next_set_at = now(), version = version + 1
+ where id = p_followup;
+ insert into public.newcomer_followup_events(id, followup_id, entry, next_action, next_due_at, note, actor_id, occurred_at)
+ values (coalesce(p_request, gen_random_uuid()), p_followup, 'next_step_set', p_action,
+  newcomer_private.next_step_due(p_due), clean_detail, auth.uid(), clock_timestamp());
+end $$;
+revoke all on function newcomer_private.set_next_step(uuid, uuid, text, text, date) from public, anon, authenticated;
 
 -- What a worker is told after intake. Operational only: no owner, notes or history.
 create function newcomer_private.intake_result(p_person uuid) returns jsonb
@@ -287,7 +345,7 @@ begin
  select * into plan from public.newcomer_followups where id = p_followup for update;
  if not found or plan.status = 'no_permission' then raise exception 'Follow-up unavailable' using errcode='42501'; end if;
  if plan.version is distinct from p_version then raise exception 'This follow-up changed. Refresh and try again.' using errcode='HB052'; end if;
- if plan.status <> 'open' then raise exception 'Follow-up is closed' using errcode='HB054'; end if;
+ if plan.status not in ('open','next_step') then raise exception 'Follow-up is closed' using errcode='HB054'; end if;
  if p_owner is null or not exists(select 1 from public.outreach_workers where user_id = p_owner) then
   raise exception 'Choose a follow-up team member' using errcode='HB055';
  end if;
@@ -298,7 +356,9 @@ begin
 end $$;
 
 -- ── Record an attempt or a contact on one checkpoint ───────────────────
-create function public.newcomer_record(p_request uuid, p_followup uuid, p_step text, p_outcome text, p_note text) returns void
+-- Optionally sets the next step in the same save.
+create function public.newcomer_record(p_request uuid, p_followup uuid, p_step text, p_outcome text, p_note text,
+ p_next_action text default null, p_next_detail text default null, p_next_due date default null) returns void
 language plpgsql security definer set search_path='' as $$
 declare plan public.newcomer_followups; clean_note text := nullif(trim(p_note),''); kind text; cp public.newcomer_checkpoints;
  steps text[] := array['welcome','call','visit'];
@@ -331,12 +391,101 @@ begin
   update public.newcomer_checkpoints set completed_at = now(), completed_by = auth.uid()
   where followup_id = p_followup and completed_at is null
    and array_position(steps, step) <= array_position(steps, p_step);
+  -- All three done: the plan stays open as "Next step" until a next step is done with none after it,
+  -- or the Lead hands it on.
   if not exists(select 1 from public.newcomer_checkpoints where followup_id = p_followup and completed_at is null) then
-   update public.newcomer_followups set status = 'completed', closed_at = now(), version = version + 1 where id = p_followup;
+   update public.newcomer_followups set status = 'next_step', version = version + 1 where id = p_followup;
   else
    update public.newcomer_followups set version = version + 1 where id = p_followup;
   end if;
  end if;
+ if p_next_action is not null then
+  perform newcomer_private.set_next_step(p_followup, null, p_next_action, p_next_detail, p_next_due);
+ elsif p_next_due is not null or nullif(trim(p_next_detail),'') is not null then
+  raise exception 'Choose a next step and a due date from today up to 90 days ahead' using errcode='HB058';
+ end if;
+end $$;
+
+-- ── Next step: set or replace, standalone ──────────────────────────────
+create function public.newcomer_set_next_step(p_request uuid, p_followup uuid, p_action text, p_detail text, p_due date) returns void
+language plpgsql security definer set search_path='' as $$
+declare plan public.newcomer_followups;
+begin
+ if auth.uid() is null then raise exception 'Sign in required' using errcode='42501'; end if;
+ if exists(select 1 from public.newcomer_followup_events where id = p_request and followup_id = p_followup
+   and entry = 'next_step_set' and next_action = p_action and actor_id = auth.uid()) then return; end if;
+ if p_request is null or exists(select 1 from public.newcomer_followup_events where id = p_request) then
+  raise exception 'Request identifier already used' using errcode='23505';
+ end if;
+ select * into plan from public.newcomer_followups where id = p_followup for update;
+ if not found or not (newcomer_private.is_lead() or coalesce(plan.owner_id = auth.uid(), false)) then
+  raise exception 'Follow-up unavailable' using errcode='42501';
+ end if;
+ if plan.status not in ('open','next_step') then raise exception 'Follow-up is closed' using errcode='HB054'; end if;
+ perform newcomer_private.set_next_step(p_followup, p_request, p_action, p_detail, p_due);
+end $$;
+
+-- ── Next step: mark done with what happened, optionally setting the one after it ──
+create function public.newcomer_next_step_done(p_request uuid, p_followup uuid, p_note text,
+ p_next_action text default null, p_next_detail text default null, p_next_due date default null) returns void
+language plpgsql security definer set search_path='' as $$
+declare plan public.newcomer_followups; clean_note text := nullif(trim(p_note),'');
+begin
+ if auth.uid() is null then raise exception 'Sign in required' using errcode='42501'; end if;
+ if exists(select 1 from public.newcomer_followup_events where id = p_request and followup_id = p_followup
+   and entry = 'next_step_done' and note is not distinct from clean_note and actor_id = auth.uid()) then return; end if;
+ if p_request is null or exists(select 1 from public.newcomer_followup_events where id = p_request) then
+  raise exception 'Request identifier already used' using errcode='23505';
+ end if;
+ select * into plan from public.newcomer_followups where id = p_followup for update;
+ if not found or not (newcomer_private.is_lead() or coalesce(plan.owner_id = auth.uid(), false)) then
+  raise exception 'Follow-up unavailable' using errcode='42501';
+ end if;
+ if plan.status not in ('open','next_step') then raise exception 'Follow-up is closed' using errcode='HB054'; end if;
+ if plan.next_action is null then raise exception 'There is no open next step' using errcode='HB057'; end if;
+ if clean_note is null or length(clean_note) > 500 then
+  raise exception 'Write what happened (up to 500 characters)' using errcode='HB051';
+ end if;
+ insert into public.newcomer_followup_events(id, followup_id, entry, next_action, next_due_at, note, actor_id, occurred_at)
+ values (p_request, p_followup, 'next_step_done', plan.next_action, plan.next_due_at, clean_note, auth.uid(), clock_timestamp());
+ update public.newcomer_followups set next_action = null, next_detail = null, next_due_at = null, next_set_by = null,
+  next_set_at = null, version = version + 1 where id = p_followup;
+ if p_next_action is not null then
+  perform newcomer_private.set_next_step(p_followup, null, p_next_action, p_next_detail, p_next_due);
+ elsif p_next_due is not null or nullif(trim(p_next_detail),'') is not null then
+  raise exception 'Choose a next step and a due date from today up to 90 days ahead' using errcode='HB058';
+ elsif plan.status = 'next_step' then
+  -- Done with nothing after it, once the three checkpoints are complete: the follow-up is complete.
+  update public.newcomer_followups set status = 'completed', closed_at = now() where id = p_followup;
+ end if;
+end $$;
+
+-- ── Lead or Pastor: close as Handed on after the three checkpoints ─────
+create function public.newcomer_hand_on(p_request uuid, p_followup uuid, p_reason text, p_note text, p_version integer) returns void
+language plpgsql security definer set search_path='' as $$
+declare plan public.newcomer_followups; clean_note text := nullif(trim(p_note),'');
+begin
+ if not newcomer_private.is_lead() then raise exception 'Follow-Up Lead access required' using errcode='42501'; end if;
+ if exists(select 1 from public.newcomer_followup_events where id = p_request and followup_id = p_followup
+   and entry = 'handed_on' and handoff_reason = p_reason and actor_id = auth.uid()) then return; end if;
+ if p_request is null or exists(select 1 from public.newcomer_followup_events where id = p_request) then
+  raise exception 'Request identifier already used' using errcode='23505';
+ end if;
+ if p_reason is null or p_reason not in ('foundation_school','department','settled_member','not_continuing')
+    or length(coalesce(clean_note,'')) > 500 then
+  raise exception 'Choose where they were handed on' using errcode='HB051';
+ end if;
+ select * into plan from public.newcomer_followups where id = p_followup for update;
+ if not found then raise exception 'Follow-up unavailable' using errcode='42501'; end if;
+ if plan.version is distinct from p_version then raise exception 'This follow-up changed. Refresh and try again.' using errcode='HB052'; end if;
+ if plan.status <> 'next_step' then
+  raise exception 'A follow-up can be handed on once its three checkpoints are complete' using errcode='HB059';
+ end if;
+ update public.newcomer_followups set status = 'handed_on', handoff_reason = p_reason, closed_at = now(),
+  next_action = null, next_detail = null, next_due_at = null, next_set_by = null, next_set_at = null, version = version + 1
+ where id = p_followup;
+ insert into public.newcomer_followup_events(id, followup_id, entry, handoff_reason, note, actor_id, occurred_at)
+ values (p_request, p_followup, 'handed_on', p_reason, clean_note, auth.uid(), clock_timestamp());
 end $$;
 
 -- ── No response: three call attempts over about 72 hours, no contact ───
@@ -361,7 +510,8 @@ begin
     or tries.attempts < 3 or tries.first_attempt > now() - interval '72 hours' then
   raise exception 'No response can be recorded after three call attempts over about 72 hours' using errcode='HB056';
  end if;
- update public.newcomer_followups set status = 'no_response', review_state = 'awaiting', closed_at = now(), version = version + 1
+ update public.newcomer_followups set status = 'no_response', review_state = 'awaiting', closed_at = now(),
+  next_action = null, next_detail = null, next_due_at = null, next_set_by = null, next_set_at = null, version = version + 1
  where id = p_followup;
  insert into public.newcomer_followup_events(id, followup_id, entry, note, actor_id)
  values (p_request, p_followup, 'closed_no_response', clean_note, auth.uid());
@@ -404,7 +554,8 @@ end $$;
 create function public.newcomer_followup_board()
 returns table(id uuid, full_name text, phone text, kind text, status text, review_state text, owner_id uuid,
  registered_at timestamptz, closed_at timestamptz, version integer, checkpoints jsonb,
- call_attempts integer, first_call_attempt timestamptz, linked_registrations integer)
+ call_attempts integer, first_call_attempt timestamptz, linked_registrations integer,
+ next_action text, next_detail text, next_due_at timestamptz, next_set_at timestamptz, handoff_reason text)
 language sql stable security definer set search_path='' as $$
  select f.id, p.full_name, p.phone, f.kind, f.status, f.review_state, f.owner_id, f.registered_at, f.closed_at, f.version,
   coalesce((select jsonb_agg(jsonb_build_object('step', c.step, 'due_at', c.due_at, 'completed_at', c.completed_at,
@@ -412,13 +563,14 @@ language sql stable security definer set search_path='' as $$
     order by array_position(array['welcome','call','visit'], c.step))
    from public.newcomer_checkpoints c where c.followup_id = f.id), '[]'::jsonb),
   tries.attempts, tries.first_attempt,
-  (select count(*)::int from public.newcomer_registrations r where r.followup_id = f.id)
+  (select count(*)::int from public.newcomer_registrations r where r.followup_id = f.id),
+  f.next_action, f.next_detail, f.next_due_at, f.next_set_at, f.handoff_reason
  from public.newcomer_followups f
  join public.congregation_people p on p.id = f.person_id
  cross join lateral newcomer_private.call_attempts(f.id) tries
  where auth.uid() is not null and f.status <> 'no_permission'
   and (newcomer_private.is_lead() or f.owner_id = auth.uid())
-  and (f.status in ('open','no_response') or f.closed_at > now() - interval '30 days')
+  and (f.status in ('open','next_step','no_response') or f.closed_at > now() - interval '30 days')
  order by f.registered_at desc, f.id
  limit 500
 $$;
@@ -435,6 +587,10 @@ begin
  join public.newcomer_checkpoints c on c.followup_id = f.id
  where f.status = 'open' and c.completed_at is null and c.due_at < now()
  union all
+ select f.id, p.full_name, 'overdue_next_step', f.next_due_at, f.owner_id
+ from public.newcomer_followups f join public.congregation_people p on p.id = f.person_id
+ where f.status in ('open','next_step') and f.next_due_at < now()
+ union all
  select f.id, p.full_name, 'no_response_review', f.closed_at, f.owner_id
  from public.newcomer_followups f join public.congregation_people p on p.id = f.person_id
  where f.status = 'no_response' and f.review_state = 'awaiting'
@@ -450,10 +606,10 @@ begin
   raise exception 'Staff access required' using errcode='42501';
  end if;
  return jsonb_build_object(
-  'open', (select count(*) from public.newcomer_followups where status = 'open'),
-  'overdue', (select count(distinct f.id) from public.newcomer_followups f join public.newcomer_checkpoints c on c.followup_id = f.id
-    where f.status = 'open' and c.completed_at is null and c.due_at < now()),
-  'unassigned', (select count(*) from public.newcomer_followups where status = 'open' and owner_id is null),
+  'open', (select count(*) from public.newcomer_followups where status in ('open','next_step')),
+  'overdue', (select count(*) from public.newcomer_followups f where f.status in ('open','next_step') and (f.next_due_at < now()
+    or exists(select 1 from public.newcomer_checkpoints c where c.followup_id = f.id and c.completed_at is null and c.due_at < now()))),
+  'unassigned', (select count(*) from public.newcomer_followups where status in ('open','next_step') and owner_id is null),
   'awaiting_review', (select count(*) from public.newcomer_followups where status = 'no_response' and review_state = 'awaiting'),
   'no_permission', (select count(*) from public.newcomer_followups where status = 'no_permission'));
 end $$;
@@ -466,13 +622,17 @@ $$;
 
 revoke all on function public.newcomer_intake(uuid,text,text,text,text,date,boolean,text,boolean),
  public.followup_lead_set(uuid,boolean), public.newcomer_assign(uuid,uuid,uuid,integer),
- public.newcomer_record(uuid,uuid,text,text,text), public.newcomer_close_no_response(uuid,uuid,text),
+ public.newcomer_record(uuid,uuid,text,text,text,text,text,date), public.newcomer_set_next_step(uuid,uuid,text,text,date),
+ public.newcomer_next_step_done(uuid,uuid,text,text,text,date), public.newcomer_hand_on(uuid,uuid,text,text,integer),
+ public.newcomer_close_no_response(uuid,uuid,text),
  public.newcomer_review(uuid,uuid,text,text,integer), public.newcomer_followup_board(),
  public.newcomer_attention(), public.newcomer_followup_summary(), public.newcomer_access()
  from public, anon, authenticated;
 grant execute on function public.newcomer_intake(uuid,text,text,text,text,date,boolean,text,boolean),
  public.followup_lead_set(uuid,boolean), public.newcomer_assign(uuid,uuid,uuid,integer),
- public.newcomer_record(uuid,uuid,text,text,text), public.newcomer_close_no_response(uuid,uuid,text),
+ public.newcomer_record(uuid,uuid,text,text,text,text,text,date), public.newcomer_set_next_step(uuid,uuid,text,text,date),
+ public.newcomer_next_step_done(uuid,uuid,text,text,text,date), public.newcomer_hand_on(uuid,uuid,text,text,integer),
+ public.newcomer_close_no_response(uuid,uuid,text),
  public.newcomer_review(uuid,uuid,text,text,integer), public.newcomer_followup_board(),
  public.newcomer_attention(), public.newcomer_followup_summary(), public.newcomer_access()
  to authenticated;

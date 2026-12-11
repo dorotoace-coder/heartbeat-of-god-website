@@ -30,7 +30,7 @@ export default function FollowupLeadRole({ workers }: { workers: OutreachWorker[
   if (!leads && !problem) return null;
   return <details className="rounded-2xl border border-purple-100 bg-white p-5">
     <summary className="min-h-11 cursor-pointer py-2 font-semibold">Follow-Up Lead role</summary>
-    <p className="mt-2 text-sm text-slate-600">A Follow-Up Lead assigns each newcomer&apos;s follow-up person, sees overdue checkpoints and reviews No response closures. Choose from the follow-up team.</p>
+    <p className="mt-2 text-sm text-slate-600">A Follow-Up Lead assigns each newcomer&apos;s follow-up person, sees overdue checkpoints and next steps, reviews No response closures and closes plans as Handed on. Choose from the follow-up team.</p>
     {problem && <p role="alert" className="mt-2 text-sm text-red-800">{problem}</p>}
     {leads && (workers.length ? <ul className="mt-3 space-y-1">{workers.map(worker => <li key={worker.user_id}>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={leads[worker.user_id] === true} disabled={busy !== null}

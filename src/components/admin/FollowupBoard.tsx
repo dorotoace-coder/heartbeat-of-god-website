@@ -8,7 +8,7 @@ import OutreachFollowupCard, { type OutreachFollowup, type OutreachWorker } from
 import NewcomerFollowupCard from "./NewcomerFollowupCard";
 import NewcomerAttention from "./NewcomerAttention";
 import FollowupLeadRole from "./FollowupLeadRole";
-import { ministryDate, nextCheckpoint, type NewcomerPlan } from "@/lib/followup/newcomer";
+import { isActive, ministryDate, planDueAt, type NewcomerPlan } from "@/lib/followup/newcomer";
 
 import ProgramDirectory, { type ChosenContact } from "./ProgramDirectory";
 
@@ -112,13 +112,14 @@ export default function FollowupBoard() {
   }
   const now = new Date();
   const newcomerItems = newcomers.map(plan => {
-    const next = nextCheckpoint(plan);
-    const when = next?.due_at ?? plan.closed_at ?? plan.registered_at;
+    // The soonest open checkpoint or next step decides the lane.
+    const due = planDueAt(plan);
+    const when = due ?? plan.closed_at ?? plan.registered_at;
     return { id: plan.id, full_name: plan.full_name, phone: null, address: null, source: "newcomer" as const,
-      followup_date: ministryDate(new Date(when)), due_at: next?.due_at ?? null, assigned_to: plan.owner_id,
+      followup_date: ministryDate(new Date(when)), due_at: due, assigned_to: plan.owner_id,
       // No response closures stay visible in Closed; the Lead's attention list flags those awaiting review.
-      completed_at: plan.status === "open" ? null : plan.closed_at,
-      closure_outcome: plan.status === "no_response" ? "no_response" as const : plan.status === "completed" ? "completed" as const : null };
+      completed_at: isActive(plan) ? null : plan.closed_at,
+      closure_outcome: plan.status === "no_response" ? "no_response" as const : plan.status === "completed" || plan.status === "handed_on" ? "completed" as const : null };
   });
   const plans = new Map(newcomers.map(plan => [plan.id, plan]));
   const visible = filterFollowups([...items, ...newcomerItems], { search, source, assignment, userId });
