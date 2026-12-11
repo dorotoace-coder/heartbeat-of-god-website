@@ -1,18 +1,22 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
 import { workerActions, dutyLink } from '@/lib/preparation/model';
 import { usePreparationSnapshot } from './usePreparationSnapshot';
 import { button, dateLabel } from './preparationShared';
+import NewcomerNextAction from './NewcomerNextAction';
 
 export default function MyNextAction() {
   const {state,loading,busy,error,message,refresh,respond} = usePreparationSnapshot();
+  const [newcomerRefresh, setNewcomerRefresh] = useState(0);
   const actions = state ? workerActions(state) : [], next = actions[0];
   return <section aria-labelledby="my-action-heading" className="min-w-0 rounded-3xl border border-purple-100 bg-white p-5 text-slate-950 shadow-sm sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="my-action-heading" className="text-2xl font-semibold text-purple-950">My next action</h2>
-      <button type="button" disabled={busy || loading} onClick={() => void refresh()} className={button}>Refresh</button>
+      <button type="button" disabled={busy || loading} onClick={() => { void refresh(); setNewcomerRefresh(n => n + 1); }} className={button}>Refresh</button>
     </div>
     <p role="status" className="mt-3 text-sm">{message}</p>
+    <NewcomerNextAction refreshKey={newcomerRefresh} />
     {loading ? <p role="status">Loading your tasks…</p> : error ? <p role="alert">{error}</p> : next ? <div className="mt-3 space-y-3">
       <p className="text-sm text-slate-600">{next.plan.title} · {next.plan.service_date} · {next.plan.service_time.slice(0,5)} WAT</p>
       <h3 className="break-words text-xl font-semibold">{next.task.title}</h3>

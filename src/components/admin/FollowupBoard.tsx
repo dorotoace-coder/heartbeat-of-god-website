@@ -5,6 +5,10 @@ import { supabase } from "@/lib/supabase";
 import { boardLanes, filterFollowups, followupLane, ministryToday, type FollowupSource } from "@/lib/followup/board";
 import { linkRejection } from "@/lib/followup/directory";
 import OutreachFollowupCard, { type OutreachFollowup, type OutreachWorker } from "./OutreachFollowupCard";
+import NewcomerFollowupCard from "./NewcomerFollowupCard";
+import NewcomerAttention from "./NewcomerAttention";
+import FollowupLeadRole from "./FollowupLeadRole";
+import { ministryDate, nextCheckpoint, type NewcomerPlan } from "@/lib/followup/newcomer";
 
 import ProgramDirectory, { type ChosenContact } from "./ProgramDirectory";
 
@@ -14,6 +18,10 @@ const field = "mt-1 block min-h-11 w-full rounded-lg border border-purple-200 bg
 export default function FollowupBoard() {
   const [selected, setSelected] = useState<{ contact: ChosenContact; selection: number } | null>(null);
   const [items, setItems] = useState<OutreachFollowup[]>([]);
+  const [newcomers, setNewcomers] = useState<NewcomerPlan[]>([]);
+  const [newcomerProblem, setNewcomerProblem] = useState("");
+  const [lead, setLead] = useState(false);
+  const [notice, setNotice] = useState("");
   const [workers, setWorkers] = useState<OutreachWorker[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [pastor, setPastor] = useState(false);
@@ -35,13 +43,14 @@ export default function FollowupBoard() {
     let active = true;
     async function load() {
       try {
-        const [identity, access, team, outreach, requests, closedOutreach, closedRequests] = await Promise.all([
+        const [identity, access, team, outreach, requests, closedOutreach, closedRequests, newcomerRows, newcomerAccess] = await Promise.all([
           supabase.auth.getUser(), supabase.rpc("staff_workspace"),
           supabase.from("outreach_workers").select("user_id,full_name").order("full_name"),
           supabase.from("outreach_contacts").select(fields).not("followup_date", "is", null).is("completed_at", null).order("followup_date").limit(500),
           supabase.from("ministry_followup_requests").select(requestFields).is("completed_at", null).order("followup_date").limit(500),
           supabase.from("outreach_contacts").select(fields).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(100),
           supabase.from("ministry_followup_requests").select(requestFields).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(100),
+          supabase.rpc("newcomer_followup_board"), supabase.rpc("newcomer_access"),
         ]);
         if (!active) return;
         if (identity.error || !identity.data.user || access.error || !["pastor", "evangelism"].includes(access.data) || team.error || outreach.error || requests.error || closedOutreach.error || closedRequests.error) {
@@ -49,9 +58,15 @@ export default function FollowupBoard() {
           setItems([]); return;
         }
         setUserId(identity.data.user.id); setPastor(access.data === "pastor");
+        // A My next action link opens the board on the follow-ups assigned to this person.
+        if (revision === 0 && new URLSearchParams(window.location.search).get("assigned") === "mine") setAssignment("mine");
         setWorkers(team.data ?? []);
         setItems([...[...(outreach.data ?? []), ...(closedOutreach.data ?? [])].map(item => ({ ...item, source: "outreach" as const })),
-          ...[...(requests.data ?? []), ...(closedRequests.data ?? [])].map(({ kind, ...item }) => ({ ...item, address: null, source: kind as FollowupSource }))]);
+          ...[...(requests.data ?? []), ...(closedRequests.data ?? [])].map(({ kind, ...item }) => ({ ...item, address: null, source: kind as "visitor" | "ministry" }))]);
+        // Newcomer plans load separately so the rest of the board still works if they cannot.
+        setNewcomers(newcomerRows.error ? [] : (newcomerRows.data ?? []) as NewcomerPlan[]);
+        setLead(!newcomerAccess.error && newcomerAccess.data?.lead === true);
+        setNewcomerProblem(newcomerRows.error && newcomerRows.error.code !== "PGRST202" ? "Newcomer follow-ups could not load. Refresh the board to retry." : "");
         setError("");
       } catch { if (active) { setItems([]); setError("The follow-up board could not load. Retry when connected."); } }
       finally { if (active) setLoading(false); }
@@ -95,12 +110,25 @@ export default function FollowupBoard() {
     setAttempt(null);
     document.getElementById("followup-create")?.scrollIntoView({ behavior: "smooth" });
   }
-  const visible = filterFollowups(items, { search, source, assignment, userId });
+  const now = new Date();
+  const newcomerItems = newcomers.map(plan => {
+    const next = nextCheckpoint(plan);
+    const when = next?.due_at ?? plan.closed_at ?? plan.registered_at;
+    return { id: plan.id, full_name: plan.full_name, phone: null, address: null, source: "newcomer" as const,
+      followup_date: ministryDate(new Date(when)), due_at: next?.due_at ?? null, assigned_to: plan.owner_id,
+      // No response closures stay visible in Closed; the Lead's attention list flags those awaiting review.
+      completed_at: plan.status === "open" ? null : plan.closed_at,
+      closure_outcome: plan.status === "no_response" ? "no_response" as const : plan.status === "completed" ? "completed" as const : null };
+  });
+  const plans = new Map(newcomers.map(plan => [plan.id, plan]));
+  const visible = filterFollowups([...items, ...newcomerItems], { search, source, assignment, userId });
   return <section className="space-y-6 text-slate-950">
     <header className="rounded-2xl bg-[#2e1252] p-6 text-white">
       <h1 className="font-serif text-3xl">Visitor &amp; ministry follow-up</h1>
       <p className="mt-2 text-sm text-purple-100">See who needs a conversation, who is responsible, and the next contact date.</p>
     </header>
+    {lead && <NewcomerAttention compact refreshKey={revision} />}
+    {pastor && <FollowupLeadRole workers={workers} />}
     {pastor && <ProgramDirectory onChoose={chooseContact} refreshKey={revision} />}
     <form id="followup-create" key={selected ? `selection-${selected.selection}` : "blank"} onSubmit={create} className="rounded-2xl border border-purple-100 bg-white p-5">
       <fieldset disabled={saving || loading || !!error} className="grid gap-4 sm:grid-cols-2">
@@ -121,20 +149,23 @@ export default function FollowupBoard() {
     </form>
     <div className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-3">
       <label>Find a person<input type="search" value={search} onChange={event => setSearch(event.target.value)} className={field} /></label>
-      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="visitor">Visitors</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option></select></label>
-      <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{pastor && <option value="unassigned">Unassigned</option>}</select></label>
+      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Visitors</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option></select></label>
+      <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
       <p className="text-sm text-slate-600 sm:col-span-3">Dates use West Africa Time. Only records you can access are shown. Showing up to 500 open and 100 recently closed records per source. Search and counts apply to these loaded records.</p>
       <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-purple-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
     </div>
+    {notice && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{notice}</p>}
+    {newcomerProblem && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">{newcomerProblem}</p>}
     {error ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{error}</p> : loading ? <p role="status">Loading follow-ups…</p> :
       <div className="grid items-start gap-4 xl:grid-cols-2">{boardLanes.map(lane => {
-        const contacts = visible.filter(item => followupLane(item, today) === lane.id);
+        const contacts = visible.filter(item => followupLane(item, today, now) === lane.id);
         return <section key={lane.id} aria-label={lane.label} className="rounded-2xl border border-purple-100 bg-purple-50/60 p-3 sm:p-4">
           <h2 className="mb-4 text-lg font-semibold">{lane.label} <span className="rounded-full bg-white px-2 py-1 text-sm">{contacts.length}</span></h2>
           {!contacts.length && <p className="p-3 text-sm text-slate-600">No matching follow-ups.</p>}
           <div className="space-y-3">{contacts.map(contact => <div key={`${contact.source}:${contact.id}`}>
-            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-purple-800">{contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : "Outreach"}</p>
-            <OutreachFollowupCard compact contact={contact} workers={workers} onSaved={refresh} />
+            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-purple-800">{contact.source === "newcomer" ? "Newcomer" : contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : "Outreach"}</p>
+            {contact.source === "newcomer" ? <NewcomerFollowupCard plan={plans.get(contact.id)!} workers={workers} userId={userId} lead={lead} onSaved={text => { setNotice(text); refresh(); }} now={now} />
+              : <OutreachFollowupCard compact contact={contact as OutreachFollowup} workers={workers} onSaved={refresh} />}
           </div>)}</div>
         </section>;
       })}</div>}

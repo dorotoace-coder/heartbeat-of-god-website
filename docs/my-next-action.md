@@ -10,6 +10,10 @@ The card appears on member home and staff department landing pages. A dedicated 
 
 Cancelled/completed duties leave the personal queue, except a released advance still needing its recipient’s receipt. Service changes stop availability prompts until coordinator review. Purchase receipts remain available for follow-through. Links select the service and focus the relevant duty after it loads; unauthorised IDs never expand the API response.
 
+## Newcomer follow-up
+
+When the signed-in worker is the named follow-up person for a newcomer, the card also shows that newcomer's soonest open checkpoint (welcome message, phone call, or visit or video call) with its WAT due time and a link to their follow-ups on the board. It stays hidden when there is nothing to do. See `docs/newcomer-followup.md`.
+
 ## Pastor
 
 The overview shows up to three visible services, prioritising Needs cover, then Needs attention, Not started and Ready, with a link to all preparation. It calls out missing coordinators, service-time review, pending responses, overdue duties, blockers and unsettled funding. Counts may overlap; they are reasons to open the actual records, not a sum of distinct people.
