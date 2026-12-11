@@ -17,6 +17,8 @@ import PeopleDirectory from "./PeopleDirectory";
 import SchoolAdministration from "./SchoolAdministration";
 import Evangelism from "./Evangelism";
 import FollowupBoard from "./FollowupBoard";
+import dynamic from "next/dynamic";
+const ServicePreparation = dynamic(() => import("./ServicePreparation"), {loading: () => <p role="status">Opening service preparation…</p>});
 import ServiceAttendance from "./ServiceAttendance";
 import TreasurySummary from "./TreasurySummary";
 import { EventsView } from "./EventsView";
@@ -29,7 +31,7 @@ import DepartmentsView from "./DepartmentsView";
 import { useAccessFlags } from "@/lib/people/useAccessFlags";
 
 const navigation = [
-  ["overview", "Overview"], ["profile", "My profile"], ["help", "Pulse OS Help"], ["live", "Live Church"], ["training", "Training"], ["pastorate", "Pastorate"], ["attendance", "Attendance"], ["members", "People"], ["departments", "Departments"],
+  ["overview", "Overview"], ["profile", "My profile"], ["help", "Pulse OS Help"], ["live", "Live Church"], ["training", "Training"], ["pastorate", "Pastorate"], ["preparation", "Service preparation"], ["attendance", "Attendance"], ["members", "People"], ["departments", "Departments"],
   ["treasury", "Treasury"], ["media", "Media"], ["school", "Foundation School"],
   ["followup", "Follow-up"], ["evangelism", "Evangelism"], ["events", "Events"], ["inquiries", "Intake Inbox"],
   ["dailyword", "Daily Word"], ["prayerwall", "Prayer Wall"],
@@ -64,6 +66,7 @@ export default function PastorDashboard() {
       case "live": return <LiveMeetings />;
       case "pastorate": return <PastoratePilot />;
       case "training": return <TrainingHub />;
+      case "preparation": return <ServicePreparation />;
       case "attendance": return <ServiceAttendance />;
       case "members": return <PeopleDirectory />;
       case "departments": return <DepartmentsView />;
