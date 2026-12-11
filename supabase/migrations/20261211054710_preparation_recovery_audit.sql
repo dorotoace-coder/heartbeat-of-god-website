@@ -131,4 +131,23 @@ end $$;
 
 revoke all on function preparation_private.command(uuid,text,uuid,uuid,integer,jsonb) from public,anon;
 grant execute on function preparation_private.command(uuid,text,uuid,uuid,integer,jsonb) to authenticated;
+
+-- Enforce the same preparation evidence when a linked expense is paid from the
+-- existing Treasury workspace, not only through the preparation wrapper.
+create function preparation_private.guard_linked_payment() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare funding preparation_private.funding;
+begin
+ select * into funding from preparation_private.funding where expense_id=new.id;
+ if found and (funding.receipt_at is null or funding.actual_amount is distinct from new.amount
+   or funding.currency is distinct from new.currency::text
+   or (funding.actual_amount<>funding.amount and funding.balance_ref is null)) then
+  raise exception 'Review the preparation receipt, matching actual cost and any balance adjustment before paying this linked expense' using errcode='22023';
+ end if;
+ return new;
+end $$;
+revoke all on function preparation_private.guard_linked_payment() from public,anon,authenticated;
+create trigger preparation_payment_evidence before update of status on public.treasury_expenses
+for each row when (new.status::text='paid' and old.status is distinct from new.status)
+execute function preparation_private.guard_linked_payment();
 commit;

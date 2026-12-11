@@ -18,3 +18,12 @@ set role authenticated;
 select set_config('request.jwt.claim.sub',md5('lead')::uuid::text,false);
 select public.test_denied($q$select public.preparation_command(md5('audit-target')::uuid,'plan',md5('audit-service')::uuid,md5('unrelated-target')::uuid,1,'{"coordinator_email":"other@example.test"}')$q$,'plan changes cannot mislabel their audit target');
 reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub',md5('treasurer')::uuid::text,false);
+select public.test_denied($q$select public.treasury_pay_expense(md5('audit-expense-direct')::uuid,null,'Fictional legacy receipt')$q$,'direct Treasury payment cannot bypass preparation receipt evidence');
+select public.treasury_pay_expense(md5('audit-unlinked')::uuid,null,'Fictional normal Treasury receipt');
+select public.test_assert((select status='paid' from public.treasury_expenses where id=md5('audit-unlinked')::uuid),'unlinked Treasury payment retains its existing workflow');
+reset role;
+select public.test_assert((select status='approved' from public.treasury_expenses where id=md5('audit-expense-direct')::uuid),'denied linked payment leaves the financial record unchanged');
+select public.test_assert(not has_function_privilege('authenticated','preparation_private.guard_linked_payment()','execute'),'payment evidence trigger has no direct authenticated entry');
