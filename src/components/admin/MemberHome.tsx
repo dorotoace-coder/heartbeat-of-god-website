@@ -1,6 +1,7 @@
 "use client";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
+import MyNextAction from "./MyNextAction";
 import MinistryLogo from "@/components/ui/MinistryLogo";
 
 import Link from "next/link";
@@ -36,6 +37,7 @@ export default function MemberHome({ name, restricted, accessError }: { name?: s
         <p className="mt-5 max-w-xl text-base leading-7 text-purple-50">Learn, connect and find your place to serve. Your next step starts here.</p>
         <Link href="/admin?view=help" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-xl border border-white/70 bg-white px-5 font-semibold text-purple-950 shadow-[0_6px_0_rgba(20,6,36,0.2)] transition-transform motion-safe:hover:-translate-y-0.5">Start with a quick tour <ArrowUpRight size={18} aria-hidden="true" /></Link>
       </section>
+      <MyNextAction />
       <section aria-labelledby="next-step-heading">
         <div className="mb-5"><h2 id="next-step-heading" className="text-xl font-semibold text-purple-950">Make yourself at home</h2><p className="mt-2 text-sm text-slate-600">Choose what you would like to do today.</p></div>
         <ul className="grid gap-5 sm:grid-cols-2">{destinations.map(({ title, description, href, icon: Icon, color }) =>

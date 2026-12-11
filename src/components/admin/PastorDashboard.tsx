@@ -38,7 +38,8 @@ const navigation = [
 ] as const;
 
 export default function PastorDashboard() {
-  const requested = useSearchParams().get("view") ?? "overview";
+  const params = useSearchParams();
+  const requested = params.get("view") ?? "overview";
   const view = navigation.some(([id]) => id === requested) ? requested : "overview";
   const [name, setName] = useState("Pastor");
   // Treasury is shown only to the holder of a Treasury seat, never to a second administrator.
@@ -66,7 +67,7 @@ export default function PastorDashboard() {
       case "live": return <LiveMeetings />;
       case "pastorate": return <PastoratePilot />;
       case "training": return <TrainingHub />;
-      case "preparation": return <ServicePreparation />;
+      case "preparation": return <ServicePreparation key={params.get("service") ?? ""} />;
       case "attendance": return <ServiceAttendance />;
       case "members": return <PeopleDirectory />;
       case "departments": return <DepartmentsView />;

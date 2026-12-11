@@ -26,7 +26,7 @@ export default function DutyCard({
     backup = t.backup_id === state.actor,
     available = !plan.cancelled && !plan.needs_review && !t.cancelled;
   return (
-    <article className="min-w-0 rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-6">
+    <article tabIndex={-1} id={`duty-${t.id}`} className="min-w-0 rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="break-words text-xl font-semibold text-purple-950">
           {t.title}

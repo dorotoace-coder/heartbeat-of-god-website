@@ -57,8 +57,13 @@ for (const view of [null, 'treasury', 'media', 'departments']) {
  for (const name of ['TreasurySummary','PrivateMediaVault','PastorDashboard']) assert.ok(!html.includes(`data-component="${name}"`));
  assert.ok(!render(null,false,view).includes('data-component="MemberHome"'));
 }
+for (const workspace of [null, 'media', 'pastor']) {
+ assert.ok(render(workspace,true,'next-action').includes('data-component="MyNextAction"'));
+ assert.ok(!render(workspace,false,'next-action').includes('data-component="MyNextAction"'));
+}
 const home = {};
 runInNewContext(output('src/components/admin/MemberHome.tsx'), {exports:home,require:(name)=>{
+ if(name==='./MyNextAction')return {__esModule:true,default:()=>React.createElement('div',{'data-component':'MyNextAction'})};
  if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
  if(name==='next/link')return {__esModule:true,default:(props)=>React.createElement('a',props)};
  if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
@@ -68,6 +73,7 @@ runInNewContext(output('src/components/admin/MemberHome.tsx'), {exports:home,req
 }});
 const homeHtml=renderToStaticMarkup(React.createElement(home.default,{name:'<Test> Person',restricted:true}));
 assert.ok(homeHtml.includes('Welcome, &lt;Test&gt;'));
+assert.ok(homeHtml.includes('data-component="MyNextAction"'));
 for(const href of ['/admin?view=help','/admin?view=training','/partnership','/departments']) assert.ok(homeHtml.includes(`href="${href}"`));
 assert.ok(!homeHtml.includes('href="/admin?view=treasury"'));
 assert.ok(homeHtml.includes('authorised staff assignment'));
