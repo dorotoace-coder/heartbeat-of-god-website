@@ -34,7 +34,7 @@ function HelpPanel({ topic, publicOnly, close, initial = "" }: { topic?: string;
   </section>;
 }
 
-export default function AskH({ topic, publicOnly = false }: { topic?: string; publicOnly?: boolean }) {
+export default function AskH({ topic, publicOnly = false, launcher = true }: { topic?: string; publicOnly?: boolean; launcher?: boolean }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -63,7 +63,7 @@ export default function AskH({ topic, publicOnly = false }: { topic?: string; pu
   return <aside className="fixed bottom-3 right-3 z-40 flex flex-col items-end print:hidden">
     {slot ? createPortal(invitation, slot) : invitation}
     {open && <HelpPanel initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
-    <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
-      onClick={() => setOpen(!open)} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>
+    {launcher && <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
+      onClick={() => setOpen(!open)} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
   </aside>;
 }
