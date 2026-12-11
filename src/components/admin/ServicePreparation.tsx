@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import AddService from "./AddService";
 import { supabase } from "@/lib/supabase";
@@ -111,12 +110,6 @@ export default function ServicePreparation() {
           Your duties, deadlines and funding requests for the next service. All
           times are Lagos time (WAT).
         </p>
-        <Link
-          href="/admin"
-          className="mt-2 inline-flex min-h-11 items-center text-purple-900 underline"
-        >
-          Back to my workspace
-        </Link>
       </header>
       <details className="rounded-2xl border border-purple-100 bg-white p-4">
         <summary className="min-h-11 cursor-pointer font-semibold">

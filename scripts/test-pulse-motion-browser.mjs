@@ -32,7 +32,7 @@ try {
    if(endpoint==='prayer_wall_pray'){prayers++;return reply(3);}
    return route.continue();
   });
-  for (const path of ['/','/daily-word','/daily-word/fixture-word','/prayer-wall','/give?success=1','/partnership','/media','/ilpc','/admin']) {
+  for (const path of ['/','/daily-word','/daily-word/fixture-word','/prayer-wall','/give?success=1','/partnership','/media','/ilpc','/admin?view=pastor']) {
    console.log(`CHECK ${path}`);await page.goto(base+path);await page.waitForTimeout(600);
    if(path==='/') {
     const verse=page.getByText('“Be still, and know that I am God.”',{exact:true}).last();await verse.scrollIntoViewIfNeeded();await expect(verse).toBeVisible();
@@ -61,7 +61,7 @@ try {
     await expect(page.getByRole('dialog',{name:'Local fixture recording'})).toBeVisible();await expect(page.locator('dialog iframe')).toHaveAttribute('src',/youtube-nocookie/);
     await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await expect(trigger).toBeFocused();await expect(page.locator('dialog iframe')).toHaveCount(0);
    }
-   if(path==='/admin') {
+   if(path==='/admin?view=pastor') {
     await expect(page.getByRole('heading',{name:'Communications and site care'})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Media awaiting review',exact:true})).toBeVisible();
     assert.equal(treasuryQueries,0);await expect(page.getByRole('heading',{name:'Collections to confirm',exact:true})).toHaveCount(0);

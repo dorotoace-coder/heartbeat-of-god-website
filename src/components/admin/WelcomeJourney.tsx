@@ -6,11 +6,16 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import type { JourneyState } from "@/lib/journey/types";
 
-export default function WelcomeJourney({ name, automatic }: { name: string; automatic: boolean }) {
+export default function WelcomeJourney({ name, automatic, showTrigger = true, openRequest = 0 }: {
+  name: string; automatic: boolean;
+  /** The calm home hides the banner button and opens the journey from its menu instead. */
+  showTrigger?: boolean; openRequest?: number;
+}) {
   const [journey, setJourney] = useState<JourneyState | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const handledRequest = useRef(0);
 
   const load = useCallback(async () => {
     const result = await supabase.rpc("learning_journey_state");
@@ -24,6 +29,16 @@ export default function WelcomeJourney({ name, automatic }: { name: string; auto
   useEffect(() => {
     if (journey && !journey.welcomed_at && automatic && !dialog.current?.open) dialog.current?.showModal();
   }, [journey, automatic]);
+  useEffect(() => {
+    if (!openRequest || handledRequest.current === openRequest) return;
+    if (!journey) {
+      // Still loading or failed: try again; this effect opens the dialog once it arrives.
+      const timer = window.setTimeout(() => void load(), 0);
+      return () => window.clearTimeout(timer);
+    }
+    handledRequest.current = openRequest;
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, [openRequest, journey, load]);
 
   async function update(dismiss: boolean, emails: boolean | null = null) {
     if (busy) return;
@@ -50,12 +65,12 @@ export default function WelcomeJourney({ name, automatic }: { name: string; auto
     { label: "Discover your gifts", done: false, href: "/departments" },
     { label: "Find your place to serve", done: journey?.serving, href: "/departments" },
   ];
-  return <div className="border-b border-purple-100 bg-white px-5 py-2 text-purple-950 print:hidden">
-    <button type="button" onClick={() => {
+  return <div className={showTrigger ? "border-b border-purple-100 bg-white px-5 py-2 text-purple-950 print:hidden" : "text-purple-950 print:hidden"}>
+    {showTrigger && <button type="button" onClick={() => {
       if (journey) dialog.current?.showModal();
       else void load();
-    }} className="min-h-11 text-sm font-semibold underline underline-offset-4">My welcome &amp; journey</button>
-    {!journey && message && <p role="status" className="text-sm">{message}</p>}
+    }} className="min-h-11 text-sm font-semibold underline underline-offset-4">My welcome &amp; journey</button>}
+    {!journey && message && (showTrigger || openRequest > 0) && <p role="status" className={showTrigger ? "text-sm" : "px-5 py-2 text-sm"}>{message}</p>}
     <dialog ref={dialog} aria-labelledby="journey-title"
       onCancel={event => { event.preventDefault(); void update(true); }}
       className="m-auto max-h-[90dvh] w-[90vw] max-w-2xl overflow-y-auto rounded-3xl border border-purple-100 bg-[#fcfaff] p-0 text-slate-950 shadow-2xl backdrop:bg-purple-950/45">

@@ -32,7 +32,7 @@ try {
    if(endpoint==='pastorate_is_lead')return reply(false);
    return reply([]);
   });
-  await page.goto(base+'/admin');
+  await page.goto(base+'/admin?view=overview');
   const dialog=page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('img',{name:'Pastor Amos Unogwu'})).toBeVisible();

@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const require = createRequire(import.meta.url);
 const output = file=>ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
 const library={};runInNewContext(output('src/lib/help/self-service.ts'),{exports:library,require});
+const menu={};runInNewContext(output('src/lib/pulse/menu.ts'),{exports:menu,require});
 assert.ok(!existsSync('public/help'), 'Department materials must stay outside public assets');
 const media={id:'media',title:'Media uploads',where:'Media',summary:'Upload files',steps:['Choose a file'],recovery:'Retry this upload',confirmation:'Saved'};
 assert.equal(library.helpAnswer('media upload failed',[media],'media').answer,media.recovery);
@@ -28,6 +29,7 @@ function render(workspace,ready,view){
   if(name==='next/navigation')return {useSearchParams:()=>({get:()=>view})};
   if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
   if(name==='@/lib/supabase')return {supabase:{}};
+  if(name==='@/lib/pulse/menu')return menu;
   if(name==='@/lib/people/useAccessFlags')return {useAccessFlags:()=>({treasurySeat:null,pastoralAssignment:false})};
   if(name.startsWith('@/components/')||name.startsWith('./')){
    const marker=name.split('/').at(-1);
@@ -50,8 +52,20 @@ assert.ok(render('school',true,'treasury').includes('This section is restricted'
 assert.ok(!render(null,true,'treasury').includes('data-component="TreasurySummary"'));
 console.log('PASS: private asset boundary, question matching, identity gate and help routing across seven workspace states.');
 
-// General home must never open staff tools or render before identity verification.
-for (const view of [null, 'treasury', 'media', 'departments']) {
+// The calm home opens first for every role, before any staff tool, and only after identity verification.
+for (const workspace of [null,'pastor','media','school','attendance','treasury','evangelism']) for (const view of [null,'home']) {
+ const html = render(workspace, true, view);
+ assert.ok(html.includes('data-component="PulseHome"'), `Calm home missing for ${workspace}`);
+ for (const name of ['TreasurySummary','PrivateMediaVault','PastorDashboard','MyNextAction','MemberHome','AskH']) assert.ok(!html.includes(`data-component="${name}"`), `${name} shown on home`);
+ assert.ok(!render(workspace,false,view).includes('data-component="PulseHome"'));
+}
+assert.ok(render('pastor',true,'pastor').includes('data-component="PastorDashboard"'));
+assert.ok(render('media',true,'media').includes('data-component="PrivateMediaVault"'));
+assert.ok(render('media',true,'media').includes('href="/admin"'),'Department view lost its Home link');
+console.log('PASS: calm home first for seven workspace states; dashboards stay one menu step away.');
+
+// General member home must never open staff tools or render before identity verification.
+for (const view of ['member', 'treasury', 'media', 'departments']) {
  const html = render(null, true, view);
  assert.ok(html.includes('data-component="MemberHome"'));
  for (const name of ['TreasurySummary','PrivateMediaVault','PastorDashboard']) assert.ok(!html.includes(`data-component="${name}"`));

@@ -37,7 +37,7 @@ try {
       }
       return reply([]);
     });
-    await page.goto(base+'/admin');
+    await page.goto(base+'/admin?view=attendance');
     const picker=page.getByLabel('Which service are you recording?');
     await expect(picker).toBeVisible();
     await expect(page.getByLabel('Men',{exact:true})).toHaveCount(0);
