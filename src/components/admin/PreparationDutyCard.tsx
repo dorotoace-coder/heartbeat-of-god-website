@@ -14,6 +14,7 @@ export default function DutyCard({
   run,
   busy,
   refresh,
+  feedback,
 }: {
   task: Duty;
   plan: ServicePlan;
@@ -21,6 +22,7 @@ export default function DutyCard({
   run: Run;
   busy: boolean;
   refresh: () => Promise<void>;
+  feedback?: string;
 }) {
   const owner = t.owner_id === state.actor,
     backup = t.backup_id === state.actor,
@@ -115,6 +117,7 @@ export default function DutyCard({
           </form>
         </details>
       )}
+      {feedback && <p role="status" className="mt-3 rounded-xl bg-purple-50 p-3 text-sm">{feedback}</p>}
       <PreparationFunding
         task={t}
         plan={plan}

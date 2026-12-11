@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import type { PreparationState } from "./model";
+import { validPreparationState, type PreparationState } from "./model";
 async function rpc(name: string, args: Record<string, unknown> = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
@@ -10,7 +10,7 @@ async function rpc(name: string, args: Record<string, unknown> = {}) {
     if (error)
       throw Error(
         error.code === "40001"
-          ? "This duty changed. Refresh before making another change."
+          ? "This record changed. Refresh before making another change."
           : error.message ||
               "The save could not be confirmed. Keep your entries and retry.",
       );
@@ -21,14 +21,10 @@ async function rpc(name: string, args: Record<string, unknown> = {}) {
 }
 export async function loadPreparation(): Promise<PreparationState> {
   const data = await rpc("preparation_state");
-  if (
-    !data ||
-    typeof data.actor !== "string" ||
-    !Array.isArray(data.services) ||
-    !Array.isArray(data.tasks)
-  )
+  if (!validPreparationState(data))
     throw Error("Service preparation could not load. Refresh to try again.");
-  return data;
+  return {...data, services: [...data.services].sort((a, b) =>
+    `${a.service_date}T${a.service_time}`.localeCompare(`${b.service_date}T${b.service_time}`) || a.id.localeCompare(b.id))};
 }
 export async function savePreparation(
   args: Record<string, unknown>,
