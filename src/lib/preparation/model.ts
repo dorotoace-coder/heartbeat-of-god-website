@@ -155,3 +155,65 @@ export function pastorAttention(state: PreparationState, now: number): ServiceAt
     return rank[a.status] - rank[b.status] || serviceStart(a.plan) - serviceStart(b.plan);
   });
 }
+
+export function preparationError(action: string, error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+  if (message.includes("Use an existing verified login email"))
+    return action === "plan"
+      ? "Coordinator not saved: use an existing, confirmed Pulse OS login. A contact record alone is not a login. Use your own login email for the first test."
+      : "Duty not saved: the worker and backup must use existing, confirmed Pulse OS logins. A contact record alone is not a login.";
+  if (!message || /fetch|network|abort|timed out/i.test(message))
+    return "Save could not be confirmed. Your entries are still here; check your connection and retry.";
+  return message;
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+const text = (v: unknown): v is string => typeof v === 'string';
+const nullableText = (v: unknown) => v === null || text(v);
+const positive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+const instant = (v: unknown) => text(v) && Number.isFinite(Date.parse(v));
+function validService(value: unknown): value is ServicePlan {
+  if (!record(value) || !text(value.service_date) || !text(value.service_time)) return false;
+  const date = Date.parse(value.service_date + 'T00:00:00Z');
+  return text(value.id) && !!value.id && text(value.title) && Number.isFinite(date)
+    && new Date(date).toISOString().slice(0,10) === value.service_date
+    && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?$/.test(value.service_time)
+    && Number.isInteger(value.version) && Number(value.version) >= 0
+    && nullableText(value.coordinator)
+    && ['cancelled','needs_review','can_manage'].every(k => typeof value[k] === 'boolean');
+}
+function validDuty(value: unknown): value is Duty {
+  if (!record(value)) return false;
+  const f = value.funding;
+  return ['id','service_id','title','owner_id','category','note'].every(k => text(value[k]))
+    && nullableText(value.owner) && nullableText(value.backup_id) && nullableText(value.backup)
+    && instant(value.due_at) && (value.arrival_at === null || instant(value.arrival_at))
+    && ['pending','accepted','declined'].includes(String(value.response))
+    && ['pending','accepted','declined'].includes(String(value.backup_response))
+    && ['todo','in_progress','blocked','done'].includes(String(value.status))
+    && typeof value.cancelled === 'boolean' && Number.isInteger(value.version) && Number(value.version) > 0
+    && (f === null || record(f) && positive(f.amount) && ['NGN','CAD'].includes(String(f.currency))
+      && nullableText(f.expense_id) && nullableText(f.expense_status) && nullableText(f.receipt_ref)
+      && (f.actual_amount === null || positive(f.actual_amount))
+      && ['released','receipt_submitted','balance_recorded','settled'].every(k => typeof f[k] === 'boolean'));
+}
+export function validPreparationState(value: unknown): value is PreparationState {
+  return record(value) && text(value.actor) && !!value.actor
+    && typeof value.lead === 'boolean' && typeof value.finance === 'boolean'
+    && Array.isArray(value.churches) && value.churches.every(text)
+    && Array.isArray(value.services) && value.services.every(validService)
+    && new Set(value.services.map(s => s.id)).size === value.services.length
+    && Array.isArray(value.tasks) && value.tasks.every(validDuty)
+    && new Set(value.tasks.map(t => t.id)).size === value.tasks.length
+    && Array.isArray(value.expense_options) && value.expense_options.every(e => record(e)
+      && text(e.id) && text(e.label) && positive(e.amount) && text(e.currency) && text(e.status));
+}
+
+export function nextServiceId(services: ServicePlan[], now: number) {
+  const active = services.filter(s => !s.cancelled);
+  const upcoming = active.filter(s => serviceStart(s) >= now).sort((a,b) => serviceStart(a)-serviceStart(b));
+  const latest = [...(active.length ? active : services)].sort((a,b) => serviceStart(b)-serviceStart(a));
+  return upcoming[0]?.id ?? latest[0]?.id ?? "";
+}
