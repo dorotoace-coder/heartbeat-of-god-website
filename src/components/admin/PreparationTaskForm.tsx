@@ -6,10 +6,12 @@ export default function TaskForm({
   task,
   run,
   busy,
+  feedback,
 }: {
   task?: Duty;
   run: Run;
   busy: boolean;
+  feedback?: string;
 }) {
   const draft = useRef<string | null>(null);
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -124,7 +126,7 @@ export default function TaskForm({
       <button disabled={busy} className={button}>
         {task ? "Save duty changes" : "Add duty"}
       </button>
-      <p role="status" className="text-sm" />
+      <p role="status" className="text-sm">{feedback}</p>
     </form>
   );
 }

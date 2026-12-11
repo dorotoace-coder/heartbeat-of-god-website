@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import DutyCard from "./PreparationDutyCard";
 import TaskForm from "./PreparationTaskForm";
 import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
-import { counts, type PreparationState } from "@/lib/preparation/model";
+import { counts, nextServiceId, preparationError, type PreparationState } from "@/lib/preparation/model";
 import { field, button, type Run } from "./preparationShared";
 export default function ServicePreparation() {
   const requestedService = useSearchParams().get("service");
@@ -19,6 +19,8 @@ export default function ServicePreparation() {
     [loading, setLoading] = useState(true);
   const retry = useRef<{ signature: string; request: string } | null>(null);
   const mounted = useRef(true);
+  const saving = useRef(false);
+  const [feedback, setFeedback] = useState<{service: string; target: string; action: string} | null>(null);
   const coordinatorEmail = useRef<HTMLInputElement>(null);
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -30,18 +32,7 @@ export default function ServicePreparation() {
         setSelected((old) =>
           next.services.some((s) => s.id === old)
             ? old
-            : (next.services.find(
-                (s) =>
-                  s.service_date >=
-                  new Intl.DateTimeFormat("en-CA", {
-                    timeZone: "Africa/Lagos",
-                    year: "numeric",
-                    month: "2-digit",
-                    day: "2-digit",
-                  }).format(new Date()),
-              )?.id ??
-              next.services[0]?.id ??
-              ""),
+            : nextServiceId(next.services, Date.now()),
         );
       }
     } catch (e) {
@@ -73,7 +64,9 @@ export default function ServicePreparation() {
   }, [loading, selected, state]);
   const plan = state?.services.find((s) => s.id === selected);
   const run: Run = async (action, target, version, body) => {
-    if (busy || !plan) return false;
+    if (saving.current || !plan) return false;
+    saving.current = true;
+    setFeedback({service: plan.id, target, action});
     const args = {
         p_action: action,
         p_service: plan.id,
@@ -93,16 +86,11 @@ export default function ServicePreparation() {
       await refresh();
       return true;
     } catch (e) {
-      setMessage(
-        e instanceof Error
-          ? e.message.includes("Use an existing verified login email")
-            ? "Coordinator not saved: this email needs an existing, confirmed Pulse OS login. Use your own login email for the first test, or ask the worker to create and confirm their account first. A contact record alone is not a login."
-            : e.message
-          : "Save could not be confirmed. Retry the same entries.",
-      );
+      setMessage(preparationError(action, e));
       return false;
     } finally {
-      setBusy(false);
+      saving.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
   const tasks = state?.tasks.filter((t) => t.service_id === selected) ?? [],
@@ -199,9 +187,11 @@ export default function ServicePreparation() {
                 service coordinator if you expected an assignment.
               </p>
             )}
-            <AddService label="Add a missing service" onSaved={async (service) => {
+            <AddService label="Add a missing service" onBusyChange={value => { saving.current = value; setBusy(value); }} onSaved={async (service) => {
               setSelected(service.id);
-              setMessage(`Calendar service selected: ${service.title}. Next, set its coordinator below.`);
+              setMessage(state.lead
+                ? `Calendar service selected: ${service.title}. Next, set its coordinator below.`
+                : `Calendar service saved: ${service.title}. Ask the Lead Pastor to appoint its coordinator. It appears in your preparation board once you are assigned.`);
               await refresh();
             }} />
             {plan && (
@@ -303,7 +293,7 @@ export default function ServicePreparation() {
                       <summary className="min-h-11 cursor-pointer font-semibold">
                         Add a preparation duty
                       </summary>
-                      <TaskForm run={run} busy={busy} />
+                      <TaskForm run={run} busy={busy} feedback={feedback?.service === selected && feedback.action === "save_task" && !tasks.some(t => t.id === feedback.target) ? message : ""} />
                     </details>
                   )}
                 <div className="grid gap-5">
@@ -316,6 +306,7 @@ export default function ServicePreparation() {
                       run={run}
                       busy={busy}
                       refresh={refresh}
+                      feedback={feedback?.service === selected && feedback.target === t.id ? message : ""}
                     />
                   ))}
                 </div>
