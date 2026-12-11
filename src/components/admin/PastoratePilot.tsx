@@ -16,6 +16,7 @@ export default function PastoratePilot() {
         <p className="mt-2 text-purple-100">Plan and review one Sunday service with the assigned team.</p>
       </header>
       <PastorateAccess />
+      <Link href="/admin?view=preparation" className="inline-flex min-h-11 items-center font-semibold text-purple-900 underline">Prepare an upcoming service</Link>
       <div className="rounded-2xl border border-purple-100 bg-white p-6">
         <h2 className="text-xl font-semibold">Sunday rehearsal</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5">{rehearsal.map(step => <li key={step}>{step}</li>)}</ol>

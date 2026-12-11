@@ -337,6 +337,7 @@ export default function TreasurySummary() {
     <section className="mx-auto max-w-4xl space-y-6">
       <header className="rounded-2xl bg-[#2E1252] p-6 text-white sm:p-8">
         <h1 className="text-3xl font-bold">Treasury</h1>
+      <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-purple-900 underline">Open service funding requests</a>
         <p className="mt-2 text-white/90">Collections, confirmation, bank deposits and monthly totals</p>
       </header>
       {status === "ready" && churchId && <RecordCollection churchId={churchId} onRecorded={reload} />}

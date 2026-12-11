@@ -1,0 +1,330 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import AddService from "./AddService";
+import DutyCard from "./PreparationDutyCard";
+import TaskForm from "./PreparationTaskForm";
+import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
+import { counts, type PreparationState } from "@/lib/preparation/model";
+import { field, button, type Run } from "./preparationShared";
+export default function ServicePreparation() {
+  const [state, setState] = useState<PreparationState | null>(null),
+    [selected, setSelected] = useState(""),
+    [message, setMessage] = useState(""),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [loading, setLoading] = useState(true);
+  const retry = useRef<{ signature: string; request: string } | null>(null);
+  const mounted = useRef(true);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const next = await loadPreparation();
+      if (mounted.current) {
+        setState(next);
+        setSelected((old) =>
+          next.services.some((s) => s.id === old)
+            ? old
+            : (next.services.find(
+                (s) =>
+                  s.service_date >=
+                  new Intl.DateTimeFormat("en-CA", {
+                    timeZone: "Africa/Lagos",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                  }).format(new Date()),
+              )?.id ??
+              next.services[0]?.id ??
+              ""),
+        );
+      }
+    } catch (e) {
+      if (mounted.current) {
+        setState(null);
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Service preparation could not load.",
+        );
+      }
+    } finally {
+      if (mounted.current) setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    mounted.current = true;
+    const timer = setTimeout(() => void refresh(), 0);
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer);
+    };
+  }, [refresh]);
+  const plan = state?.services.find((s) => s.id === selected);
+  const run: Run = async (action, target, version, body) => {
+    if (busy || !plan) return false;
+    const args = {
+        p_action: action,
+        p_service: plan.id,
+        p_target: target,
+        p_version: version,
+        p_body: body,
+      },
+      signature = JSON.stringify(args);
+    if (retry.current?.signature !== signature)
+      retry.current = { signature, request: crypto.randomUUID() };
+    setBusy(true);
+    setMessage("Saving…");
+    try {
+      await savePreparation(args, retry.current.request);
+      setMessage("Saved.");
+      retry.current = null;
+      await refresh();
+      return true;
+    } catch (e) {
+      setMessage(
+        e instanceof Error
+          ? e.message
+          : "Save could not be confirmed. Retry the same entries.",
+      );
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const tasks = state?.tasks.filter((t) => t.service_id === selected) ?? [],
+    summary = counts(tasks, plan?.cancelled);
+  return (
+    <section
+      className="space-y-5 text-slate-950"
+      aria-labelledby="preparation-title"
+    >
+      <header>
+        <h1
+          id="preparation-title"
+          className="text-3xl font-semibold text-purple-950"
+        >
+          Service preparation
+        </h1>
+        <p className="mt-2 text-slate-600">
+          Your duties, deadlines and funding requests for the next service. All
+          times are Lagos time (WAT).
+        </p>
+        <Link
+          href="/admin"
+          className="mt-2 inline-flex min-h-11 items-center text-purple-900 underline"
+        >
+          Back to my workspace
+        </Link>
+      </header>
+      <details className="rounded-2xl border border-purple-100 bg-white p-4">
+        <summary className="min-h-11 cursor-pointer font-semibold">
+          How to prepare
+        </summary>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+          <li>
+            Choose your service and accept your duty, or tell the coordinator
+            you cannot serve.
+          </li>
+          <li>Check your deadline and arrival time. Report a blocker early.</li>
+          <li>
+            Mark the duty done only after the work is complete. Submit receipts
+            separately for Treasury review.
+          </li>
+        </ol>
+        <p className="mt-3 text-sm text-slate-600">
+          The coordinator arranges cover. Preparation does not mark church
+          attendance or approve money.
+        </p>
+      </details>
+      <p role="status" className="break-words text-sm">
+        {message}
+      </p>
+      {loading ? (
+        <p role="status">Loading service preparation…</p>
+      ) : error ? (
+        <div role="alert" className="rounded-2xl bg-amber-50 p-5">
+          <p className="break-words">{error}</p>
+          <button className={`${button} mt-3`} onClick={() => void refresh()}>
+            Try loading again
+          </button>
+        </div>
+      ) : (
+        state && (
+          <fieldset disabled={busy} className="min-w-0 space-y-5">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="min-w-0 flex-1 font-semibold">
+                Service
+                <select
+                  value={selected}
+                  onChange={(e) => {
+                    setSelected(e.target.value);
+                    setMessage("");
+                  }}
+                  className={field}
+                >
+                  <option value="">Choose a service</option>
+                  {state.services.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.service_date} · {s.service_time.slice(0, 5)} WAT ·{" "}
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className={button}
+                disabled={busy}
+                onClick={() => void refresh()}
+              >
+                Refresh preparation
+              </button>
+            </div>
+            {!state.services.length && (
+              <p className="rounded-2xl border bg-white p-5">
+                No service duties are assigned to this account yet. Ask your
+                service coordinator if you expected an assignment.
+              </p>
+            )}
+            {state.lead && (
+              <details className="rounded-2xl border bg-white p-5">
+                <summary className="min-h-11 cursor-pointer font-semibold">
+                  Missing service? Add it to the shared calendar
+                </summary>
+                <AddService onSaved={() => void refresh()} />
+              </details>
+            )}
+            {plan && (
+              <>
+                <div className="rounded-2xl border border-purple-100 bg-white p-5">
+                  <p className="font-semibold">
+                    Coordinator: {plan.coordinator ?? "Not assigned"}
+                  </p>
+                  <p className="mt-2 text-sm">
+                    {summary.done} of {summary.total} duties done ·{" "}
+                    {summary.waiting} awaiting confirmation · {summary.blocked}{" "}
+                    blocked · {summary.unsettled} funding requests unsettled
+                  </p>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Counts cover the duties visible to you. Duty acceptance is
+                    not attendance; advances are not settled expenses.
+                  </p>
+                </div>
+                {state.lead && (
+                  <details
+                    open={!plan.version}
+                    className="rounded-2xl border bg-white p-5"
+                  >
+                    <summary className="min-h-11 cursor-pointer font-semibold">
+                      {plan.version
+                        ? "Change service coordinator"
+                        : "Set service coordinator"}
+                    </summary>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const v = new FormData(e.currentTarget);
+                        await run("plan", plan.id, plan.version, {
+                          coordinator_email: v.get("email"),
+                        });
+                      }}
+                      className="mt-3 grid gap-3"
+                    >
+                      <label>
+                        Coordinator’s existing login email
+                        <input
+                          name="email"
+                          type="email"
+                          required
+                          className={field}
+                        />
+                      </label>
+                      <button disabled={busy} className={button}>
+                        Save coordinator
+                      </button>
+                    </form>
+                  </details>
+                )}
+                {plan.cancelled ? (
+                  <p role="alert" className="rounded-2xl bg-amber-50 p-5">
+                    This preparation is cancelled. Existing funding records
+                    remain available for settlement.
+                  </p>
+                ) : plan.needs_review ? (
+                  <div role="alert" className="rounded-2xl bg-amber-50 p-5">
+                    <p>
+                      The service time changed. The coordinator must review
+                      deadlines and ask workers to confirm again.
+                    </p>
+                    {plan.can_manage && (
+                      <button
+                        className={`${button} mt-3`}
+                        disabled={busy}
+                        onClick={() =>
+                          void run("review_service", plan.id, plan.version, {})
+                        }
+                      >
+                        Review service and reset confirmations
+                      </button>
+                    )}
+                  </div>
+                ) : null}
+                {plan.version > 0 &&
+                  plan.can_manage &&
+                  !plan.cancelled &&
+                  !plan.needs_review && (
+                    <details className="rounded-2xl border border-purple-200 bg-white p-5">
+                      <summary className="min-h-11 cursor-pointer font-semibold">
+                        Add a preparation duty
+                      </summary>
+                      <TaskForm run={run} busy={busy} />
+                    </details>
+                  )}
+                <div className="grid gap-5">
+                  {tasks.map((t) => (
+                    <DutyCard
+                      key={`${t.id}:${t.version}`}
+                      task={t}
+                      plan={plan}
+                      state={state}
+                      run={run}
+                      busy={busy}
+                      refresh={refresh}
+                    />
+                  ))}
+                </div>
+                {plan.version > 0 && !tasks.length && (
+                  <p className="rounded-2xl border bg-white p-5">
+                    No duties are listed for you in this service yet.
+                  </p>
+                )}
+                {plan.version > 0 && plan.can_manage && !plan.cancelled && (
+                  <details className="rounded-2xl border bg-white p-5">
+                    <summary className="min-h-11 cursor-pointer font-semibold">
+                      Cancel preparation
+                    </summary>
+                    <p className="my-3 text-sm">
+                      Stops new duty responses and progress changes. Existing
+                      financial records are kept.
+                    </p>
+                    <button
+                      disabled={busy}
+                      className={button}
+                      onClick={() => {
+                        if (window.confirm("Cancel this service preparation?"))
+                          void run("cancel_plan", plan.id, plan.version, {});
+                      }}
+                    >
+                      Cancel this preparation
+                    </button>
+                  </details>
+                )}
+              </>
+            )}
+          </fieldset>
+        )
+      )}
+    </section>
+  );
+}
