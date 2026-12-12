@@ -14,9 +14,9 @@ export function watInput(value: string | null | undefined): string {
 }
 export function watInstant(value: string): string | null {
   if (!value) return null;
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error("Enter a valid date and time in WAT.");
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error("Enter a valid date and time (Lagos time).");
   const date = new Date(value+":00+01:00");
-  if (!Number.isFinite(date.getTime()) || watInput(date.toISOString()) !== value) throw new Error("Enter a valid date and time in WAT.");
+  if (!Number.isFinite(date.getTime()) || watInput(date.toISOString()) !== value) throw new Error("Enter a valid date and time (Lagos time).");
   return date.toISOString();
 }
 export function scheduleLabel(value: string): string {

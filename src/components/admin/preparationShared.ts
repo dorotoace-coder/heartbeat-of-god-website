@@ -1,3 +1,4 @@
+import { TIME_LABEL } from "@/lib/pulse/labels";
 export const field =
   "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-slate-950";
 export const button =
@@ -14,6 +15,6 @@ export function dateLabel(value: string) {
       timeZone: "Africa/Lagos",
       dateStyle: "medium",
       timeStyle: "short",
-    }).format(new Date(value)) + " WAT"
+    }).format(new Date(value)) + " " + TIME_LABEL
   );
 }
