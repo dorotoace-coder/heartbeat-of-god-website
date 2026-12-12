@@ -12,7 +12,7 @@ import type { TrainingModule } from "@/lib/training/types";
 type Person = { id: string; full_name: string };
 type Staff = { user_id: string; full_name: string };
 const input =
-  "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white p-3";
+  "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white p-3";
 export default function TrainingManagement({
   course,
   learners,
@@ -109,7 +109,7 @@ export default function TrainingManagement({
     }
   }
   return (
-    <section className="mt-6 space-y-5 rounded-2xl border border-purple-200 p-5">
+    <section className="mt-6 space-y-5 rounded-2xl border border-pulse-200 p-5">
       <h3 className="text-xl font-semibold">Training administration</h3>
       {isPastor && (
         <>
@@ -124,7 +124,7 @@ export default function TrainingManagement({
             />
           </label>
           {course && (
-            <details className="rounded-xl bg-purple-50 p-4">
+            <details className="rounded-xl bg-pulse-50 p-4">
               <summary className="min-h-11 cursor-pointer font-semibold">
                 Enrol a worker in {course.title}
               </summary>
@@ -209,7 +209,7 @@ export default function TrainingManagement({
                       "Enrolment saved.",
                     )
                   }
-                  className="min-h-11 rounded-xl bg-purple-900 px-4 text-white disabled:opacity-50"
+                  className="min-h-11 rounded-xl bg-pulse-900 px-4 text-white disabled:opacity-50"
                 >
                   Save enrolment
                 </button>
@@ -423,7 +423,7 @@ function ReviewCard({
               "Leader review saved.",
             )
           }
-          className="min-h-11 rounded-xl bg-purple-900 px-4 text-white disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-pulse-900 px-4 text-white disabled:opacity-50"
         >
           Save leader review
         </button>

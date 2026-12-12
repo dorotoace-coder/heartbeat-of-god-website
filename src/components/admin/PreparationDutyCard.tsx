@@ -29,12 +29,12 @@ export default function DutyCard({
     backup = t.backup_id === state.actor,
     available = !plan.cancelled && !plan.needs_review && !t.cancelled;
   return (
-    <article tabIndex={-1} id={`duty-${t.id}`} className="min-w-0 rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-6">
+    <article tabIndex={-1} id={`duty-${t.id}`} className="min-w-0 rounded-3xl border border-pulse-100 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="break-words text-xl font-semibold text-purple-950">
+        <h3 className="break-words text-xl font-semibold text-pulse-950">
           {t.title}
         </h3>
-        <span className="rounded-full bg-purple-50 px-3 py-1 text-sm">
+        <span className="rounded-full bg-pulse-50 px-3 py-1 text-sm">
           {t.cancelled ? "Cancelled" : displayLabel(t.status, dutyStatusLabels)}
         </span>
       </div>
@@ -118,7 +118,7 @@ export default function DutyCard({
           </form>
         </details>
       )}
-      {feedback && <p role="status" className="mt-3 rounded-xl bg-purple-50 p-3 text-sm">{feedback}</p>}
+      {feedback && <p role="status" className="mt-3 rounded-xl bg-pulse-50 p-3 text-sm">{feedback}</p>}
       <PreparationFunding
         task={t}
         plan={plan}

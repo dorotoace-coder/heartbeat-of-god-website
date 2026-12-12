@@ -95,7 +95,7 @@ export default function OutreachFollowupCard({ contact, workers, onSaved, compac
   }
 
   const assigneeName = workers.find(person => person.user_id === contact.assigned_to)?.full_name ?? (contact.assigned_to ? "a worker" : "Unassigned");
-  const followupForm = <form onSubmit={save} className="mt-4 grid gap-3 border-t border-purple-100 pt-4">
+  const followupForm = <form onSubmit={save} className="mt-4 grid gap-3 border-t border-pulse-100 pt-4">
       <label>What happened?
         <select className={field} value={outcome} onChange={event => setOutcome(event.target.value as Outcome)} disabled={busy}>
           {Object.entries(outcomeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -111,12 +111,12 @@ export default function OutreachFollowupCard({ contact, workers, onSaved, compac
           {workers.filter(person => person.user_id !== contact.assigned_to).map(person => <option key={person.user_id} value={person.user_id}>{person.full_name}</option>)}
         </select>
       </label>}
-      <button disabled={busy} className="min-h-11 rounded-lg bg-[#2e1252] px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save follow-up"}</button>
+      <button disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save follow-up"}</button>
       <p role="status" className="text-sm">{message}</p>
     </form>;
-  return <article className="rounded-2xl border border-purple-100 bg-white p-5 shadow-sm">
+  return <article className="rounded-2xl border border-pulse-100 bg-white p-5 shadow-sm">
     <div className="flex flex-wrap items-start justify-between gap-2">
-      <div><h4 className="font-semibold text-[#2e1252]">{contact.full_name}</h4>
+      <div><h4 className="font-semibold text-pulse-900">{contact.full_name}</h4>
         <p className="text-sm text-slate-600">{closed ? contact.closure_outcome === "declined" ? "Asked for no further contact" : "Follow-up completed" : `Next contact ${contact.followup_date}`} · {contact.assigned_to ? `Assigned to ${assigneeName}` : "Unassigned"}</p></div>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${contact.closure_outcome === "declined" ? "bg-red-50 text-red-900" : closed ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
         {contact.closure_outcome === "declined" ? "Do not contact" : closed ? "Closed" : "Open"}
@@ -124,14 +124,14 @@ export default function OutreachFollowupCard({ contact, workers, onSaved, compac
     </div>
     {contact.phone && <p className="mt-2 break-all text-sm">{contact.phone}</p>}
     {contact.address && <p className="mt-1 text-sm">{contact.address}</p>}
-    {compact && !closed ? <details className="mt-4"><summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">Record a contact or handoff</summary>{followupForm}</details> : !closed ? followupForm : null}
-    <button type="button" onClick={() => void toggleHistory()} className="mt-4 min-h-11 text-sm font-semibold text-purple-900 underline">
+    {compact && !closed ? <details className="mt-4"><summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">Record a contact or handoff</summary>{followupForm}</details> : !closed ? followupForm : null}
+    <button type="button" onClick={() => void toggleHistory()} className="mt-4 min-h-11 text-sm font-semibold text-pulse-900 underline">
       {historyOpen ? "Hide history" : "View follow-up history"}
     </button>
-    {historyOpen && <div className="mt-2 rounded-xl bg-purple-50 p-4 text-sm">
+    {historyOpen && <div className="mt-2 rounded-xl bg-pulse-50 p-4 text-sm">
       {historyError ? <p role="alert">History could not load. Close and reopen to retry.</p> : history === null ? <p role="status">Loading history…</p> :
         history.length === 0 ? <p>No contact attempts have been recorded yet.</p> :
-        <ol className="space-y-3">{history.map(item => <li key={item.id} className="border-b border-purple-100 pb-3 last:border-0 last:pb-0">
+        <ol className="space-y-3">{history.map(item => <li key={item.id} className="border-b border-pulse-100 pb-3 last:border-0 last:pb-0">
           <p className="font-semibold">{outcomeLabels[item.outcome]} · {new Date(item.occurred_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</p>
           <p className="whitespace-pre-wrap">{item.note}</p>
           {item.next_due && <p>Next date: {item.next_due}</p>}

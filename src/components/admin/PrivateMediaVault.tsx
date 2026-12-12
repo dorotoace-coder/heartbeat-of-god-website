@@ -285,7 +285,7 @@ export default function PrivateMediaVault() {
   function reviewPanel(name: string) {
     const draft = reviewDrafts[name] ?? reviewDraft(name);
     const locked = busy || !!reviews[name] && reviews[name].status !== "in_review";
-    return <div className="grid gap-2 rounded-xl bg-purple-50 p-3">
+    return <div className="grid gap-2 rounded-xl bg-pulse-50 p-3">
       <details><summary className="min-h-11 cursor-pointer py-2">{serviceLinks[name] ? "Service linked · change service" : "Link to a service"}</summary>
         <ServiceSelector value={selectedServices[name] ?? null} onChange={service => setSelectedServices(current => ({...current,[name]:service}))} />
         <button disabled={busy || !selectedServices[name]} onClick={() => void saveService(name)} className="min-h-11 rounded-lg border px-3">Save service link</button>
@@ -294,21 +294,21 @@ export default function PrivateMediaVault() {
       <textarea id={`caption-${name}`} className="min-h-24 rounded-lg border bg-white p-3" maxLength={1200} value={drafts[name] ?? ""}
         onChange={event => setDrafts(current => ({ ...current, [name]: event.target.value }))} />
       <div className="flex flex-wrap gap-2">
-        {/\.(jpe?g|png|webp)$/i.test(name) && <button disabled={busy} className="rounded-lg border border-purple-900 px-3 py-2 text-purple-900 disabled:opacity-50" onClick={() => void draftCaption(name)}>Suggest from image</button>}
-        <button disabled={busy || !(drafts[name] ?? "").trim()} className="rounded-lg bg-purple-900 px-3 py-2 text-white disabled:opacity-50" onClick={() => void saveCaption(name)}>Save draft</button>
-        {role === "pastor" && captions[name] && !captions[name].approved_at && <button disabled={busy || drafts[name]?.trim() !== captions[name].caption} className="rounded-lg border border-purple-900 px-3 py-2 text-purple-900 disabled:opacity-50" onClick={() => void approveCaption(name)}>Approve saved caption</button>}
+        {/\.(jpe?g|png|webp)$/i.test(name) && <button disabled={busy} className="rounded-lg border border-pulse-900 px-3 py-2 text-pulse-900 disabled:opacity-50" onClick={() => void draftCaption(name)}>Suggest from image</button>}
+        <button disabled={busy || !(drafts[name] ?? "").trim()} className="rounded-lg bg-pulse-900 px-3 py-2 text-white disabled:opacity-50" onClick={() => void saveCaption(name)}>Save draft</button>
+        {role === "pastor" && captions[name] && !captions[name].approved_at && <button disabled={busy || drafts[name]?.trim() !== captions[name].caption} className="rounded-lg border border-pulse-900 px-3 py-2 text-pulse-900 disabled:opacity-50" onClick={() => void approveCaption(name)}>Approve saved caption</button>}
       </div>
       <p className="text-xs">AI suggestions are unpublished drafts. Check names, dates, consent and Scripture before approval.</p>
-      <div className="mt-3 grid gap-2 border-t border-purple-200 pt-3">
+      <div className="mt-3 grid gap-2 border-t border-pulse-200 pt-3">
         <h3 className="font-semibold">Review and destination</h3>
         <label>Title<input className="w-full rounded-lg border bg-white p-2" maxLength={160} value={draft.title} onChange={event => editReview(name, { title: event.target.value })} disabled={locked} /></label>
         <label>Intended use<select className="w-full rounded-lg border bg-white p-2" value={draft.purpose} onChange={event => editReview(name, { purpose: event.target.value as Review["purpose"] })} disabled={locked}>
           <option value="website">Website</option><option value="youtube">YouTube</option><option value="archive">Private archive only</option>
         </select></label>
         <label>Context for the Pastor<textarea className="min-h-20 w-full rounded-lg border bg-white p-2" maxLength={1000} value={draft.note} onChange={event => editReview(name, { note: event.target.value })} disabled={locked} /></label>
-        {(!reviews[name] || reviews[name].status === "in_review") && <button disabled={busy} className="rounded-lg border border-purple-900 px-3 py-2 text-purple-900 disabled:opacity-50" onClick={() => void submitReview(name)}>{reviews[name] ? "Save review details" : "Submit for Pastor review"}</button>}
+        {(!reviews[name] || reviews[name].status === "in_review") && <button disabled={busy} className="rounded-lg border border-pulse-900 px-3 py-2 text-pulse-900 disabled:opacity-50" onClick={() => void submitReview(name)}>{reviews[name] ? "Save review details" : "Submit for Pastor review"}</button>}
         {role === "pastor" && reviews[name]?.status === "in_review" && <div className="flex flex-wrap gap-2">
-          {reviews[name].purpose !== "archive" && <button disabled={busy || !captions[name]?.approved_at} className="rounded-lg bg-purple-900 px-3 py-2 text-white disabled:opacity-50" onClick={() => void reviewAsset(name, "approve")}>Approve for {reviews[name].purpose}</button>}
+          {reviews[name].purpose !== "archive" && <button disabled={busy || !captions[name]?.approved_at} className="rounded-lg bg-pulse-900 px-3 py-2 text-white disabled:opacity-50" onClick={() => void reviewAsset(name, "approve")}>Approve for {reviews[name].purpose}</button>}
           <button disabled={busy} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={() => void reviewAsset(name, "archive")}>Move to private archive</button>
         </div>}
         {role === "pastor" && reviews[name] && reviews[name].status !== "in_review" && <button disabled={busy} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={() => void reviewAsset(name, "reopen")}>Reopen review</button>}
@@ -317,8 +317,8 @@ export default function PrivateMediaVault() {
     </div>;
   }
 
-  const reviewBadge = (name: string) => <span className="rounded-full bg-purple-50 px-3 py-1 text-xs text-purple-900">{reviews[name]?.status === "approved" ? displayLabel(reviews[name].purpose, mediaPurposeLabels) : reviews[name]?.status === "archived" ? "Private archive" : reviews[name] ? "Waiting for Pastor review" : "Not submitted"}</span>;
-  const panelToggle = (name: string) => <button className="text-sm font-semibold text-purple-900 underline" onClick={() => setOpen(open === name ? null : name)}>{open === name ? "Close caption" : "Caption and review"}</button>;
+  const reviewBadge = (name: string) => <span className="rounded-full bg-pulse-50 px-3 py-1 text-xs text-pulse-900">{reviews[name]?.status === "approved" ? displayLabel(reviews[name].purpose, mediaPurposeLabels) : reviews[name]?.status === "archived" ? "Private archive" : reviews[name] ? "Waiting for Pastor review" : "Not submitted"}</span>;
+  const panelToggle = (name: string) => <button className="text-sm font-semibold text-pulse-900 underline" onClick={() => setOpen(open === name ? null : name)}>{open === name ? "Close caption" : "Caption and review"}</button>;
 
   async function reviewAsset(name: string, action: "approve" | "archive" | "reopen") {
     setBusy(true);
@@ -341,13 +341,13 @@ export default function PrivateMediaVault() {
       <label className="grid min-w-0 gap-2">Image, video or audio
         <input className="max-w-full" name="asset" type="file" accept="image/*,video/*,audio/*" required />
       </label>
-      <button disabled={busy} className="rounded-lg bg-purple-900 px-4 py-2 text-white">{busy ? "Uploading…" : status.startsWith("Upload paused") ? "Retry upload" : "Upload file"}</button>
+      <button disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-2 text-white">{busy ? "Uploading…" : status.startsWith("Upload paused") ? "Retry upload" : "Upload file"}</button>
     </form>
-    {uploadProgress !== null && <progress className="w-full accent-purple-900" max={100} value={uploadProgress} aria-label="Media upload progress">{uploadProgress}%</progress>}
+    {uploadProgress !== null && <progress className="w-full accent-pulse-900" max={100} value={uploadProgress} aria-label="Media upload progress">{uploadProgress}%</progress>}
     <p role="status">{status}</p>
     <ul className="divide-y">{names.map(name => <li key={name} className="space-y-3 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button className="break-all text-left text-purple-900 underline" onClick={() => download(name)}>Download {displayName(name)}</button>
+        <button className="break-all text-left text-pulse-900 underline" onClick={() => download(name)}>Download {displayName(name)}</button>
         {reviewBadge(name)}
       </div>
       {panelToggle(name)}
@@ -362,18 +362,18 @@ export default function PrivateMediaVault() {
     <details className="space-y-4 border-t pt-5">
       <summary className="min-h-11 cursor-pointer font-semibold">Large videos · over 50 MB</summary>
       <p className="text-sm text-slate-600">For raw videos over 50 MB. Upload the video to the shared Google Drive folder, then use Share, Copy link and paste it here. Only people the folder is shared with can open it. Move originals to the archive drive once edited.</p>
-      <form onSubmit={addLink} className="grid gap-3 rounded-xl bg-purple-50 p-3">
+      <form onSubmit={addLink} className="grid gap-3 rounded-xl bg-pulse-50 p-3">
         <label className="grid gap-1">Google Drive link<input className="w-full rounded-lg border bg-white p-2" name="url" type="url" inputMode="url" maxLength={500} placeholder="https://drive.google.com/file/d/…" required /></label>
         <label className="grid gap-1">Title<input className="w-full rounded-lg border bg-white p-2" name="title" maxLength={160} required /></label>
         <label className="grid gap-1">Intended use<select className="w-full rounded-lg border bg-white p-2" name="purpose" defaultValue="youtube">
           <option value="website">Website</option><option value="youtube">YouTube</option><option value="archive">Private archive only</option>
         </select></label>
         <label className="grid gap-1">Context for the Pastor<textarea className="min-h-20 w-full rounded-lg border bg-white p-2" name="note" maxLength={1000} /></label>
-        <button disabled={busy} className="justify-self-start rounded-lg bg-purple-900 px-4 py-2 text-white disabled:opacity-50">Add large video</button>
+        <button disabled={busy} className="justify-self-start rounded-lg bg-pulse-900 px-4 py-2 text-white disabled:opacity-50">Add large video</button>
       </form>
       <ul className="divide-y">{links.map(link => <li key={link.asset_path} className="space-y-3 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {link.external_url && <a className="break-all text-purple-900 underline" href={link.external_url} target="_blank" rel="noopener noreferrer">Open {link.title} in Google Drive</a>}
+          {link.external_url && <a className="break-all text-pulse-900 underline" href={link.external_url} target="_blank" rel="noopener noreferrer">Open {link.title} in Google Drive</a>}
           {reviewBadge(link.asset_path)}
         </div>
         {panelToggle(link.asset_path)}

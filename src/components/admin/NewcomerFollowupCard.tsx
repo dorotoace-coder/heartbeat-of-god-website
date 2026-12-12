@@ -47,7 +47,7 @@ function NextStepFields({ value, onChange, disabled, optional = false, min, max 
   </div>;
 }
 const field = "mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white p-2";
-const button = "min-h-11 rounded-lg border border-purple-200 bg-white px-4 font-semibold text-purple-950 disabled:opacity-50";
+const button = "min-h-11 rounded-lg border border-pulse-200 bg-white px-4 font-semibold text-pulse-950 disabled:opacity-50";
 const stateText = { done: "Done", overdue: "Overdue", today: "Due today", upcoming: "Upcoming" } as const;
 const stateStyle = { done: "bg-green-50 text-green-900", overdue: "bg-red-50 text-red-900", today: "bg-amber-50 text-amber-900", upcoming: "bg-slate-100 text-slate-800" } as const;
 
@@ -141,39 +141,39 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
   }
 
   const nextState = plan.next_due_at ? checkpointState({ due_at: plan.next_due_at, completed_at: null }, now) : null;
-  const badge = plan.status === "open" ? ["Open", "bg-amber-50 text-amber-900"] : plan.status === "next_step" ? ["Next step", "bg-purple-50 text-purple-900"]
+  const badge = plan.status === "open" ? ["Open", "bg-amber-50 text-amber-900"] : plan.status === "next_step" ? ["Next step", "bg-pulse-50 text-pulse-900"]
     : plan.status === "completed" ? ["Follow-up complete", "bg-green-50 text-green-900"]
     : plan.status === "handed_on" ? [`Handed on · ${plan.handoff_reason ? handoffLabels[plan.handoff_reason] : ""}`, "bg-green-50 text-green-900"]
     : plan.review_state === "awaiting" ? ["No response · Lead review", "bg-red-50 text-red-900"] : ["No response · reviewed", "bg-slate-100 text-slate-800"];
-  return <article aria-label={`Newcomer ${plan.full_name}`} className="rounded-2xl border border-purple-100 bg-white p-5 shadow-sm">
+  return <article aria-label={`Newcomer ${plan.full_name}`} className="rounded-2xl border border-pulse-100 bg-white p-5 shadow-sm">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
-        <h4 className="break-words font-semibold text-[#2e1252]">{plan.full_name}</h4>
+        <h4 className="break-words font-semibold text-pulse-900">{plan.full_name}</h4>
         <p className="text-sm text-slate-600">{kindLabels[plan.kind]} · {ownerName ? `Follow-up worker: ${ownerName}` : "No follow-up worker yet"}</p>
       </div>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge[1]}`}>{badge[0]}</span>
     </div>
-    {active && plan.phone && <a href={`tel:${plan.phone.replace(/[^0-9+]/g, "")}`} className="mt-2 inline-flex min-h-11 items-center break-all text-sm text-purple-900 underline">{plan.phone}</a>}
+    {active && plan.phone && <a href={`tel:${plan.phone.replace(/[^0-9+]/g, "")}`} className="mt-2 inline-flex min-h-11 items-center break-all text-sm text-pulse-900 underline">{plan.phone}</a>}
     <ol className="mt-3 space-y-2" aria-label="Checkpoints">
       {plan.checkpoints.map(item => {
         const state = checkpointState(item, now);
-        return <li key={item.step} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#faf8fc] px-3 py-2 text-sm">
+        return <li key={item.step} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-pulse-25 px-3 py-2 text-sm">
           <span><span className="font-semibold">{stepLabels[item.step]}</span> <span className="text-slate-600">{stepWindows[item.step]}</span><br />
             <span className="text-slate-600">{item.completed_at ? `Done ${wat(item.completed_at)}` : `Due ${wat(item.due_at)}`}{item.attempts ? ` · ${item.attempts} ${item.attempts === 1 ? "attempt" : "attempts"}` : ""}</span></span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${active || state === "done" ? stateStyle[state] : stateStyle.upcoming}`}>{active || state === "done" ? stateText[state] : "Closed"}</span>
         </li>;
       })}
     </ol>
-    {active && (plan.next_action && plan.next_due_at && nextState ? <div aria-label="Next step" className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-100 px-3 py-2 text-sm">
+    {active && (plan.next_action && plan.next_due_at && nextState ? <div aria-label="Next step" className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-pulse-100 px-3 py-2 text-sm">
       <span className="min-w-0 break-words"><span className="font-semibold">Next step:</span> {nextStepLabel(plan)}<br />
         <span className="text-slate-600">Due {wat(plan.next_due_at)}</span></span>
       <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${stateStyle[nextState]}`}>{stateText[nextState]}</span>
-    </div> : plan.status === "next_step" && <p className="mt-2 rounded-xl bg-purple-50 px-3 py-2 text-sm">All three checkpoints are complete. Set the next step{lead ? ", or close it as handed on" : ""}.</p>)}
+    </div> : plan.status === "next_step" && <p className="mt-2 rounded-xl bg-pulse-50 px-3 py-2 text-sm">All three checkpoints are complete. Set the next step{lead ? ", or close it as handed on" : ""}.</p>)}
     {plan.linked_registrations > 0 && <p className="mt-2 text-sm text-slate-600">Registered again {plan.linked_registrations === 1 ? "once" : `${plan.linked_registrations} times`}; those entries are linked to this plan.</p>}
 
     {canRecord && <details className="mt-3">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">Log an attempt or contact</summary>
-      <form onSubmit={record} className="mt-2 grid gap-3 border-t border-purple-100 pt-3">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">Log an attempt or contact</summary>
+      <form onSubmit={record} className="mt-2 grid gap-3 border-t border-pulse-100 pt-3">
         <label>Checkpoint<select className={field} value={step} onChange={event => { setStep(event.target.value as Step); setOutcome(""); }} disabled={busy}>
           {openSteps.map(value => <option key={value} value={value}>{stepLabels[value]}</option>)}
         </select></label>
@@ -190,32 +190,32 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
         <label>Note (optional)<textarea className="block min-h-20 w-full rounded-lg border border-slate-300 p-2" value={note} maxLength={500} onChange={event => setNote(event.target.value)} disabled={busy} placeholder="Facts only. What should the next person know?" /></label>
         <NextStepFields optional value={logNext} onChange={setLogNext} disabled={busy} min={today} max={latest} />
         {logNext.action && plan.next_action && <p className="text-sm text-slate-600">This replaces the current next step. The earlier one stays in the history.</p>}
-        <button disabled={busy} className="min-h-11 rounded-lg bg-[#2e1252] px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save"}</button>
+        <button disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save"}</button>
       </form>
     </details>}
 
     {canAct && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">{plan.next_action ? "Change next step" : "Set next step"}</summary>
-      <form onSubmit={saveNextStep} className="mt-2 grid gap-3 border-t border-purple-100 pt-3">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">{plan.next_action ? "Change next step" : "Set next step"}</summary>
+      <form onSubmit={saveNextStep} className="mt-2 grid gap-3 border-t border-pulse-100 pt-3">
         <NextStepFields value={setNext} onChange={setSetNext} disabled={busy} min={today} max={latest} />
         {plan.next_action && <p className="text-sm text-slate-600">One next step at a time. Saving replaces the current one; the earlier one stays in the history.</p>}
-        <button disabled={busy} className="min-h-11 rounded-lg bg-[#2e1252] px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save next step"}</button>
+        <button disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save next step"}</button>
       </form>
     </details>}
 
     {canAct && plan.next_action && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">Mark next step done</summary>
-      <form onSubmit={finishNextStep} className="mt-2 grid gap-3 border-t border-purple-100 pt-3">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">Mark next step done</summary>
+      <form onSubmit={finishNextStep} className="mt-2 grid gap-3 border-t border-pulse-100 pt-3">
         <label>What happened<textarea className="block min-h-20 w-full rounded-lg border border-slate-300 p-2" value={outcomeNote} maxLength={500} onChange={event => setOutcomeNote(event.target.value)} disabled={busy} placeholder="Facts only, for example: came to Sunday service." /></label>
         <NextStepFields optional value={following} onChange={setFollowing} disabled={busy} min={today} max={latest} />
         {!following.action && plan.status === "next_step" && <p className="text-sm text-slate-600">With no next step after this one, the follow-up is complete.</p>}
-        <button disabled={busy} className="min-h-11 rounded-lg bg-[#2e1252] px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Mark done"}</button>
+        <button disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Mark done"}</button>
       </form>
     </details>}
 
     {canRecord && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">No response?</summary>
-      <div className="grid gap-2 border-t border-purple-100 pt-3 text-sm">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">No response?</summary>
+      <div className="grid gap-2 border-t border-pulse-100 pt-3 text-sm">
         <p>After three call attempts over about 72 hours with no conversation, you can close it as no response. The follow-up lead reviews it, and the person stays on the board.</p>
         {!noResponse.ready && <p className="text-slate-600">{noResponse.reason}</p>}
         <button type="button" className={button} disabled={busy || !noResponse.ready} onClick={() => {
@@ -226,8 +226,8 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
     </details>}
 
     {lead && plan.status === "next_step" && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">Close as handed on</summary>
-      <div className="grid gap-2 border-t border-purple-100 pt-3 text-sm">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">Close as handed on</summary>
+      <div className="grid gap-2 border-t border-pulse-100 pt-3 text-sm">
         <fieldset disabled={busy} className="grid gap-1">
           <legend className="font-semibold">Where are they now?</legend>
           {(Object.keys(handoffLabels) as HandoffReason[]).map(value => <label key={value} className="flex min-h-11 items-center gap-2">
@@ -242,8 +242,8 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
     </details>}
 
     {lead && active && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">{plan.owner_id ? "Change follow-up worker" : "Assign a follow-up worker"}</summary>
-      <div className="grid gap-2 border-t border-purple-100 pt-3 sm:grid-cols-[1fr_auto] sm:items-end">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">{plan.owner_id ? "Change follow-up worker" : "Assign a follow-up worker"}</summary>
+      <div className="grid gap-2 border-t border-pulse-100 pt-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <label>Follow-up worker<select className={field} value={assignee} onChange={event => setAssignee(event.target.value)} disabled={busy}>
           <option value="">Choose a worker</option>
           {workers.map(worker => <option key={worker.user_id} value={worker.user_id}>{worker.full_name}</option>)}
@@ -271,13 +271,13 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
     </div>}
 
     <p role="status" className="mt-2 text-sm">{message}</p>
-    <button type="button" onClick={() => void toggleHistory()} className="min-h-11 text-sm font-semibold text-purple-900 underline">
+    <button type="button" onClick={() => void toggleHistory()} className="min-h-11 text-sm font-semibold text-pulse-900 underline">
       {historyOpen ? "Hide history" : "View follow-up history"}
     </button>
-    {historyOpen && <div className="mt-2 rounded-xl bg-purple-50 p-4 text-sm">
+    {historyOpen && <div className="mt-2 rounded-xl bg-pulse-50 p-4 text-sm">
       {historyError ? <p role="alert">History could not load. Close and reopen to retry.</p> : history === null ? <p role="status">Loading history…</p> :
         history.length === 0 ? <p>Nothing has been recorded yet.</p> :
-        <ol className="space-y-3">{history.map(item => <li key={item.id} className="border-b border-purple-100 pb-3 last:border-0 last:pb-0">
+        <ol className="space-y-3">{history.map(item => <li key={item.id} className="border-b border-pulse-100 pb-3 last:border-0 last:pb-0">
           <p className="font-semibold">{historyTitle(item)}</p>
           <p className="text-slate-600">{wat(item.occurred_at)} · by {name(item.actor_id)}</p>
           {item.owner_id && <p>Now with {name(item.owner_id)}</p>}

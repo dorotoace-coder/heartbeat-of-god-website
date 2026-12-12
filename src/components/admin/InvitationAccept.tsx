@@ -45,12 +45,12 @@ export default function InvitationAccept({ token }: { token: string }) {
 
   const when = (value: string) => new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   return <main id="main-content" className="mx-auto max-w-xl space-y-5 p-4 text-slate-950 sm:p-8">
-    <h1 className="font-serif text-3xl text-[#2e1252]">Staff invitation</h1>
+    <h1 className="font-serif text-3xl text-pulse-900">Staff invitation</h1>
     {!offer && !problem && <p role="status">Opening your invitation…</p>}
-    {offer && <section className="space-y-3 rounded-2xl border border-purple-100 bg-white p-5">
+    {offer && <section className="space-y-3 rounded-2xl border border-pulse-100 bg-white p-5">
       <p>You have been invited to serve as <span className="font-semibold">{roleLabel(offer.role)}</span>.</p>
       <p><span className="font-semibold">You will be able to: </span>{roleAccess(offer.role)}</p>
-      {offer.role === "pastorate" && <div className="rounded-lg bg-purple-50 p-3 text-sm">
+      {offer.role === "pastorate" && <div className="rounded-lg bg-pulse-50 p-3 text-sm">
         <p className="font-semibold">{offer.details.responsibility}</p>
         <p className="mt-1 whitespace-pre-wrap">{offer.details.assignment}</p>
         <p className="mt-1">Review {offer.details.review_on}</p>
@@ -60,16 +60,16 @@ export default function InvitationAccept({ token }: { token: string }) {
         : !offer.email_matches ? <p className="text-amber-900">{inviteProblem("HB034")} You can sign out and sign in again with that address.</p>
         : <>
           <p className="text-sm text-slate-600">Accept before {when(offer.expires_at)}. Accepting does not sign you up for any messages.</p>
-          <button type="button" disabled={busy} onClick={() => void accept()} className={`${button} bg-purple-900 text-white`}>{busy ? "Accepting…" : "Accept invitation"}</button>
+          <button type="button" disabled={busy} onClick={() => void accept()} className={`${button} bg-pulse-900 text-white`}>{busy ? "Accepting…" : "Accept invitation"}</button>
         </>}
     </section>}
     {problem && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-900">{problem}</p>}
-    <section className="space-y-2 rounded-2xl border border-purple-100 bg-white p-5 text-sm">
+    <section className="space-y-2 rounded-2xl border border-pulse-100 bg-white p-5 text-sm">
       <h2 className="font-semibold">New to Pulse OS?</h2>
       <p>If you opened this from an invitation email, set a password now so you can sign in next time.</p>
-      <label className="block">New password<input type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} aria-describedby="invite-password-rule" value={password} onChange={event => setPassword(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-purple-200 p-2" /></label>
+      <label className="block">New password<input type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} aria-describedby="invite-password-rule" value={password} onChange={event => setPassword(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 p-2" /></label>
       <p id="invite-password-rule" className="text-sm">{PASSWORD_RULE}</p>
-      <button type="button" disabled={passwordTooShort(password)} onClick={() => void savePassword()} className={`${button} border border-purple-200`}>Save password</button>
+      <button type="button" disabled={passwordTooShort(password)} onClick={() => void savePassword()} className={`${button} border border-pulse-200`}>Save password</button>
       {passwordMessage && <p role="status">{passwordMessage}</p>}
     </section>
   </main>;

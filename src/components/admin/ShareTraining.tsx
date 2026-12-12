@@ -34,7 +34,7 @@ export default function ShareTraining({ moduleId, title }: { moduleId: string; t
 
   return <div className="mb-5 space-y-2 print:hidden">
     <button type="button" disabled={busy} onClick={() => void share()}
-      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-purple-200 bg-white px-4 text-sm font-semibold text-purple-950">
+      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-pulse-200 bg-white px-4 text-sm font-semibold text-pulse-950">
       <Share2 size={17} aria-hidden="true" />{busy ? "Preparing link…" : "Share training link"}
     </button>
     <p className="text-sm text-slate-600">Recipients sign in with their own account and need access to this course.</p>

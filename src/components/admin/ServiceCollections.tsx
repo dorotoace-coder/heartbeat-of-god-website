@@ -61,7 +61,7 @@ function ReverseForm({ entry, onDone, onCancel }: { entry: Entry; onDone: (messa
           className="mt-1 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-950" />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button disabled={saving} className="min-h-11 rounded-lg bg-[#2E1252] px-4 font-semibold text-white disabled:opacity-60">
+        <button disabled={saving} className="min-h-11 rounded-lg bg-pulse-900 px-4 font-semibold text-white disabled:opacity-60">
           {saving ? "Posting…" : "Post reversal"}
         </button>
         <button type="button" disabled={saving} onClick={onCancel} className="min-h-11 rounded-lg border border-slate-400 px-4">Cancel</button>
@@ -120,7 +120,7 @@ export default function ServiceCollections({ refresh, onChanged }: { refresh: nu
         )}
         {!row.reverses_id && !reversal && reversing !== row.id && (
           <button type="button" onClick={() => { setReversing(row.id); setMessage(""); }}
-            className="min-h-11 rounded-lg border border-[#2E1252] px-4 text-sm font-semibold text-[#2E1252]">
+            className="min-h-11 rounded-lg border border-pulse-900 px-4 text-sm font-semibold text-pulse-900">
             Reverse entry
           </button>
         )}

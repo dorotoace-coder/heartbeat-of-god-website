@@ -81,7 +81,7 @@ export default function CashDeposits({ churchId, revision, onChanged }: {
       <label>Currency<select className="block min-h-11 w-full rounded-lg border px-3" name="currency"><option>NGN</option><option>CAD</option></select></label>
       <label>Cash deposited<input className="block min-h-11 w-full rounded-lg border px-3" name="amount" type="number" min="0.01" step="0.01" required /></label>
       <label className="sm:col-span-2">Bank reference<input className="block min-h-11 w-full rounded-lg border px-3" name="reference" maxLength={160} required /></label>
-      <button disabled={busy || !service} className="min-h-11 rounded-lg bg-[#2E1252] px-4 text-white disabled:opacity-50">Record bank deposit</button>
+      <button disabled={busy || !service} className="min-h-11 rounded-lg bg-pulse-900 px-4 text-white disabled:opacity-50">Record bank deposit</button>
     </form>
     <p role="status">{notice}</p>
     <div><h3 className="font-semibold">Recent deposits</h3>
@@ -90,7 +90,7 @@ export default function CashDeposits({ churchId, revision, onChanged }: {
         <div><p className="font-semibold">{money(item.currency, item.amount)} · {item.bank_reference}</p>
           <p className="text-sm">{item.recorded_at.slice(0, 10)} · {item.verified_at ? "Verified" : "Waiting for a second person"}</p></div>
         {!item.verified_at && actor && actor !== item.recorded_by &&
-          <button disabled={busy} className="min-h-11 rounded-lg border border-[#2E1252] px-4 text-[#2E1252] disabled:opacity-50" onClick={() => void verify(item.id)}>Verify deposit</button>}
+          <button disabled={busy} className="min-h-11 rounded-lg border border-pulse-900 px-4 text-pulse-900 disabled:opacity-50" onClick={() => void verify(item.id)}>Verify deposit</button>}
       </li>)}</ul>
     </div>
   </section>;

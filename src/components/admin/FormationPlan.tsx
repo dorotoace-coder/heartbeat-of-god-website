@@ -33,8 +33,8 @@ const stages = [
 
 export default function FormationPlan() {
   return (
-    <details className="mb-8 rounded-2xl border border-purple-200 bg-white p-6">
-      <summary className="cursor-pointer text-xl font-semibold text-purple-950">
+    <details className="mb-8 rounded-2xl border border-pulse-200 bg-white p-6">
+      <summary className="cursor-pointer text-xl font-semibold text-pulse-950">
         Ministry formation · pastoral planning draft
       </summary>
       <p className="mt-4 max-w-3xl text-slate-600">
@@ -46,10 +46,10 @@ export default function FormationPlan() {
         The deacon and pastoral pathways can develop separately. Course completion
         is one part of pastoral discernment.
       </p>
-      <div className="mt-6 divide-y divide-purple-100">
+      <div className="mt-6 divide-y divide-pulse-100">
         {stages.map((stage) => (
           <section key={stage.title} className="py-5">
-            <h3 className="text-lg font-semibold text-purple-950">{stage.title}</h3>
+            <h3 className="text-lg font-semibold text-pulse-950">{stage.title}</h3>
             <dl className="mt-3 grid gap-4 md:grid-cols-3">
               {[
                 ["Study", stage.study],

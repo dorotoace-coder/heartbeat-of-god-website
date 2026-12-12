@@ -74,24 +74,24 @@ export default function PastorOverview() {
   }, [revision, treasurySeat]);
 
   return <section className="space-y-6">
-    <header className="rounded-3xl bg-[#2e1252] p-7 text-white">
-      <p className="text-sm uppercase tracking-[0.2em] text-amber-300">Heartbeat of God Ministry</p>
+    <header className="rounded-3xl bg-pulse-900 p-7 text-white">
+      <p className="text-sm uppercase tracking-[0.2em] text-pulse-gold">Heartbeat of God Ministry</p>
       <h1 className="mt-2 font-serif text-3xl">Pastor&apos;s workspace</h1>
-      <p className="mt-2 text-purple-100">See what needs attention, then open each department.</p>
+      <p className="mt-2 text-pulse-100">See what needs attention, then open each department.</p>
     </header>
     <PreparationAttention />
-    <div className="rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-7">
+    <div className="rounded-3xl border border-pulse-100 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="mt-1 font-serif text-2xl text-[#2e1252]">Needs your attention</h2></div>
-        <button type="button" onClick={refresh} disabled={loading} className="min-h-11 rounded-xl border border-purple-200 px-4 text-sm font-semibold text-purple-900 disabled:opacity-50">Refresh counts</button>
+        <div><h2 className="mt-1 font-serif text-2xl text-pulse-900">Needs your attention</h2></div>
+        <button type="button" onClick={refresh} disabled={loading} className="min-h-11 rounded-xl border border-pulse-200 px-4 text-sm font-semibold text-pulse-900 disabled:opacity-50">Refresh counts</button>
       </div>
       {partial && <p role="alert" className="mt-3 text-sm text-red-800">Some counts could not load. Open the department for its current records.</p>}
       <BentoGrid className="mt-5 auto-rows-auto grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {visible(tasks).map(task => <Link key={task.key} href={`/admin?view=${task.view}`} className="rounded-2xl border border-purple-100 bg-[#faf8fc] p-5 shadow-[0_8px_20px_-18px_#2e1252] motion-safe:transition motion-safe:hover:-translate-y-1 hover:border-purple-400 hover:bg-purple-50">
-          <span className="text-3xl font-semibold tabular-nums text-[#2e1252]">{loading ? "…" : counts[task.key] === null ? <span className="text-base">Couldn’t count</span> : <AnimatedNumber value={counts[task.key]!} />}</span>
+        {visible(tasks).map(task => <Link key={task.key} href={`/admin?view=${task.view}`} className="rounded-2xl border border-pulse-100 bg-pulse-25 p-5 shadow-[0_8px_20px_-18px_#2e1252] motion-safe:transition motion-safe:hover:-translate-y-1 hover:border-pulse-400 hover:bg-pulse-50">
+          <span className="text-3xl font-semibold tabular-nums text-pulse-900">{loading ? "…" : counts[task.key] === null ? <span className="text-base">Couldn’t count</span> : <AnimatedNumber value={counts[task.key]!} />}</span>
           <h3 className="mt-2 font-semibold text-slate-950">{task.label}</h3>
           <p className="mt-1 text-sm text-slate-600">{task.detail}</p>
-          <span className="mt-4 inline-block text-sm font-semibold text-purple-900">Open {areaName[task.view]} →</span>
+          <span className="mt-4 inline-block text-sm font-semibold text-pulse-900">Open {areaName[task.view]} →</span>
         </Link>)}
       </BentoGrid>
       <NewcomerAttention refreshKey={revision} />
@@ -102,10 +102,10 @@ export default function PastorOverview() {
     <StaffInvitations />
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {visible(areas).map(area => <Link key={area.view} href={`/admin?view=${area.view}`}
-        className="rounded-2xl border border-purple-100 bg-white p-5 text-slate-950 shadow-sm transition hover:border-purple-400 hover:shadow-md">
-        <h2 className="font-semibold text-[#2e1252]">{area.name}</h2>
+        className="rounded-2xl border border-pulse-100 bg-white p-5 text-slate-950 shadow-sm transition hover:border-pulse-400 hover:shadow-md">
+        <h2 className="font-semibold text-pulse-900">{area.name}</h2>
         <p className="mt-1 text-sm text-slate-600">{area.detail}</p>
-        <span className="mt-5 inline-block text-sm font-semibold text-purple-900">Open {area.name} →</span>
+        <span className="mt-5 inline-block text-sm font-semibold text-pulse-900">Open {area.name} →</span>
       </Link>)}
     </div>
   </section>;

@@ -75,7 +75,7 @@ export function PrayerWallView() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-          <HandHeart className="text-blue-600" size={24} />
+          <HandHeart className="text-pulse-700" size={24} />
           Prayer wall
         </h1>
         <p className="text-sm text-slate-500">
@@ -99,7 +99,7 @@ export function PrayerWallView() {
             onClick={() => setFilter(f)}
             className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
               filter === f
-                ? "bg-blue-600 text-white shadow-sm"
+                ? "bg-pulse-700 text-white shadow-sm"
                 : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
             }`}
           >
@@ -132,7 +132,7 @@ export function PrayerWallView() {
                       {e.kind === "testimony" ? "Testimony" : "Prayer request"}
                     </span>
                     {e.share_publicly ? (
-                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400">
+                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-pulse-100 dark:bg-pulse-900/40 text-pulse-800 dark:text-pulse-400">
                         <Globe size={10} /> Wants it shared
                       </span>
                     ) : (

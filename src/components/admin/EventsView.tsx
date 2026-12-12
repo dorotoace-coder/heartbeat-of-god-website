@@ -61,7 +61,7 @@ function EventActionDropdown({ onEdit, onDelete }: {
         <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
           <button
             onClick={() => { onEdit(); setOpen(false); }}
-            className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition-colors"
+            className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-pulse-50 dark:hover:bg-pulse-900/20 hover:text-pulse-700 transition-colors"
           >
             <Edit3 size={14} />
             Edit event
@@ -133,7 +133,7 @@ function EventModal({ event, onClose, onSave, saving }: {
               type="text" value={name}
               onChange={(e) => { setName(e.target.value); setErrors(p => ({ ...p, name: undefined })); }}
               placeholder="For example, Sunday service"
-              className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-slate-50 dark:bg-slate-950 ${errors.name ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
+              className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-pulse-600/50 bg-slate-50 dark:bg-slate-950 ${errors.name ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
             />
             {errors.name && <p className="text-xs text-red-500 mt-1.5">{errors.name}</p>}
           </div>
@@ -143,14 +143,14 @@ function EventModal({ event, onClose, onSave, saving }: {
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Date and time ({TIME_LABEL})</label>
               <input type="datetime-local" value={eventDate}
                 onChange={(e) => { setEventDate(e.target.value); setErrors(p => ({ ...p, event_date: undefined })); }}
-                className={`w-full px-4 py-3 rounded-xl border text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${errors.event_date ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
+                className={`w-full px-4 py-3 rounded-xl border text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-pulse-600/50 ${errors.event_date ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
               />
               {errors.event_date && <p className="text-xs text-red-500 mt-1.5">{errors.event_date}</p>}
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Location</label>
               <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="For example, main hall"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-pulse-600/50"
               />
             </div>
           </div>
@@ -158,7 +158,7 @@ function EventModal({ event, onClose, onSave, saving }: {
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Description</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Short description (optional)"
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-pulse-600/50 resize-none"
             />
           </div>
         </div>
@@ -166,7 +166,7 @@ function EventModal({ event, onClose, onSave, saving }: {
         <div className="px-8 py-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
           <button onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Cancel</button>
           <button onClick={handleSubmit} disabled={saving}
-            className="px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] disabled:opacity-50 flex items-center gap-2">
+            className="px-6 py-2.5 text-sm font-bold bg-pulse-700 hover:bg-pulse-800 text-white rounded-xl shadow-lg shadow-pulse-600/20 transition-all hover:scale-[1.02] disabled:opacity-50 flex items-center gap-2">
             {saving && <Loader2 size={14} className="animate-spin" />}
             {isEdit ? "Save changes" : "Create event"}
           </button>
@@ -296,24 +296,24 @@ export function EventsView() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-            <Calendar className="text-blue-600" size={24} />
+            <Calendar className="text-pulse-700" size={24} />
             Events
           </h1>
           <p className="text-sm text-slate-500">Services and special events.</p>
         </div>
         {canCreate && (
-          <button onClick={() => { setEditingEvent(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 hover:scale-[1.02]">
+          <button onClick={() => { setEditingEvent(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-pulse-700 hover:bg-pulse-800 text-white rounded-xl font-bold transition-all shadow-lg shadow-pulse-600/20 hover:scale-[1.02]">
             <Plus size={18} />
             Create event
           </button>
         )}
       </div>
 
-      <section aria-label="Site care" className="rounded-2xl border border-purple-200 bg-white p-5 text-slate-950">
+      <section aria-label="Site care" className="rounded-2xl border border-pulse-200 bg-white p-5 text-slate-950">
         <h2 className="text-xl font-semibold">Site care</h2>
         <p className="mt-2 text-sm">Past events remain in your records. Their registration links and featured promotions stop appearing automatically.</p>
         {hasEnded() && <p className="mt-3 text-sm">The previous flagship, {currentEvent.name}, is complete. The homepage now uses the next scheduled event or the weekly ministry rhythm.</p>}
-        <ul className="mt-3 space-y-2 text-sm">{sourceEvents.filter(e => e.recurrence === "one-time" && (!e.event_ends_at || eventPhase(e) === "past")).map(e => <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-purple-50 p-3">
+        <ul className="mt-3 space-y-2 text-sm">{sourceEvents.filter(e => e.recurrence === "one-time" && (!e.event_ends_at || eventPhase(e) === "past")).map(e => <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-pulse-50 p-3">
           <span>{e.name}: {!e.event_ends_at ? "finish time needs confirmation" : "completed"}{eventPhase(e) === "past" && !e.recap_url ? " · add a recap when ready" : ""}</span>
           {canCreate && <button className="min-h-11 underline" onClick={() => { setEditingEvent(e); setModalOpen(true); }}>Review event</button>}
         </li>)}</ul>
@@ -347,14 +347,14 @@ export function EventsView() {
                       <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${event.is_highlighted
                         ? "bg-amber-100 dark:bg-amber-900/40 text-amber-600"
                         : new Date(event.event_date) > new Date()
-                          ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600"
+                          ? "bg-pulse-100 dark:bg-pulse-900/40 text-pulse-700"
                           : "bg-slate-100 dark:bg-slate-800 text-slate-500"
                         }`}>
                         {eventPhase(event) === "past" ? "Completed" : eventPhase(event) === "live" ? "Happening now" : event.is_highlighted ? "Featured" : "Upcoming"}
                       </span>
                       <span className="text-xs text-slate-400 font-medium">{formatDate(event.event_date)}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-pulse-700 dark:group-hover:text-pulse-400 transition-colors">
                       {event.name}
                     </h3>
                     <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-slate-500">

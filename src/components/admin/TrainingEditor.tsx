@@ -5,7 +5,7 @@ import type { TrainingModule } from "@/lib/training/types";
 import { contentProblems, type ModuleRow } from "@/lib/training/content";
 
 const field =
-  "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-purple-500";
+  "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-pulse-500";
 export default function TrainingEditor({
   row,
   isPastor,
@@ -80,7 +80,7 @@ export default function TrainingEditor({
     }
   }
   return (
-    <section className="space-y-5 rounded-2xl border border-purple-200 bg-purple-50/40 p-5">
+    <section className="space-y-5 rounded-2xl border border-pulse-200 bg-pulse-50/40 p-5">
       <h3 className="text-xl font-semibold">
         Edit curriculum · revision {row.revision}
       </h3>
@@ -160,7 +160,7 @@ export default function TrainingEditor({
                 multiline
               />
               {lesson.scripture.map((scripture, j) => (
-                <div key={j} className="space-y-3 rounded-xl bg-purple-50 p-3">
+                <div key={j} className="space-y-3 rounded-xl bg-pulse-50 p-3">
                   <Text
                     label="Scripture reference (KJV)"
                     value={scripture.reference}
@@ -457,7 +457,7 @@ export default function TrainingEditor({
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => act("save")}
-            className="min-h-12 rounded-xl bg-purple-900 px-5 text-white"
+            className="min-h-12 rounded-xl bg-pulse-900 px-5 text-white"
           >
             Save draft
           </button>

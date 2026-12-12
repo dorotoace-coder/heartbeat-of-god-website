@@ -1,8 +1,8 @@
 import { TIME_LABEL } from "@/lib/pulse/labels";
 export const field =
-  "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-slate-950";
+  "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white px-3 py-2 text-slate-950";
 export const button =
-  "min-h-11 rounded-xl border border-purple-200 bg-white px-4 py-2 font-semibold text-purple-950 disabled:opacity-50";
+  "min-h-11 rounded-xl border border-pulse-200 bg-white px-4 py-2 font-semibold text-pulse-950 disabled:opacity-50";
 export type Run = (
   action: string,
   target: string,

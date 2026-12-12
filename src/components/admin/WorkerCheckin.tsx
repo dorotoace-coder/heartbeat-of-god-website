@@ -36,7 +36,7 @@ export default function WorkerCheckin({ learners }: { learners: LearnerRow[] }) 
       setMessage("Check-in could not be confirmed. Your entries are available to retry.");
     } finally { setBusy(false); }
   }
-  return <details className="rounded-2xl border border-purple-200 bg-white p-6">
+  return <details className="rounded-2xl border border-pulse-200 bg-white p-6">
     <summary className="cursor-pointer text-xl font-semibold">Worker service check-in</summary>
     <p className="my-3 text-slate-600">Mark a worker’s arrival for a scheduled service. Enter times in {TIME_LABEL}. Saving the same worker and service updates that entry.</p>
     <form onSubmit={save} className="grid gap-4">
@@ -44,7 +44,7 @@ export default function WorkerCheckin({ learners }: { learners: LearnerRow[] }) 
       <label>Worker<select required name="learner" className={input}><option value="">Choose an enrolled worker</option>{learners.filter(l => l.active).map(l => <option key={l.id} value={l.id}>{l.display_name}</option>)}</select></label>
       <label>Arrival time<input required type="time" name="arrival" className={input}/></label>
       <label>Explanation or correction note<input name="note" maxLength={500} className={input}/></label>
-      <button disabled={busy || !service} className="min-h-11 rounded-xl bg-purple-950 p-3 text-white">Save worker check-in</button>
+      <button disabled={busy || !service} className="min-h-11 rounded-xl bg-pulse-950 p-3 text-white">Save worker check-in</button>
       <p role="status">{message}</p>
     </form>
   </details>;

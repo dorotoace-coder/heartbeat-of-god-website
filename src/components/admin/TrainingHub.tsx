@@ -153,7 +153,7 @@ export default function TrainingHub() {
       aria-labelledby="training-title"
       className="space-y-7 text-slate-950"
     >
-      <Link href="/admin?view=help" className="inline-flex min-h-11 items-center rounded-xl border border-purple-200 bg-white px-4 text-sm font-semibold text-purple-950">Help →</Link>
+      <Link href="/admin?view=help" className="inline-flex min-h-11 items-center rounded-xl border border-pulse-200 bg-white px-4 text-sm font-semibold text-pulse-950">Help →</Link>
       {isPastor && <FormationPlan />}
       {isPastor && <WorkerCheckin learners={learners} />}
       {userId && <FormationRecords learners={learners} isPastor={isPastor} canApprove={leadPastor === true} userId={userId} />}
@@ -166,7 +166,7 @@ export default function TrainingHub() {
       </div>}
       <LearningProgress key={progress.map(item => [item.module_id,item.revision,item.read_lesson_ids.length,item.quiz_passed,item.quiz_attempts,item.approved_at].join(":")).join(",")} />
       {activeModule && <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <label className="block rounded-2xl border border-purple-100 bg-white p-4 text-sm font-semibold lg:hidden">
+        <label className="block rounded-2xl border border-pulse-100 bg-white p-4 text-sm font-semibold lg:hidden">
           Choose your training
           <select
             value={selected}
@@ -175,7 +175,7 @@ export default function TrainingHub() {
               setEditing(false);
               setAssistedLearnerId("");
             }}
-            className="mt-2 min-h-12 w-full rounded-xl border border-purple-200 p-3 text-base"
+            className="mt-2 min-h-12 w-full rounded-xl border border-pulse-200 p-3 text-base"
           >
             {available.map((m) => (
               <option key={m.id} value={m.id}>
@@ -184,7 +184,7 @@ export default function TrainingHub() {
             ))}
           </select>
         </label>
-        <aside className="hidden min-w-0 rounded-3xl border border-purple-100 bg-white p-5 lg:block">
+        <aside className="hidden min-w-0 rounded-3xl border border-pulse-100 bg-white p-5 lg:block">
           <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
             <Search size={18} aria-hidden="true" />
             <span className="sr-only">Search training</span>
@@ -192,7 +192,7 @@ export default function TrainingHub() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search courses"
-              className="min-w-0 w-full bg-transparent outline-none focus:ring-2 focus:ring-purple-500"
+              className="min-w-0 w-full bg-transparent outline-none focus:ring-2 focus:ring-pulse-500"
             />
           </label>
           <nav aria-label="Courses" className="mt-4 space-y-1">
@@ -205,7 +205,7 @@ export default function TrainingHub() {
                   setAssistedLearnerId("");
                 }}
                 aria-current={selected === m.id ? "page" : undefined}
-                className={`flex min-h-12 w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium ${selected === m.id ? "bg-purple-100 text-purple-950" : "hover:bg-slate-50"}`}
+                className={`flex min-h-12 w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium ${selected === m.id ? "bg-pulse-100 text-pulse-950" : "hover:bg-slate-50"}`}
               >
                 {m.title}
                 <ArrowUpRight size={16} aria-hidden="true" />
@@ -218,7 +218,7 @@ export default function TrainingHub() {
             </p>
           )}
         </aside>
-        <article className="min-w-0 rounded-3xl border border-purple-100 bg-white p-7 sm:p-10">
+        <article className="min-w-0 rounded-3xl border border-pulse-100 bg-white p-7 sm:p-10">
           {canReview && assistedLearners.length > 0 && (
             <label className="mb-5 block text-sm font-medium">
               In-person learner register
@@ -276,7 +276,7 @@ export default function TrainingHub() {
             <>
               <div className="flex items-center justify-between gap-4">
                 <BookOpen
-                  className="text-purple-700"
+                  className="text-pulse-700"
                   size={32}
                   aria-hidden="true"
                 />
@@ -284,7 +284,7 @@ export default function TrainingHub() {
                   Awaiting curriculum
                 </span>
               </div>
-              <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-purple-700">
+              <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-pulse-700">
                 {activeModule.track}
               </p>
               <h2 className="mt-3 text-3xl font-semibold">

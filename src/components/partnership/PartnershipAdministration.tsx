@@ -97,9 +97,9 @@ export default function PartnershipAdministration() {
           : Number(gift.amount) - Number(gift.refunded_amount || 0)),
     );
   return (
-    <section className="space-y-5 rounded-2xl border border-purple-200 bg-white p-5 text-slate-950 sm:p-7">
+    <section className="space-y-5 rounded-2xl border border-pulse-200 bg-white p-5 text-slate-950 sm:p-7">
       <header>
-        <p className="text-xs uppercase tracking-wider text-purple-700">
+        <p className="text-xs uppercase tracking-wider text-pulse-700">
           Designated giving
         </p>
         <h2 className="mt-2 text-2xl font-semibold">Partnerships</h2>
@@ -110,7 +110,7 @@ export default function PartnershipAdministration() {
         </p>
         <Link
           href="/partnership"
-          className="mt-3 inline-flex min-h-11 items-center font-semibold text-purple-900 underline"
+          className="mt-3 inline-flex min-h-11 items-center font-semibold text-pulse-900 underline"
         >
           Open public partnership centre
         </Link>
@@ -144,7 +144,7 @@ export default function PartnershipAdministration() {
             </button>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-purple-50 p-4">
+            <div className="rounded-xl bg-pulse-50 p-4">
               <strong>
                 {filtered.filter((c) => c.state === "active").length}
               </strong>
@@ -192,7 +192,7 @@ export default function PartnershipAdministration() {
                     <button
                       disabled={busy || g.reported_by === actor}
                       onClick={() => void review(g.id, true)}
-                      className="min-h-11 rounded-lg bg-purple-950 px-4 text-white disabled:opacity-50"
+                      className="min-h-11 rounded-lg bg-pulse-950 px-4 text-white disabled:opacity-50"
                     >
                       Confirm bank receipt
                     </button>

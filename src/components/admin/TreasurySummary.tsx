@@ -96,7 +96,7 @@ function GiverPicker({ churchId, value, onChange }: { churchId: string; value: s
           <input className={field} value={name} maxLength={100} onChange={(event) => setName(event.target.value)} />
         </label>
         <button type="button" disabled={adding || name.trim().length < 2} onClick={() => void add()}
-          className="min-h-11 rounded-lg border border-[#2E1252] px-4 font-semibold text-[#2E1252] disabled:opacity-60">
+          className="min-h-11 rounded-lg border border-pulse-900 px-4 font-semibold text-pulse-900 disabled:opacity-60">
           {adding ? "Adding…" : "Add giver"}
         </button>
       </div>
@@ -209,7 +209,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
           <label>Second cash counter<input className={field} name="counter2" maxLength={100} required /></label>
         </> : <label>Verified by<input className={field} name="counter1" maxLength={100} required /></label>}
       </fieldset>
-      <button disabled={saving || !service} className="min-h-11 rounded-lg bg-[#2E1252] px-5 text-white disabled:opacity-60">
+      <button disabled={saving || !service} className="min-h-11 rounded-lg bg-pulse-900 px-5 text-white disabled:opacity-60">
         {saving ? "Saving…" : retryRequired ? "Retry collection" : "Record collection"}
       </button>
       <p id="collection-notice" role="status">{notice}</p>
@@ -295,7 +295,7 @@ function PendingCollections({ refresh, onConfirmed }: { refresh: number; onConfi
             </div>
             {actor && row.entered_by && actor !== row.entered_by ? (
               <button type="button" disabled={Boolean(busy)} onClick={() => void confirm(row.id)}
-                className="min-h-11 rounded-lg bg-[#2E1252] px-4 text-white disabled:opacity-60">
+                className="min-h-11 rounded-lg bg-pulse-900 px-4 text-white disabled:opacity-60">
                 {busy === row.id ? "Confirming…" : "Confirm collection"}
               </button>
             ) : <span className="text-sm">Needs a second person</span>}
@@ -335,9 +335,9 @@ export default function TreasurySummary() {
 
   return (
     <section className="mx-auto max-w-4xl space-y-6">
-      <header className="rounded-2xl bg-[#2E1252] p-6 text-white sm:p-8">
+      <header className="rounded-2xl bg-pulse-900 p-6 text-white sm:p-8">
         <h1 className="text-3xl font-bold">Treasury</h1>
-      <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-purple-900 underline">Open service funding requests</a>
+      <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-pulse-900 underline">Open service funding requests</a>
         <p className="mt-2 text-white/90">Collections, confirmation, bank deposits and monthly totals</p>
       </header>
       {status === "ready" && churchId && <RecordCollection churchId={churchId} onRecorded={reload} />}

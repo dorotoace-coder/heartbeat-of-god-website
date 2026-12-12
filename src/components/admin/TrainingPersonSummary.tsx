@@ -64,7 +64,7 @@ export default function TrainingPersonSummary({
       rows.findIndex((r) => r.module_id === row.module_id) === index,
   );
   return (
-    <div className="mt-4 rounded-xl bg-purple-50 p-4">
+    <div className="mt-4 rounded-xl bg-pulse-50 p-4">
       <h3 className="font-semibold">Training progress</h3>
       <p role="status" className="mt-2 text-sm">
         {message}
@@ -84,7 +84,7 @@ export default function TrainingPersonSummary({
         </p>
       ))}
       <a
-        className="mt-3 inline-block min-h-11 text-sm text-purple-900 underline"
+        className="mt-3 inline-block min-h-11 text-sm text-pulse-900 underline"
         href="/admin?view=training"
       >
         Open training workspace

@@ -90,9 +90,9 @@ export default function AcceptStaffInvite() {
 
   const input = "mt-2 w-full rounded-lg border border-slate-400 bg-white px-3 py-3 text-slate-950";
   return (
-    <main className="grid min-h-screen place-items-center bg-[#2E1252] px-5 py-12">
+    <main className="grid min-h-screen place-items-center bg-pulse-900 px-5 py-12">
       <section className="w-full max-w-md rounded-3xl bg-white p-7 text-slate-950 shadow-xl sm:p-9">
-        <p className="text-sm font-bold text-[#2E1252]">Heartbeat of God · Pulse OS</p>
+        <p className="text-sm font-bold text-pulse-900">Heartbeat of God · Pulse OS</p>
         <h1 className="mt-3 font-headline text-3xl">Create your password</h1>
         {status === "checking" && <p className="mt-4" role="status">Checking your invitation…</p>}
         {status === "invalid" && <p className="mt-4" role="alert">This invitation is not valid, has expired or was already used. Ask your administrator for a new one.</p>}
@@ -107,12 +107,12 @@ export default function AcceptStaffInvite() {
             </label>
             <p className="text-sm">{PASSWORD_RULE}</p>
             {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-            <button disabled={busy} className="min-h-11 w-full rounded-lg bg-[#2E1252] px-4 text-white disabled:opacity-60">
+            <button disabled={busy} className="min-h-11 w-full rounded-lg bg-pulse-900 px-4 text-white disabled:opacity-60">
               {busy ? "Saving…" : "Save password"}
             </button>
           </form>
         )}
-        {status !== "ready" && status !== "checking" && <Link className="mt-5 inline-block font-semibold text-[#2E1252] underline" href="/login">Go to sign-in</Link>}
+        {status !== "ready" && status !== "checking" && <Link className="mt-5 inline-block font-semibold text-pulse-900 underline" href="/login">Go to sign-in</Link>}
       </section>
     </main>
   );

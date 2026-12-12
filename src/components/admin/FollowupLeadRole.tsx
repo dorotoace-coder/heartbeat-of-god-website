@@ -28,7 +28,7 @@ export default function FollowupLeadRole({ workers }: { workers: OutreachWorker[
     finally { setBusy(null); setRevision(n => n + 1); }
   }
   if (!leads && !problem) return null;
-  return <details className="rounded-2xl border border-purple-100 bg-white p-5">
+  return <details className="rounded-2xl border border-pulse-100 bg-white p-5">
     <summary className="min-h-11 cursor-pointer py-2 font-semibold">Follow-up lead role</summary>
     <p className="mt-2 text-sm text-slate-600">A follow-up lead assigns each newcomer&apos;s follow-up worker, sees overdue steps, reviews “no response” closures and closes plans as handed on. Choose from the follow-up workers.</p>
     {problem && <p role="alert" className="mt-2 text-sm text-red-800">{problem}</p>}

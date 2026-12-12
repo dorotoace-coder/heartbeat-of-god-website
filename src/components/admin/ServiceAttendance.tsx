@@ -92,8 +92,8 @@ export default function ServiceAttendance() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-6 text-slate-950">
-      <header className="rounded-2xl bg-[#2E1252] p-6 text-white sm:p-8">
-        <p className="text-sm font-semibold text-[#FFC83D]">{workspaceBrand.location} · {TIME_LABEL}</p>
+      <header className="rounded-2xl bg-pulse-900 p-6 text-white sm:p-8">
+        <p className="text-sm font-semibold text-pulse-gold">{workspaceBrand.location} · {TIME_LABEL}</p>
         <h1 className="mt-2 text-3xl font-bold">Service attendance</h1>
         <p className="mt-2 text-white/90">Record one headcount per service.</p>
       </header>
@@ -120,7 +120,7 @@ export default function ServiceAttendance() {
           {service?.recorded && !message && <p role="status">This service already has a saved headcount. See Recent headcounts below. You do not need a second one.</p>}
           {service && !service.recorded && <><p className="text-sm">Count newcomers in men, women or children too.</p>
           <p className="font-bold">Total attendance: {total}</p>
-          <button disabled={saving || !service} className="min-h-11 rounded-lg bg-[#2E1252] px-5 py-2 font-semibold text-white disabled:opacity-60">
+          <button disabled={saving || !service} className="min-h-11 rounded-lg bg-pulse-900 px-5 py-2 font-semibold text-white disabled:opacity-60">
             {saving ? "Saving…" : "Save headcount"}
           </button></>}
           {error && <p role="alert" className="text-red-900">{error}</p>}

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { invitationRoles, invitationStatus, invitationStatusLabels, inviteProblem, roleAccess, roleDetails, roleLabel, type InvitationRow } from "@/lib/people/invitations";
 
-const field = "mt-1 block min-h-11 w-full rounded-lg border border-purple-200 bg-white p-2";
-const button = "min-h-11 rounded-lg border border-purple-200 bg-white px-4 disabled:opacity-50";
+const field = "mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 bg-white p-2";
+const button = "min-h-11 rounded-lg border border-pulse-200 bg-white px-4 disabled:opacity-50";
 
 /** Reads the function's error body so the database's reason reaches the screen. */
 async function functionProblem(error: unknown) {
@@ -68,7 +68,7 @@ export default function StaffInvitations() {
     setBusy(false); void load();
   }
 
-  return <section className="space-y-4 rounded-2xl border border-purple-100 bg-white p-6 text-slate-950">
+  return <section className="space-y-4 rounded-2xl border border-pulse-100 bg-white p-6 text-slate-950">
     <h2 className="text-xl font-semibold">Staff invitations</h2>
     <p className="text-sm text-slate-600">Invite someone by email to one staff role. Access goes to whoever owns that email; the name is only a label. The link works once, for that address, for 7 days. Treasury and administrator access can’t be given by invitation.</p>
     <form onSubmit={invite} className="grid gap-3 sm:grid-cols-2">
@@ -78,18 +78,18 @@ export default function StaffInvitations() {
         <label className="sm:col-span-2">Role<select required value={role} onChange={event => setRole(event.target.value)} className={field}>
           <option value="">Choose a role</option>{invitationRoles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
-        {role && <p className="rounded-lg bg-purple-50 p-3 text-sm sm:col-span-2"><span className="font-semibold">They will be able to: </span>{roleAccess(role)}</p>}
+        {role && <p className="rounded-lg bg-pulse-50 p-3 text-sm sm:col-span-2"><span className="font-semibold">They will be able to: </span>{roleAccess(role)}</p>}
         {role === "foundation_teacher" && <label>Training completed<input name="trained_on" type="date" required className={field} /></label>}
         {role === "pastorate" && <>
           <label>Responsibility<input name="responsibility" required minLength={3} maxLength={160} placeholder="Assistant Pastor, Field Pastor or Welfare" className={field} /></label>
           <label>Review date<input name="review_on" type="date" required className={field} /></label>
           <label className="sm:col-span-2">Assignment and authority limits<textarea name="assignment" required minLength={5} maxLength={2000} className={field} /></label>
         </>}
-        <button className="min-h-11 rounded-lg bg-purple-900 px-4 font-semibold text-white disabled:opacity-50 sm:col-span-2" disabled={!role}>{busy ? "Sending…" : "Send invitation"}</button>
+        <button className="min-h-11 rounded-lg bg-pulse-900 px-4 font-semibold text-white disabled:opacity-50 sm:col-span-2" disabled={!role}>{busy ? "Sending…" : "Send invitation"}</button>
       </fieldset>
     </form>
     <p role="status" className="text-sm">{message}</p>
-    {rows && rows.length > 0 && <ul className="space-y-2">{rows.map(row => { const status = invitationStatus(row); return <li key={row.id} className="rounded-xl border border-purple-100 p-3 text-sm">
+    {rows && rows.length > 0 && <ul className="space-y-2">{rows.map(row => { const status = invitationStatus(row); return <li key={row.id} className="rounded-xl border border-pulse-100 p-3 text-sm">
       <p className="font-semibold">{row.display_name} · {roleLabel(row.role)}</p>
       <p className="break-all">{row.email}</p>
       <p>{invitationStatusLabels[status]}{row.send_error && status !== "accepted" ? ` · last send failed` : ""}</p>

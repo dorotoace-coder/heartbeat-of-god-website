@@ -110,7 +110,7 @@ function CorrectionForm({ report, onCorrected, onCancel }: { report: Report; onC
       </fieldset>
       <p className="font-bold">Corrected total: {total}</p>
       <div className="flex flex-wrap gap-2">
-        <button disabled={saving} className="min-h-11 rounded-lg bg-[#2E1252] px-4 font-semibold text-white disabled:opacity-60">
+        <button disabled={saving} className="min-h-11 rounded-lg bg-pulse-900 px-4 font-semibold text-white disabled:opacity-60">
           {saving ? "Saving…" : "Save correction"}
         </button>
         <button type="button" disabled={saving} onClick={onCancel} className="min-h-11 rounded-lg border border-slate-400 px-4">Cancel</button>
@@ -167,7 +167,7 @@ function MoveForm({ report, onDone, onCancel }: { report: Report; onDone: (messa
         </label>
       </fieldset>
       <div className="flex flex-wrap gap-2">
-        <button disabled={saving || !destination} className="min-h-11 rounded-lg bg-[#2E1252] px-4 font-semibold text-white disabled:opacity-60">
+        <button disabled={saving || !destination} className="min-h-11 rounded-lg bg-pulse-900 px-4 font-semibold text-white disabled:opacity-60">
           {saving ? "Moving…" : "Move report"}
         </button>
         <button type="button" disabled={saving} onClick={onCancel} className="min-h-11 rounded-lg border border-slate-400 px-4">Cancel</button>
@@ -205,7 +205,7 @@ function ResolveForm({ flag, onDone }: { flag: Move; onDone: () => void }) {
       <label className="block text-sm font-semibold">How the reports were reconciled
         <textarea className={input} required minLength={5} maxLength={500} value={note} disabled={saving} onChange={(event) => setNote(event.target.value)} />
       </label>
-      <button disabled={saving} className="min-h-11 rounded-lg border border-[#2E1252] px-4 text-sm font-semibold text-[#2E1252] disabled:opacity-60">
+      <button disabled={saving} className="min-h-11 rounded-lg border border-pulse-900 px-4 text-sm font-semibold text-pulse-900 disabled:opacity-60">
         {saving ? "Saving…" : "Mark flag reconciled"}
       </button>
       <p role="status" className="text-sm">{notice}</p>
@@ -279,7 +279,7 @@ export default function AttendanceReports({ version, canCorrect }: { version: nu
             <li key={key} className="space-y-1 py-3">
               <p className="font-semibold">{report.service_date} · {report.service_time.slice(0, 5)} {TIME_LABEL}
                 {history.length > 0 && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-950">Corrected</span>}
-                {arrivals.length > 0 && <span className="ml-2 rounded bg-sky-100 px-2 py-0.5 text-xs text-sky-950">Moved</span>}
+                {arrivals.length > 0 && <span className="ml-2 rounded bg-pulse-100 px-2 py-0.5 text-xs text-pulse-900">Moved</span>}
                 {open && <span className="ml-2 rounded bg-red-100 px-2 py-0.5 text-xs text-red-950">Flagged for reconciliation</span>}
               </p>
               <p className="text-sm"><Breakdown counts={report} /></p>
@@ -322,11 +322,11 @@ export default function AttendanceReports({ version, canCorrect }: { version: nu
               {canCorrect && editing?.key !== key && (
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => { setEditing({ key, mode: "correct" }); setNotice(""); }}
-                    className="min-h-11 rounded-lg border border-[#2E1252] px-4 text-sm font-semibold text-[#2E1252]">
+                    className="min-h-11 rounded-lg border border-pulse-900 px-4 text-sm font-semibold text-pulse-900">
                     Correct this report
                   </button>
                   <button type="button" onClick={() => { setEditing({ key, mode: "move" }); setNotice(""); }}
-                    className="min-h-11 rounded-lg border border-[#2E1252] px-4 text-sm font-semibold text-[#2E1252]">
+                    className="min-h-11 rounded-lg border border-pulse-900 px-4 text-sm font-semibold text-pulse-900">
                     Move to another service
                   </button>
                 </div>

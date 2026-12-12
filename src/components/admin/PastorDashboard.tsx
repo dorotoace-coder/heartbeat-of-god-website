@@ -94,12 +94,12 @@ export default function PastorDashboard() {
   }
 
   return <AdminContext.Provider value={{ role }}>
-    <div className="min-h-screen bg-[#f5f2f7] text-slate-950">
-      <header className="border-b border-purple-100 bg-white px-4 py-4 sm:px-8">
+    <div className="min-h-screen bg-pulse-50 text-slate-950">
+      <header className="border-b border-pulse-100 bg-white px-4 py-4 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4"><MinistryLogo /><div><p className="font-serif text-xl font-semibold text-[#2e1252]">{workspaceBrand.name}</p>
+          <div className="flex items-center gap-4"><MinistryLogo /><div><p className="font-serif text-xl font-semibold text-pulse-900">{workspaceBrand.name}</p>
             <p className="text-xs text-slate-600">Pastor&apos;s workspace{name ? ` · ${name}` : ""}</p></div></div>
-          <button className="min-h-11 rounded-lg border border-purple-200 px-4 text-sm text-purple-950"
+          <button className="min-h-11 rounded-lg border border-pulse-200 px-4 text-sm text-pulse-950"
             onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
         </div>
         <details key={view} className="mx-auto mt-3 max-w-7xl">
@@ -107,7 +107,7 @@ export default function PastorDashboard() {
           <nav aria-label="Pastor menu" className="mt-3 space-y-3">
             <ul className="flex flex-wrap gap-2">{mainMenu.map(item => <NavPill key={item[0]} item={item} current={view} />)}</ul>
             <details open={inMore}>
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-950">More</summary>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-950">More</summary>
               {moreNavigation.map(group => <div key={group.title} className="mt-2">
                 <p className="text-xs font-semibold text-slate-600">{group.title}</p>
                 <ul className="mt-1 flex flex-wrap gap-2">{group.items.map(item => <NavPill key={item[0]} item={item} current={view} />)}</ul>
@@ -123,5 +123,5 @@ export default function PastorDashboard() {
 
 function NavPill({ item: [id, label], current }: { item: NavItem; current: string }) {
   return <li><Link href={viewHref(id)} aria-current={current === id ? "page" : undefined}
-    className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium transition ${current === id ? "bg-[#2e1252] text-white" : "bg-purple-50 text-purple-950 hover:bg-purple-100"}`}>{label}</Link></li>;
+    className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium transition ${current === id ? "bg-pulse-900 text-white" : "bg-pulse-50 text-pulse-950 hover:bg-pulse-100"}`}>{label}</Link></li>;
 }

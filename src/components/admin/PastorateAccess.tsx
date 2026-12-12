@@ -6,7 +6,7 @@ type Assignment = {
   user_id: string; display_name: string; responsibility: string;
   assignment: string; review_on: string; active: boolean;
 };
-const input = "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white p-3";
+const input = "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white p-3";
 export default function PastorateAccess() {
   const [lead, setLead] = useState(false);
   const [rows, setRows] = useState<Assignment[]>([]);
@@ -61,7 +61,7 @@ export default function PastorateAccess() {
     else { await load(); setMessage("Pastoral role removed."); }
     setBusy(false);
   }
-  return <section className="rounded-2xl border border-purple-100 bg-white p-6">
+  return <section className="rounded-2xl border border-pulse-100 bg-white p-6">
     <h2 className="text-xl font-semibold">{lead ? "Pastoral roles" : "My pastoral role"}</h2>
     <p role="status" className="my-3">{message}</p>
     {lead && <form onSubmit={assign} className="grid gap-4">
@@ -71,7 +71,7 @@ export default function PastorateAccess() {
       <label>Responsibility<input name="responsibility" required minLength={3} maxLength={160} placeholder="Assistant Pastor, Field Pastor or Welfare" className={input}/></label>
       <label>Assignment and authority limits<textarea name="assignment" required minLength={5} maxLength={2000} className={input}/></label>
       <label>Review date<input name="review" type="date" required className={input}/></label>
-      <button disabled={busy} className="min-h-11 rounded-xl bg-purple-950 p-3 text-white">Approve pastoral role</button>
+      <button disabled={busy} className="min-h-11 rounded-xl bg-pulse-950 p-3 text-white">Approve pastoral role</button>
     </form>}
     {rows.map(row => <article key={row.user_id} className="mt-5 border-t pt-4">
       <h3 className="font-semibold">{row.display_name} · {row.responsibility}</h3>
