@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import ServiceSelector, { type PulseService } from "./ServiceSelector";
 import AttendanceReports, { attendanceFields as fields, type Counts } from "./AttendanceReports";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 const columns = "service_date,service_time,men,women,children,first_timers";
 
@@ -47,7 +48,7 @@ export default function ServiceAttendance() {
     setMessage("");
     setError("");
     if (counts.first_timers > total) {
-      setError("First-timers must already be included in the total attendance.");
+      setError("Newcomers must be included in the total.");
       return;
     }
     const report = { ...counts, service_date: service.service_date, service_time: service.service_time.slice(0, 5) };
@@ -71,7 +72,7 @@ export default function ServiceAttendance() {
           .eq("service_date", report.service_date).eq("service_time", report.service_time).single();
         if (existing.error) throw existing.error;
         if (!fields.every(([key]) => existing.data[key] === report[key])) {
-          setError("A different report already exists for this service. Ask the service lead to check it and correct it if needed.");
+          setError("This service already has a different headcount. Ask the service lead to check it.");
           return;
         }
       }
@@ -92,7 +93,7 @@ export default function ServiceAttendance() {
   return (
     <section className="mx-auto max-w-3xl space-y-6 text-slate-950">
       <header className="rounded-2xl bg-[#2E1252] p-6 text-white sm:p-8">
-        <p className="text-sm font-semibold text-[#FFC83D]">{workspaceBrand.location} · West Africa Time</p>
+        <p className="text-sm font-semibold text-[#FFC83D]">{workspaceBrand.location} · {TIME_LABEL}</p>
         <h1 className="mt-2 text-3xl font-bold">Service attendance</h1>
         <p className="mt-2 text-white/90">Record one headcount per service.</p>
       </header>
@@ -110,14 +111,14 @@ export default function ServiceAttendance() {
             {fields.map(([key, label]) => (
               <label key={key} className="text-sm font-semibold">{label}
                 <input className={input} type="number" inputMode="numeric" min="0" max="100000" required
-                  disabled={!service || service.recorded} placeholder={service?.recorded ? "See Recent reports" : undefined}
+                  disabled={!service || service.recorded} placeholder={service?.recorded ? "See recent headcounts below" : undefined}
                   value={service?.recorded ? "" : counts[key]} onChange={(event) => setCounts({ ...counts, [key]: Number(event.target.value) })} />
               </label>
             ))}
           </fieldset>
-          {!service && <p>Choose a service above to unlock Men, Women, Children and First-timers.</p>}
-          {service?.recorded && !message && <p role="status">This service already has a saved headcount. Open Recent reports below to see its totals; a second entry is not needed.</p>}
-          {service && !service.recorded && <><p className="text-sm">Include first-timers in the men, women, or children counts above.</p>
+          {!service && <p>Choose a service above to enter the counts.</p>}
+          {service?.recorded && !message && <p role="status">This service already has a saved headcount. See Recent headcounts below. You do not need a second one.</p>}
+          {service && !service.recorded && <><p className="text-sm">Count newcomers in men, women or children too.</p>
           <p className="font-bold">Total attendance: {total}</p>
           <button disabled={saving || !service} className="min-h-11 rounded-lg bg-[#2E1252] px-5 py-2 font-semibold text-white disabled:opacity-60">
             {saving ? "Saving…" : "Save headcount"}
@@ -126,7 +127,7 @@ export default function ServiceAttendance() {
           <p role="status" aria-live="polite">{message}</p>
         </form>
       )}
-      {access && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Recent reports</summary><AttendanceReports version={reportsVersion} canCorrect={canCorrect} /></details>}
+      {access && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Recent headcounts</summary><AttendanceReports version={reportsVersion} canCorrect={canCorrect} /></details>}
     </section>
   );
 }

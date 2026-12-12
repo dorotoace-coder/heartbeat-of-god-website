@@ -76,10 +76,10 @@ export function PrayerWallView() {
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
           <HandHeart className="text-blue-600" size={24} />
-          Prayer Wall
+          Prayer wall
         </h1>
         <p className="text-sm text-slate-500">
-          Prayer requests and testimonies from /prayer-wall. Nothing is public until you approve it, and only entries the visitor chose to share can be approved.
+          Prayer requests and testimonies from the website prayer wall. Nothing is public until you approve it. You can approve only entries the person chose to share.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export function PrayerWallView() {
         <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
           <p>
-            The prayer wall table hasn’t been created yet. Run <code className="font-mono">supabase/migrations-pending/prayer_wall.sql</code> in Supabase to turn it on.
+            This section isn’t set up yet. Ask your administrator.
           </p>
         </div>
       )}
@@ -119,7 +119,7 @@ export function PrayerWallView() {
         </div>
       ) : visible.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
-          <p className="text-slate-400 font-medium">Nothing here.</p>
+          <p className="text-slate-400 font-medium">No entries here.</p>
         </div>
       ) : (
         <div className="space-y-4">

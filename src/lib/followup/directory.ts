@@ -63,7 +63,7 @@ export function describeEvidence(contact: DirectoryContact) {
     const reasons = (contact.review_reasons ?? []).map(value => reasonLabels[value] ?? value);
     lines.push(reasons.length ? `Needs review: ${reasons.join("; ")}` : "Needs review");
   }
-  lines.push(contact.attendance === "mta_attended" ? "MTA attendance confirmed" : "Attendance unknown");
+  lines.push(contact.attendance === "mta_attended" ? "Attended MTA" : "Attendance unknown");
   return lines;
 }
 

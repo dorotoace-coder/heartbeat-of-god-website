@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { wat } from "@/lib/followup/newcomer";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 type Row = { followup_id: string; full_name: string; reason: string; due_at: string };
 const groups = [
@@ -51,6 +52,6 @@ export default function NewcomerAttention({ refreshKey = 0, compact = false }: {
         <ul className="mt-1 space-y-1 text-sm">{group.people.map(person => <li key={person.followup_id + group.reason}>
           <span className="font-medium">{person.full_name}</span> <span className="text-slate-600">· {group.reason === "no_response_review" ? "closed" : "was due"} {wat(person.due_at)}</span></li>)}</ul>
       </details></li>)}</ul>}
-    {state === "ready" && filled.length > 0 && <p className="mt-2 text-xs text-slate-500">A newcomer can appear in more than one group. Times are Lagos time (WAT).</p>}
+    {state === "ready" && filled.length > 0 && <p className="mt-2 text-xs text-slate-500">A newcomer can appear in more than one group. Times are {TIME_LABEL}.</p>}
   </section>;
 }

@@ -4,6 +4,7 @@ import { workspaceBrand } from "@/lib/workspace-brand";
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 export type PulseService = { id: string; title: string; service_date: string; service_time: string; recorded?: boolean };
 
@@ -44,7 +45,7 @@ export default function ServiceSelector({ value, onChange, exclude, headcount = 
         className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-950">
         <option value="">Choose a {workspaceBrand.location} service</option>
         {choices.map((service) => <option key={service.id} value={service.id}>
-          {service.service_date} · {service.service_time.slice(0, 5)} WAT · {service.title}{service.recorded ? " · Already saved" : ""}
+          {service.service_date} · {service.service_time.slice(0, 5)} {TIME_LABEL} · {service.title}{service.recorded ? " · Already saved" : ""}
         </option>)}
       </select>
     </label>

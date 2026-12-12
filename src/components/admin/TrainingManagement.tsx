@@ -162,7 +162,7 @@ export default function TrainingManagement({
                   </select>
                 </label>
                 <label className="block text-sm">
-                  Assessment reviewer
+                  Leader reviewer
                   <select
                     value={reviewer}
                     onChange={(e) => setReviewer(e.target.value)}
@@ -344,7 +344,7 @@ function ReviewCard({
         {progress?.approved_at
           ? "Approved"
           : progress?.quiz_passed
-            ? "Awaiting practical review"
+            ? "Waiting for leader review"
             : "Learning in progress"}
       </summary>
       <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
@@ -398,7 +398,7 @@ function ReviewCard({
           Practical drill and conduct reviewed
         </label>
         <label className="block text-sm">
-          Assessment evidence
+          Leader review evidence
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -420,12 +420,12 @@ function ReviewCard({
                 p_practical: practical,
                 p_note: note,
               },
-              "Assessment saved.",
+              "Leader review saved.",
             )
           }
           className="min-h-11 rounded-xl bg-purple-900 px-4 text-white disabled:opacity-50"
         >
-          Save assessment
+          Save leader review
         </button>
         {isPastor && course.id === "foundation" && (
           <>

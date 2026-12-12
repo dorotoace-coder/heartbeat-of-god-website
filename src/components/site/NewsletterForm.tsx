@@ -28,7 +28,7 @@ export default function NewsletterForm() {
     return (
       <p role="status" className="flex items-center gap-2 text-sm text-gold-soft">
         <Check size={16} className="shrink-0" aria-hidden />
-        <span>You’re subscribed to ministry email updates. <Link href="/login" className="underline underline-offset-4">Sign in to PulseOS</Link></span>
+        <span>You’re subscribed to ministry email updates. <Link href="/login" className="underline underline-offset-4">Sign in to Pulse OS</Link></span>
       </p>
     );
   }
@@ -36,7 +36,7 @@ export default function NewsletterForm() {
   return (
     <form onSubmit={submit} className="space-y-2">
       <label htmlFor="newsletter-email" className="block text-sm font-semibold text-white">Get ministry email updates</label>
-      <p id="newsletter-purpose" className="text-xs leading-5 text-white/75">Email updates only—this does not create a PulseOS account.</p>
+      <p id="newsletter-purpose" className="text-xs leading-5 text-white/75">Email updates only—this does not create a Pulse OS account.</p>
       <div className="flex flex-wrap gap-2">
         <input
           id="newsletter-email"
@@ -57,7 +57,7 @@ export default function NewsletterForm() {
           {state === "sending" ? "Subscribing…" : "Subscribe to updates"}
         </button>
       </div>
-      <p className="text-xs leading-5 text-white/75">Looking for your ministry workspace? <Link href="/login" className="font-semibold text-gold-soft underline underline-offset-4">Sign in to PulseOS</Link></p>
+      <p className="text-xs leading-5 text-white/75">Looking for your ministry workspace? <Link href="/login" className="font-semibold text-gold-soft underline underline-offset-4">Sign in to Pulse OS</Link></p>
       {state === "error" && (
         <p role="alert" className="text-xs text-white/70">
           We couldn’t save that just now.{" "}

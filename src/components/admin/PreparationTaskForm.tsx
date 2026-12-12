@@ -2,6 +2,7 @@
 import { useRef, type FormEvent } from "react";
 import { watInput, watInstant, type Duty } from "@/lib/preparation/model";
 import { field, button, type Run } from "./preparationShared";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 export default function TaskForm({
   task,
   run,
@@ -68,7 +69,7 @@ export default function TaskForm({
         >
           <option value="facilities">Facilities</option>
           <option value="people">People</option>
-          <option value="programme">Service programme</option>
+          <option value="programme">Service program</option>
         </select>
       </label>
       <label>
@@ -99,7 +100,7 @@ export default function TaskForm({
         </label>
       )}
       <label>
-        Due by · Lagos time
+        Due by ({TIME_LABEL})
         <input
           name="due"
           type="datetime-local"
@@ -109,7 +110,7 @@ export default function TaskForm({
         />
       </label>
       <label>
-        Arrival time · Lagos time (optional)
+        Arrival time ({TIME_LABEL}, optional)
         <input
           name="arrival"
           type="datetime-local"

@@ -69,7 +69,7 @@ export default function WelcomeJourney({ name, automatic, showTrigger = true, op
     {showTrigger && <button type="button" onClick={() => {
       if (journey) dialog.current?.showModal();
       else void load();
-    }} className="min-h-11 text-sm font-semibold underline underline-offset-4">My welcome &amp; journey</button>}
+    }} className="min-h-11 text-sm font-semibold underline underline-offset-4">Getting started</button>}
     {!journey && message && (showTrigger || openRequest > 0) && <p role="status" className={showTrigger ? "text-sm" : "px-5 py-2 text-sm"}>{message}</p>}
     <dialog ref={dialog} aria-labelledby="journey-title"
       onCancel={event => { event.preventDefault(); void update(true); }}
@@ -100,7 +100,7 @@ export default function WelcomeJourney({ name, automatic, showTrigger = true, op
         </label>
         <p role="status" className="mt-3 text-sm">{message}</p>
         <button type="button" disabled={busy} onClick={() => void update(true)}
-          className="mt-3 min-h-11 rounded-xl bg-purple-950 px-5 font-semibold text-white">{busy ? "Saving…" : "Continue my journey"}</button>
+          className="mt-3 min-h-11 rounded-xl bg-purple-950 px-5 font-semibold text-white">{busy ? "Saving…" : "Continue"}</button>
       </div>
     </dialog>
   </div>;

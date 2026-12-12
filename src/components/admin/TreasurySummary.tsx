@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import ServiceSelector, { type PulseService } from "./ServiceSelector";
 import ServiceCollections from "./ServiceCollections";
 import CashDeposits from "./CashDeposits";
-import { money } from "./treasuryFormat";
+import { label, money } from "./treasuryFormat";
 
 type Summary = {
   church_id: string;
@@ -166,7 +166,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
             && ![408, 409, 429].includes(result.status) && Boolean(result.error.code);
           if (rejected) {
             attempt.current = null;
-            setNotice("The database rejected this entry. Check your access and collection details before trying again.");
+            setNotice("This collection was not saved. Check your access and the details, then try again.");
           } else {
             setRetryRequired(true);
             offerHelp("save");
@@ -177,7 +177,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
       }
       attempt.current = null;
       setRetryRequired(false);
-      setNotice("Collection recorded and awaiting independent confirmation.");
+      setNotice("Collection recorded. Waiting for a second person to confirm.");
       form.reset();
       setMethod("cash");
       setCategory("sunday_offering");
@@ -198,9 +198,9 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
         <legend className="mb-4 text-lg font-bold">Record a collection</legend>
         <ServiceSelector value={service} onChange={setService} />
         <label>Giving category<select className={field} name="category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((value) =>
-          <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
+          <option key={value} value={value}>{label(value)}</option>)}</select></label>
         <label>Payment method<select className={field} value={method} onChange={(event) => setMethod(event.target.value)}>{methods.map((value) =>
-          <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
+          <option key={value} value={value}>{label(value)}</option>)}</select></label>
         {needsGiver && <GiverPicker churchId={churchId} value={giverId} onChange={setGiverId} />}
         <label>Currency<select className={field} name="currency" defaultValue={workspaceBrand.defaultCurrency}><option>NGN</option><option>CAD</option></select></label>
         <label>Amount<input className={field} name="amount" type="number" inputMode="decimal" min="0.01" max="999999999999.99" step="0.01" required /></label>
@@ -280,7 +280,7 @@ function PendingCollections({ refresh, onConfirmed }: { refresh: number; onConfi
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7">
-      <h2 className="text-lg font-bold">Awaiting independent confirmation</h2>
+      <h2 className="text-lg font-bold">Waiting for confirmation</h2>
       <p role="status" className="mt-2 text-sm">{message}</p>
       {rows === null && !message && <p className="mt-2">Loading collections…</p>}
       {rows?.length === 0 && <p className="mt-2">No collections are waiting.</p>}
@@ -288,8 +288,8 @@ function PendingCollections({ refresh, onConfirmed }: { refresh: number; onConfi
         {rows?.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div>
-              <p className="font-semibold">{money(row.currency, row.amount)} · {row.category.replaceAll("_", " ")}</p>
-              <p className="text-sm">{row.entry_date} · {row.service || "Service not specified"} · {row.method.replaceAll("_", " ")}</p>
+              <p className="font-semibold">{money(row.currency, row.amount)} · {label(row.category)}</p>
+              <p className="text-sm">{row.entry_date} · {row.service || "Service not specified"} · {label(row.method)}</p>
               {row.reverses_id && <p className="text-sm font-semibold">Reversal of an earlier entry · Reason: {row.reversal_reason}</p>}
               {!row.reverses_id && row.counted_by_1 && row.counted_by_2 && <p className="text-sm">Cash counters: {row.counted_by_1} and {row.counted_by_2}</p>}
             </div>
@@ -298,7 +298,7 @@ function PendingCollections({ refresh, onConfirmed }: { refresh: number; onConfi
                 className="min-h-11 rounded-lg bg-[#2E1252] px-4 text-white disabled:opacity-60">
                 {busy === row.id ? "Confirming…" : "Confirm collection"}
               </button>
-            ) : <span className="text-sm">Requires the other authorized reviewer</span>}
+            ) : <span className="text-sm">Needs a second person</span>}
           </li>
         ))}
       </ul>
@@ -342,8 +342,8 @@ export default function TreasurySummary() {
       </header>
       {status === "ready" && churchId && <RecordCollection churchId={churchId} onRecorded={reload} />}
       {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Review pending collections</summary><PendingCollections refresh={refresh} onConfirmed={reload} /></details>}
-      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Find a saved collection</summary><ServiceCollections refresh={refresh} onChanged={reload} /></details>}
-      {status === "ready" && churchId && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Cash sent to the bank</summary><CashDeposits churchId={churchId} revision={refresh} onChanged={reload} /></details>}
+      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Collections by service</summary><ServiceCollections refresh={refresh} onChanged={reload} /></details>}
+      {status === "ready" && churchId && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Bank deposits</summary><CashDeposits churchId={churchId} revision={refresh} onChanged={reload} /></details>}
       {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Partnership administration</summary><PartnershipAdministration /></details>}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7">
         {status === "loading" && <p role="status">Checking Treasury access…</p>}
@@ -353,12 +353,12 @@ export default function TreasurySummary() {
         {status === "ready" && rows.length > 0 && (
           <>
             <h2 className="text-lg font-bold">Recent monthly totals</h2>
-            <p className="mt-1 text-sm">Confirmed totals include only entries checked by the other authorized reviewer. Pending amounts are not yet reconciled.</p>
+            <p className="mt-1 text-sm">Confirmed totals include only collections a second person confirmed. Pending amounts are not yet confirmed.</p>
             <ul className="mt-3 divide-y divide-slate-200">
               {rows.map((row) => (
                 <li key={JSON.stringify([row.church_id, row.month, row.currency, row.kind, row.category])}
                   className="space-y-1 py-3">
-                  <p className="font-semibold capitalize">{row.kind} · {row.category.replaceAll("_", " ")} · {row.month.slice(0, 7)}</p>
+                  <p className="font-semibold">{label(row.kind)} · {label(row.category)} · {row.month.slice(0, 7)}</p>
                   <p className="flex flex-wrap justify-between gap-2">
                     <span>Confirmed · {row.confirmed_entries} {row.confirmed_entries === 1 ? "entry" : "entries"}</span>
                     <span className="font-semibold tabular-nums">{money(row.currency, row.confirmed_total)}</span>

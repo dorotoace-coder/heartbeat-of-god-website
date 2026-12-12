@@ -39,7 +39,7 @@ export function usePreparationSnapshot() {
       await savePreparation(args, retry.current.request);
       if (generation !== current.current) return;
       retry.current = null;
-      setMessage(response === 'accepted' ? 'Thank you. Your availability is saved.' : 'Your request for cover is saved for your coordinator.');
+      setMessage(response === 'accepted' ? 'Thank you. Your answer is saved.' : 'Saved. Your coordinator will find cover.');
       await refresh();
     } catch (e) {
       if (generation === current.current) setMessage(e instanceof Error ? e.message : 'The save could not be confirmed. Please retry.');

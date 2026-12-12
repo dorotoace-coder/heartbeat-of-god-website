@@ -56,12 +56,12 @@ export default function TrainingReader({
       setMessage(
         quiz
           ? data.quiz_passed
-            ? "Congratulations — you passed the knowledge check! Your leader will review attendance and practical service."
+            ? "Well done. You passed the knowledge check. Your leader will now review your attendance and service."
             : "Review the explanations, then try again when ready."
           :
             course.lessons.every(item => data.read_lesson_ids.includes(item.id))
-              ? "Congratulations — you have completed the reading for this course!"
-              : "Well done — this lesson is completed. Continue when you’re ready.",
+              ? "Well done. You finished the reading for this course."
+              : "Lesson done. Continue when you’re ready.",
       );
       onSaved();
     } catch {
@@ -125,7 +125,7 @@ export default function TrainingReader({
           <p className="hidden text-sm font-semibold print:block">
             {course.status === "published"
               ? `Published · Revision ${course.revision}`
-              : `DRAFT · For pastoral review · Revision ${course.revision}`}
+              : `Draft · For pastoral review · Revision ${course.revision}`}
           </p>
           <h2 className="mt-2 text-3xl font-semibold">{course.title}{foundation ? teacherGuide ? " · Teacher’s guide" : " · Student lessons" : ""}</h2>
           <p className="mt-3 text-lg text-slate-600">{course.summary}</p>
@@ -136,7 +136,7 @@ export default function TrainingReader({
           className="mb-6 flex flex-wrap gap-2 print:hidden"
         >
           {(foundation ? teacherGuide ? [
-            ["role", "Teaching preparation"], ["scripts", "Conversations"], ["practice", "Class practice"], ["checklist", "Class checklist"], ["quiz", "Assessment preview"],
+            ["role", "Teaching preparation"], ["scripts", "Conversations"], ["practice", "Class practice"], ["checklist", "Class checklist"], ["quiz", "Knowledge check preview"],
           ] : [["lessons", "Lessons"], ["quiz", "Knowledge check"]] : [
             ["lessons", "Lessons"], ["role", "Role & standards"], ["scripts", "Scripts"], ["practice", "Practice"], ["checklist", "Checklist"], ["quiz", "Knowledge check"],
           ]).map(([id, label]) => (
@@ -159,8 +159,8 @@ export default function TrainingReader({
               : "Knowledge check pending"}{" "}
             ·{" "}
             {progress?.approved_at
-              ? "Assessment approved"
-              : "Leader assessment pending"}
+              ? "Leader review approved"
+              : "Leader review pending"}
           </p>
         )}
         {!teacherGuide && <div className={panel === "lessons" ? "" : "hidden print:block"}>
@@ -347,10 +347,10 @@ export default function TrainingReader({
             </p>
           )}
         </Section>
-        {(!foundation || teacherGuide) && <Section visible={panel === "practice"} title="Worker testimony">
+        {(!foundation || teacherGuide) && (course.testimony.kind !== "placeholder" || course.status !== "published") && <Section visible={panel === "practice"} title="Worker testimony">
           <p className="leading-7">
             {course.testimony.kind === "placeholder" && (
-              <strong>Placeholder — </strong>
+              <strong>Example to replace — </strong>
             )}
             {course.testimony.text}
           </p>

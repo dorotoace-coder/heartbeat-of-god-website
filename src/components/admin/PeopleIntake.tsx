@@ -60,7 +60,7 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
             submission.current = null;
             setRetryRequired(false);
             setMessage(result.error.code === "42501" ? "Your account cannot save this person. Check your Attendance assignment."
-              : result.error.code === "PGRST202" ? "Newcomer follow-up is not switched on yet. Choose Member or returning visitor to save this person."
+              : result.error.code === "PGRST202" ? "Newcomer follow-up is not switched on yet. Choose Member or regular attender to save this person."
               : "Check the name, newcomer type and date, then save again.");
             return;
           }
@@ -92,7 +92,7 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
     finally { setSaving(false); }
   }
   return <form onSubmit={save} className="grid gap-4 rounded-2xl bg-white p-6 text-slate-900">
-    <h2 className="text-xl font-semibold">Member or first-time visitor</h2>
+    <h2 className="text-xl font-semibold">Person details</h2>
     <fieldset disabled={saving || retryRequired} className="grid gap-4">
     <label>Full name<input className="block w-full rounded border p-2" name="name" maxLength={160} required /></label>
     <label>Phone (optional)<input className="block w-full rounded border p-2" name="phone" type="tel" /></label>
@@ -100,16 +100,16 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
     <label>Social media contact (optional)<input className="block w-full rounded border p-2" name="social" /></label>
     <label>First visit, if known<input className="block rounded border p-2" name="first_visit" type="date" /></label>
     <label>Who is this?<select className="block min-h-11 w-full rounded border bg-white p-2" name="newcomer" value={newcomer} onChange={event => setNewcomer(event.target.value as Newcomer)}>
-      <option value="">Member or returning visitor</option><option value="first_timer">First-time visitor</option><option value="new_convert">New convert</option>
+      <option value="">Member or regular attender</option><option value="first_timer">Newcomer (first visit)</option><option value="new_convert">Newcomer (new convert)</option>
     </select></label>
     {newcomer && <div className="grid gap-2 rounded-xl bg-purple-50 p-3 text-sm">
       <label className="flex min-h-11 items-center gap-2 font-semibold"><input name="permission" type="checkbox" /> They agreed to be contacted for follow-up (message, call and visit).</label>
-      <p className="text-slate-700">With permission, the follow-up team gets three steps: a welcome message within 24 hours, a phone call within 36 hours and a visit or video call within 7 days. Without it, the person is saved with no follow-up tasks.</p>
+      <p className="text-slate-700">With permission, a follow-up worker gets three steps: a welcome message within 24 hours, a phone call within 36 hours and a visit or video call within 7 days. Without it, the person is saved with no follow-up tasks.</p>
     </div>}
     <label><input name="school" type="checkbox" /> Interested in Foundation School</label>
     </fieldset>
     <button className="rounded-lg bg-purple-900 px-4 py-3 text-white" disabled={saving}>{saving ? "Saving…" : retryRequired ? "Retry save" : "Save person"}</button>
     <p role="status">{message}</p>
-    {summary && (summary.open > 0 || summary.awaiting_review > 0) && <p className="text-sm text-slate-600">Newcomer follow-up: {summary.open} open · {summary.overdue} overdue{summary.unassigned ? ` · ${summary.unassigned} without a follow-up person` : ""}{summary.awaiting_review ? ` · ${summary.awaiting_review} awaiting Lead review` : ""}</p>}
+    {summary && (summary.open > 0 || summary.awaiting_review > 0) && <p className="text-sm text-slate-600">Newcomer follow-up: {summary.open} open · {summary.overdue} overdue{summary.unassigned ? ` · ${summary.unassigned} without a follow-up worker` : ""}{summary.awaiting_review ? ` · ${summary.awaiting_review} awaiting lead review` : ""}</p>}
   </form>;
 }

@@ -63,7 +63,7 @@ function LoginContent() {
 
       <section className={styles.card} aria-labelledby="pulseos-title">
         <Link href="/" className={styles.brand} aria-label="Heartbeat of God home">
-          <Image src="/hbg-logo-premium.png" alt="HBG PulseOS" width={1200} height={633} className={styles.logo} preload />
+          <Image src="/hbg-logo-premium.png" alt="HBG Pulse OS" width={1200} height={633} className={styles.logo} preload />
         </Link>
         <h1 id="pulseos-title" className={styles.welcome}>{mode === "signin" ? "Welcome home." : "You belong here."}</h1>
         {mode === "signup" && <p className={styles.intro}>{profileGuidance}</p>}

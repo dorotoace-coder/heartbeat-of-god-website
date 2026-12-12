@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { LearnerRow } from "@/lib/training/content";
+import { displayLabel, reviewOutcomeLabels } from "@/lib/pulse/labels";
 
 type Placement = { id: string; learner_id: string; stage: string; assignment: string; review_on: string; mentor_id: string; supervisor_id: string };
 type Note = { id: string; placement_id: string; feedback?: string; next_step?: string; outcome?: string; created_at: string };
@@ -20,7 +21,7 @@ export default function FormationRecords({ learners, isPastor, canApprove, userI
       supabase.from("training_formation_reviews").select("*").order("created_at"),
     ]);
     if (p.error || n.error || r.error) {
-      setMessage("Formation records are unavailable. The local database update may still be pending.");
+      setMessage("This section isn’t set up yet. Ask your administrator.");
       return;
     }
     setPlacements(p.data ?? []); setNotes(n.data ?? []); setReviews(r.data ?? []);
@@ -64,7 +65,7 @@ export default function FormationRecords({ learners, isPastor, canApprove, userI
       <h3 className="font-semibold">{learners.find(l => l.id === p.learner_id)?.display_name ?? "Assigned learner"} · {p.stage}</h3>
       <p className="mt-2">{p.assignment}</p><p className="text-sm text-slate-600">Review due {p.review_on}</p>
       {notes.filter(n => n.placement_id === p.id).map(n => <p key={n.id} className="mt-3">{n.feedback}</p>)}
-      {reviews.filter(r => r.placement_id === p.id).map(r => <p key={r.id} className="mt-3 font-medium">{r.outcome?.replaceAll("_", " ")} · {r.next_step}</p>)}
+      {reviews.filter(r => r.placement_id === p.id).map(r => <p key={r.id} className="mt-3 font-medium">{displayLabel(r.outcome, reviewOutcomeLabels)} · {r.next_step}</p>)}
       {(isPastor || p.mentor_id === userId || p.supervisor_id === userId) && <form className="mt-4" onSubmit={e => { const f = new FormData(e.currentTarget); void save(e, "training_observations", { placement_id: p.id, feedback: f.get("feedback") }); }}>
         <label>Observed service and feedback<textarea name="feedback" minLength={5} maxLength={2000} required className={field}/></label>
         <button disabled={busy} className="min-h-11 rounded-xl border p-3">Save observation</button>

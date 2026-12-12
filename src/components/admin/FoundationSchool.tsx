@@ -62,7 +62,7 @@ export default function FoundationSchool() {
       if (!active) return;
       setClasses(result.data ?? []);
       setClassId(result.data?.[0]?.id ?? "");
-      setStatus(result.error ? "Classes could not be loaded." : result.data?.length ? "" : "No classes assigned yet.");
+      setStatus(result.error ? "Classes could not be loaded." : result.data?.length ? "" : "No classes yet. The pastor assigns classes.");
     }
     void load();
     return () => { active = false; };
@@ -72,7 +72,7 @@ export default function FoundationSchool() {
     {status && <p role="status">{status}</p>}
     {classId && <><label>Class<select className="block w-full rounded border p-2" value={classId} onChange={e => {setClassId(e.target.value); setWeek(1);}}>
       {classes.map(c => <option value={c.id} key={c.id}>{c.title} · {c.starts_on}</option>)}</select></label>
-      <label>Sunday<select className="block rounded border p-2" value={week} onChange={e => setWeek(Number(e.target.value))}>
+      <label>Week<select className="block rounded border p-2" value={week} onChange={e => setWeek(Number(e.target.value))}>
         {[1,2,3,4].map(n => <option key={n} value={n}>Week {n}</option>)}</select></label>
       <Register key={classId + week} classId={classId} week={week} /></>}
   </section>;

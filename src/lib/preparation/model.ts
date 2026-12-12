@@ -128,9 +128,9 @@ export function workerActions(state: PreparationState): NextAction[] {
     if (plan.cancelled || task.cancelled || task.status === 'done') return [];
     if (plan.needs_review) return item('review', 'The service time changed. Wait for your coordinator to confirm it.', 1);
     const response = owner ? task.response : task.backup_response;
-    if (response === 'pending') return item('reply', backup ? 'Can you be available as backup?' : 'Can you help with this duty?', 2);
-    if (response === 'declined') return item('cover', 'You asked for cover. Your coordinator can arrange it.', 5);
-    if (backup) return item('backup', 'You are available as backup. Wait for your coordinator to assign you.', 5);
+    if (response === 'pending') return item('reply', backup ? 'Can you be the backup?' : 'Can you serve on this duty?', 2);
+    if (response === 'declined') return item('cover', 'You said you can’t serve. Your coordinator will find cover.', 5);
+    if (backup) return item('backup', 'You can be the backup. Your coordinator will confirm.', 5);
     if (task.status === 'blocked') return item('prepare', 'Tell your coordinator what help you need.', 1);
     return item('prepare', task.status === 'in_progress' ? 'Continue your preparation' : 'Prepare for your duty', 3);
   }).sort((a, b) => a.priority - b.priority || Date.parse(a.task.due_at) - Date.parse(b.task.due_at) || a.task.id.localeCompare(b.task.id));
@@ -160,7 +160,7 @@ export function preparationError(action: string, error: unknown) {
   const message = error instanceof Error ? error.message : "";
   if (message.includes("Use an existing verified login email"))
     return action === "plan"
-      ? "Coordinator not saved: use an existing, confirmed Pulse OS login. A contact record alone is not a login. Use your own login email for the first test."
+      ? "Coordinator not saved: use an existing, confirmed Pulse OS login. A contact record alone is not a login."
       : "Duty not saved: the worker and backup must use existing, confirmed Pulse OS logins. A contact record alone is not a login.";
   if (!message || /fetch|network|abort|timed out/i.test(message))
     return "Save could not be confirmed. Your entries are still here; check your connection and retry.";

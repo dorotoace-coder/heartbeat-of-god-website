@@ -56,14 +56,14 @@ export default function TrainingHub() {
     if (access.error) {
       clearLibrary();
       setStatus(
-        "The training library is not connected yet. No progress has been recorded.",
+        "Training isn’t set up yet. Ask your administrator.",
       );
       return;
     }
     if (!access.data?.allowed) {
       clearLibrary();
       setLibraryReady(true);
-      setStatus("Your training enrolment is awaiting a leader’s assignment.");
+      setStatus("Your enrolment is waiting for a leader to assign a course.");
       return;
     }
     setIsPastor(Boolean(access.data.pastor));
@@ -95,7 +95,7 @@ export default function TrainingHub() {
     setEnrolments(assignments.data ?? []);
     setEditors((editorRows.data ?? []).map((r) => r.module_id));
     setStatus(
-      library.data?.length ? "" : "No lessons are available for your assignments yet. Published lessons will appear here.",
+      library.data?.length ? "" : "No lessons yet. Published lessons will appear here.",
     );
   }, []);
   useEffect(() => {
@@ -153,7 +153,7 @@ export default function TrainingHub() {
       aria-labelledby="training-title"
       className="space-y-7 text-slate-950"
     >
-      <Link href="/admin?view=help" className="inline-flex min-h-11 items-center rounded-xl border border-purple-200 bg-white px-4 text-sm font-semibold text-purple-950">How to use Pulse OS →</Link>
+      <Link href="/admin?view=help" className="inline-flex min-h-11 items-center rounded-xl border border-purple-200 bg-white px-4 text-sm font-semibold text-purple-950">Help →</Link>
       {isPastor && <FormationPlan />}
       {isPastor && <WorkerCheckin learners={learners} />}
       {userId && <FormationRecords learners={learners} isPastor={isPastor} canApprove={leadPastor === true} userId={userId} />}
@@ -161,8 +161,8 @@ export default function TrainingHub() {
         {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
       {libraryReady && requested && !activeModule && <div role="status" className="rounded-xl border bg-white p-5">
-        <p>This training is unavailable to your account. It may need publication or an assignment from your leader.</p>
-        <button type="button" className="mt-3 min-h-11 underline" onClick={() => router.replace("/admin?view=training")}>Open my available training</button>
+        <p>You can’t open this course yet. It may not be published, or your leader has not assigned it.</p>
+        <button type="button" className="mt-3 min-h-11 underline" onClick={() => router.replace("/admin?view=training")}>Open my training</button>
       </div>}
       <LearningProgress key={progress.map(item => [item.module_id,item.revision,item.read_lesson_ids.length,item.quiz_passed,item.quiz_attempts,item.approved_at].join(":")).join(",")} />
       {activeModule && <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -191,11 +191,11 @@ export default function TrainingHub() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find your department"
+              placeholder="Search courses"
               className="min-w-0 w-full bg-transparent outline-none focus:ring-2 focus:ring-purple-500"
             />
           </label>
-          <nav aria-label="Training modules" className="mt-4 space-y-1">
+          <nav aria-label="Courses" className="mt-4 space-y-1">
             {filtered.map((m) => (
               <button
                 key={m.id}
@@ -214,7 +214,7 @@ export default function TrainingHub() {
           </nav>
           {!filtered.length && (
             <p className="p-4 text-sm text-slate-600">
-              No departments match that search.
+              No courses match that search.
             </p>
           )}
         </aside>
@@ -227,7 +227,7 @@ export default function TrainingHub() {
                 value={assistedLearnerId}
                 onChange={(e) => setAssistedLearnerId(e.target.value)}
               >
-                <option value="">My own learning / reading only</option>
+                <option value="">Just me (reading only)</option>
                 {assistedLearners.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.display_name}
@@ -246,7 +246,7 @@ export default function TrainingHub() {
               onClick={() => setEditing((v) => !v)}
               className="mb-5 min-h-11 rounded-xl border px-4 text-sm"
             >
-              {editing ? "Read teaching" : "Edit curriculum"}
+              {editing ? "Read course" : "Edit course"}
             </button>
           )}
           {course ? (

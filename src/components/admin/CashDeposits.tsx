@@ -61,7 +61,7 @@ export default function CashDeposits({ churchId, revision, onChanged }: {
       return;
     }
     pending.current = null;
-    form.reset(); setService(null); setNotice("Bank deposit recorded. The other officer can verify it.");
+    form.reset(); setService(null); setNotice("Bank deposit recorded. A second person can verify it.");
     onChanged();
   }
 
@@ -69,13 +69,13 @@ export default function CashDeposits({ churchId, revision, onChanged }: {
     setBusy(true);
     const result = await supabase.rpc("verify_cash_deposit", { p_id: id });
     setBusy(false);
-    setNotice(result.error ? "Verification failed. Refresh and check that the other officer recorded it." : "Bank deposit verified.");
+    setNotice(result.error ? "Verification failed. Refresh and check that someone else recorded it." : "Bank deposit verified.");
     if (!result.error) onChanged();
   }
 
   return <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7">
-    <div><h2 className="text-lg font-bold">Cash sent to the bank</h2>
-      <p className="text-sm">Record a deposit only after the collection is confirmed and the bank has given you a reference. The other officer verifies it.</p></div>
+    <div><h2 className="text-lg font-bold">Bank deposits</h2>
+      <p className="text-sm">Record a deposit only after the collection is confirmed and the bank has given you a reference. A second person verifies it.</p></div>
     <form onSubmit={record} className="grid gap-3 sm:grid-cols-2">
       <ServiceSelector value={service} onChange={setService} />
       <label>Currency<select className="block min-h-11 w-full rounded-lg border px-3" name="currency"><option>NGN</option><option>CAD</option></select></label>
@@ -88,7 +88,7 @@ export default function CashDeposits({ churchId, revision, onChanged }: {
       {!deposits.length && <p className="mt-2 text-sm">No bank deposits recorded yet.</p>}
       <ul className="divide-y">{deposits.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
         <div><p className="font-semibold">{money(item.currency, item.amount)} · {item.bank_reference}</p>
-          <p className="text-sm">{item.recorded_at.slice(0, 10)} · {item.verified_at ? "Verified" : "Awaiting the other officer"}</p></div>
+          <p className="text-sm">{item.recorded_at.slice(0, 10)} · {item.verified_at ? "Verified" : "Waiting for a second person"}</p></div>
         {!item.verified_at && actor && actor !== item.recorded_by &&
           <button disabled={busy} className="min-h-11 rounded-lg border border-[#2E1252] px-4 text-[#2E1252] disabled:opacity-50" onClick={() => void verify(item.id)}>Verify deposit</button>}
       </li>)}</ul>

@@ -67,7 +67,7 @@ export default function SchoolAdministration() {
       }
       if (result.error) throw new Error(result.error.message);
       form.reset(); setStatus("Saved."); refresh(n => n+1);
-    } catch (error) { setStatus(error instanceof Error ? error.message : "Save failed. Please retry."); }
+    } catch (error) { setStatus(error instanceof Error ? error.message : "Not saved. Check the details and try again."); }
     finally {setBusy(false);}
   }
 
@@ -89,7 +89,7 @@ export default function SchoolAdministration() {
           <label>Assigned teacher<select className={field} name="teacher" required><option value="">Choose teacher</option>{teachers.map(t=><option key={t.id} value={t.id}>{t.full_name}</option>)}</select></label>
           <button>Create class</button></form></details>
         {classes.length>0 && <><label>Manage class<select className={field} value={selected} onChange={e=>setSelected(e.target.value)}>{classes.map(c=><option key={c.id} value={c.id}>{c.title} · {c.starts_on}</option>)}</select></label>
-        <form name="enroll" onSubmit={save}><label>Enroll a person<select name="person" required className={field}><option value="">Choose person</option>{available.map(p=><option key={p.id} value={p.id}>{p.full_name}{p.requests_school ? " · requested school" : ""}</option>)}</select></label><button>Enroll student</button></form>
+        <form name="enroll" onSubmit={save}><label>Enrol a person<select name="person" required className={field}><option value="">Choose person</option>{available.map(p=><option key={p.id} value={p.id}>{p.full_name}{p.requests_school ? " · requested school" : ""}</option>)}</select></label><button>Enrol student</button></form>
         {awaitingGraduation.length>0 && <form name="graduate" onSubmit={save} className="grid gap-2"><label>Graduating student<select className={field} name="person" required><option value="">Choose student</option>{awaitingGraduation.map(e=><option key={e.person_id} value={e.person_id}>{people.find(p=>p.id===e.person_id)?.full_name}</option>)}</select></label><label>Graduation date<input className={field} name="date" type="date" required min={classes.find(c=>c.id===selected)?.starts_on} /></label><button>Record graduation</button></form>}</>}
       </fieldset>
     </div>

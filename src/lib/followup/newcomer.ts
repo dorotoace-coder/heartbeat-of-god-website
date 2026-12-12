@@ -30,7 +30,7 @@ export const stepLabels: Record<Step, string> = {
 export const stepWindows: Record<Step, string> = {
   welcome: "within 24 hours", call: "within 36 hours", visit: "within 7 days",
 };
-export const kindLabels = { first_timer: "First-time visitor", new_convert: "New convert" } as const;
+export const kindLabels = { first_timer: "First visit", new_convert: "New convert" } as const;
 export const attemptLabels: Record<AttemptOutcome, string> = {
   no_answer: "No answer", message_sent: "Message sent", left_voicemail: "Left voicemail",
 };
@@ -210,7 +210,7 @@ export function planDueAt(plan: NewcomerPlan): string | null {
 
 export function wat(instant: string | Date) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: MINISTRY_TIME_ZONE, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
-    .format(new Date(instant)) + " WAT";
+    .format(new Date(instant)) + " Lagos time"; // same words as TIME_LABEL in src/lib/pulse/labels.ts
 }
 
 /** What the intake worker is told. Operational only: no owner names or notes. */
@@ -225,7 +225,7 @@ const rejections: Record<string, string> = {
   HB052: "This follow-up changed. Refresh and try again.",
   HB053: "That checkpoint is already complete. Refresh to see it.",
   HB054: "This follow-up is closed. Refresh to see it.",
-  HB055: "Choose a member of the follow-up team.",
+  HB055: "Choose a follow-up worker.",
   HB056: "No response can be recorded after three call attempts over about 72 hours.",
   HB057: "There is no open next step. Refresh to see it.",
   HB058: "Choose a next step and a due date from today up to 90 days ahead.",

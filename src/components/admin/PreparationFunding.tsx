@@ -113,8 +113,7 @@ export default function PreparationFunding({
       </p>
       {f && (
         <p className="mt-1 text-sm">
-          Requested {f.currency} {Number(f.amount).toLocaleString()}{" "}
-          {f.expense_status && `· Ledger: ${f.expense_status}`}
+          Requested {f.currency} {Number(f.amount).toLocaleString()}
         </p>
       )}
       {!f && available && (owner || plan.can_manage) && (

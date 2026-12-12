@@ -20,11 +20,11 @@ export default function LearningProgress() {
     {journey.courses.map(course => <div key={course.id} className="space-y-2 rounded-xl bg-purple-50 p-4">
       <Link className="inline-flex min-h-11 items-center font-semibold underline" href={"/admin?view=training&course="+encodeURIComponent(course.id)}>{course.title}</Link>
       <progress aria-label={course.title+" reading progress"} max={Math.max(course.lessons,1)} value={Math.min(course.read,course.lessons)} className="block w-full accent-purple-800" />
-      <p className="text-sm">{course.read} of {course.lessons} lessons recorded · {course.approved ? "Course approved — congratulations!" : course.quiz_passed && course.read>=course.lessons ? "Ready for your leader’s assessment" : "Continue learning"}</p>
+      <p className="text-sm">{course.read} of {course.lessons} lessons recorded · {course.approved ? "Course approved. Well done." : course.quiz_passed && course.read>=course.lessons ? "Ready for leader review" : "Continue learning"}</p>
       {course.email_status && <p className="text-xs text-slate-600">{course.email_status==="sent" ? "Your training update was sent. Check your inbox and spam folder." :
         ["queued","claimed"].includes(course.email_status) ? "Your training email is waiting for delivery." :
         course.email_status==="failed" ? "Your email needs a delivery check. Your result is saved here." : "Email delivery cancelled."}</p>}
     </div>)}
-    <p className="text-xs text-slate-600">Manage training-result emails in My welcome &amp; journey.</p>
+    <p className="text-xs text-slate-600">Change training emails in Getting started.</p>
   </section>;
 }

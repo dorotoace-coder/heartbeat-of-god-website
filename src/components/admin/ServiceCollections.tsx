@@ -39,13 +39,14 @@ function ReverseForm({ entry, onDone, onCancel }: { entry: Entry; onDone: (messa
         // A reversal may have committed before its response was lost.
         const existing = await supabase.from("treasury_income").select("id").eq("reverses_id", entry.id).maybeSingle();
         if (existing.error || !existing.data) {
+          console.error("Reversal not saved:", result.error.message);
           setNotice(result.error.code === "P0001"
-            ? `The reversal was refused: ${result.error.message}`
+            ? "The reversal was refused. Check the entry and reason, then try again."
             : "The reversal is unverified. Keep this page open and retry.");
           return;
         }
       }
-      onDone("Reversal posted. The other officer must confirm it before the confirmed total changes.");
+      onDone("Reversal posted. A second person must confirm it before the total changes.");
     } catch {
       setNotice("The reversal is unverified. Keep this page open and retry.");
     } finally {
@@ -104,13 +105,13 @@ export default function ServiceCollections({ refresh, onChanged }: { refresh: nu
     return (
       <li key={row.id} id={`collection-${row.id}`} className="space-y-1 py-3">
         <p className="flex flex-wrap justify-between gap-2">
-          <span className="font-semibold capitalize">{label(row.category)} · {label(row.method)} · {row.currency}</span>
+          <span className="font-semibold">{label(row.category)} · {label(row.method)} · {row.currency}</span>
           <span className="font-semibold tabular-nums">{money(row.currency, row.amount)}</span>
         </p>
         <p className="text-sm">{row.confirmed_at ? "Confirmed" : "Pending confirmation"}</p>
         {row.reverses_id && (
           <p className="text-sm">Reversal of{" "}
-            {original ? <a className="underline" href={`#collection-${original.id}`}>{money(original.currency, original.amount)} · {label(original.category)}</a> : "an earlier entry"}
+            {original ? <a className="underline" href={`#collection-${original.id}`}>{money(original.currency, original.amount)} · {label(original.category)}</a> : "an earlier collection"}
             {" "}· Reason: {row.reversal_reason}
           </p>
         )}
