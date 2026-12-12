@@ -7,7 +7,7 @@ import { useSafeSave } from "@/lib/people/useSafeSave";
 import RegistrationLinks from "./RegistrationLinks";
 
 type Candidate = { person_id: string; full_name: string; reasons: string[]; active_links: number };
-const button = "min-h-11 rounded-lg border border-purple-200 px-4 disabled:opacity-50";
+const button = "min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50";
 
 /** Link one directory contact to a person, or show and remove its link. Owner only; the database enforces it. */
 export default function PersonLinkPanel({ contactKey, contactName, linked, onChanged }: {
@@ -16,7 +16,7 @@ export default function PersonLinkPanel({ contactKey, contactName, linked, onCha
   const [open, setOpen] = useState(false);
   const { run, busy, message, setMessage } = useSafeSave(() => { setOpen(false); onChanged(); }, onChanged);
 
-  if (linked) return <div className="mt-3 rounded-lg bg-purple-50 p-3 text-sm">
+  if (linked) return <div className="mt-3 rounded-lg bg-pulse-50 p-3 text-sm">
     <p className="font-semibold">Linked to {linked.name}</p>
     {linked.otherContacts > 0 && <p>{linked.otherContacts} other program {linked.otherContacts === 1 ? "contact is" : "contacts are"} linked to this person.</p>}
     {!open ? <button type="button" onClick={() => { setOpen(true); setMessage(""); }} className={`${button} mt-2 bg-white`}>Unlink</button> :
@@ -61,7 +61,7 @@ function LinkForm({ contactKey, contactName, busy, onCancel, onSubmit }: {
     setEvidence((candidates ?? []).find(candidate => candidate.person_id === value)?.reasons ?? []);
   };
   const ready = choice && evidence.length > 0 && checked && !busy;
-  return <fieldset disabled={busy} className="space-y-3 rounded-lg border border-purple-100 p-3 text-sm">
+  return <fieldset disabled={busy} className="space-y-3 rounded-lg border border-pulse-100 p-3 text-sm">
     <legend className="px-1 font-semibold">Link {contactName} to a person</legend>
     {!candidates ? <p role="status">Looking for possible matches…</p> : <div role="radiogroup" aria-label="Person" className="space-y-2">
       {candidates.length === 0 && !loadProblem && <p>No existing person shares this email, phone or name.</p>}
@@ -81,13 +81,13 @@ function LinkForm({ contactKey, contactName, busy, onCancel, onSubmit }: {
         <input type="checkbox" checked={evidence.includes(value)} onChange={event => setEvidence(current => event.target.checked ? [...current, value] : current.filter(item => item !== value))} />{label}
       </label>)}
     </fieldset>
-    <label className="block">Note (optional)<textarea value={note} onChange={event => setNote(event.target.value)} maxLength={300} className="mt-1 block w-full rounded-lg border border-purple-200 p-2" /></label>
+    <label className="block">Note (optional)<textarea value={note} onChange={event => setNote(event.target.value)} maxLength={300} className="mt-1 block w-full rounded-lg border border-pulse-200 p-2" /></label>
     <label className="flex min-h-11 items-center gap-2 font-semibold">
       <input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} /> I checked this is the same person.
     </label>
     <p className="text-slate-600">Linking changes no registration, membership or permission to contact. You can unlink later.</p>
     <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={!ready} onClick={() => void onSubmit(choice === "new" ? null : choice, evidence, note.trim())} className={`${button} bg-purple-900 font-semibold text-white`}>{busy ? "Saving…" : "Save link"}</button>
+      <button type="button" disabled={!ready} onClick={() => void onSubmit(choice === "new" ? null : choice, evidence, note.trim())} className={`${button} bg-pulse-900 font-semibold text-white`}>{busy ? "Saving…" : "Save link"}</button>
       <button type="button" onClick={onCancel} className={button}>Cancel</button>
     </div>
   </fieldset>;
@@ -96,7 +96,7 @@ function LinkForm({ contactKey, contactName, busy, onCancel, onSubmit }: {
 function UnlinkForm({ busy, onCancel, onSubmit }: { busy: boolean; onCancel: () => void; onSubmit: (reason: string) => Promise<boolean> }) {
   const [reason, setReason] = useState("");
   return <fieldset disabled={busy} className="mt-2 space-y-2">
-    <label className="block">Why remove this link?<textarea value={reason} onChange={event => setReason(event.target.value)} maxLength={300} required className="mt-1 block w-full rounded-lg border border-purple-200 bg-white p-2" /></label>
+    <label className="block">Why remove this link?<textarea value={reason} onChange={event => setReason(event.target.value)} maxLength={300} required className="mt-1 block w-full rounded-lg border border-pulse-200 bg-white p-2" /></label>
     <p className="text-slate-600">The person record and the registration stay. The link is kept in history as removed.</p>
     <div className="flex flex-wrap gap-2">
       <button type="button" disabled={!reason.trim() || busy} onClick={() => void onSubmit(reason.trim())} className={`${button} bg-white font-semibold`}>{busy ? "Removing…" : "Remove link"}</button>

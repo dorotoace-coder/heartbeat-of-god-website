@@ -6,7 +6,7 @@ import { displayLabel, reviewOutcomeLabels } from "@/lib/pulse/labels";
 
 type Placement = { id: string; learner_id: string; stage: string; assignment: string; review_on: string; mentor_id: string; supervisor_id: string };
 type Note = { id: string; placement_id: string; feedback?: string; next_step?: string; outcome?: string; created_at: string };
-const field = "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white p-3";
+const field = "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white p-3";
 export default function FormationRecords({ learners, isPastor, canApprove, userId }: { learners: LearnerRow[]; isPastor: boolean; canApprove: boolean; userId: string }) {
   const [placements, setPlacements] = useState<Placement[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -46,7 +46,7 @@ export default function FormationRecords({ learners, isPastor, canApprove, userI
     } catch { setMessage("The record could not be saved. Check your access and connection before retrying."); }
     finally { setBusy(false); }
   }
-  return <details className="rounded-2xl border border-purple-200 bg-white p-6">
+  return <details className="rounded-2xl border border-pulse-200 bg-white p-6">
     <summary className="cursor-pointer text-xl font-semibold">Mentoring and supervised service</summary>
     <p className="mt-3 text-slate-600">Record service feedback suitable for the learner to read. Pastoral reviews identify the next step in training.</p>
     <p role="status" className="my-3">{message}</p>
@@ -59,7 +59,7 @@ export default function FormationRecords({ learners, isPastor, canApprove, userI
       {["mentor_id", "supervisor_id"].map(name => <label key={name}>{name === "mentor_id" ? "Mentor" : "Service supervisor"}<select name={name} required className={field}><option value="">Choose staff member</option>{staff.map(s => <option key={s.user_id} value={s.user_id}>{s.full_name}</option>)}</select></label>)}
       <label>Service assignment<textarea name="assignment" minLength={5} maxLength={1000} required className={field}/></label>
       <label>Review date<input name="review_on" type="date" required className={field}/></label>
-      <button disabled={busy} className="min-h-11 rounded-xl bg-purple-950 p-3 text-white">Assign supervised service</button>
+      <button disabled={busy} className="min-h-11 rounded-xl bg-pulse-950 p-3 text-white">Assign supervised service</button>
     </form>}
     {placements.map(p => <article key={p.id} className="mt-6 border-t pt-5">
       <h3 className="font-semibold">{learners.find(l => l.id === p.learner_id)?.display_name ?? "Assigned learner"} · {p.stage}</h3>

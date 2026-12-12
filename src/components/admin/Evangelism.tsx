@@ -68,24 +68,24 @@ export default function Evangelism() {
     setStatus(result.error?"Worker could not be added. Check that the sign-in is confirmed and has no other department.":"Follow-up worker added.");
     if(!result.error) {form.reset();refresh(n=>n+1);}
   }
-  return <section className="grid gap-5 rounded-3xl bg-[#f7f4f8] p-4 text-slate-950 sm:p-7">
-    <header className="rounded-2xl bg-[#2e1252] p-6 text-white">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">Win · Build · Send</p>
+  return <section className="grid gap-5 rounded-3xl bg-pulse-50 p-4 text-slate-950 sm:p-7">
+    <header className="rounded-2xl bg-pulse-900 p-6 text-white">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-pulse-gold">Win · Build · Send</p>
       <h2 className="mt-2 font-serif text-3xl">Evangelism</h2><a href="/partnership?area=salvation-challenge" className="mt-3 inline-flex min-h-11 items-center text-sm text-white underline">Salvation Challenge partnership</a>
-      <p className="mt-2 max-w-xl text-sm text-purple-100">Prepare, record a visit, and make sure each promised follow-up reaches a person.</p>
+      <p className="mt-2 max-w-xl text-sm text-pulse-100">Prepare, record a visit, and make sure each promised follow-up reaches a person.</p>
     </header>
-    <details className="rounded-2xl border border-purple-100 bg-white p-5"><summary className="cursor-pointer font-semibold">A simple guide to sharing Christ</summary>
+    <details className="rounded-2xl border border-pulse-100 bg-white p-5"><summary className="cursor-pointer font-semibold">A simple guide to sharing Christ</summary>
       <ol className="list-decimal space-y-2 py-3 pl-6"><li>Ask permission: “Could I share briefly what my faith in Jesus means to me?” Listen to their answer.</li>
       <li>Read John 3:16 together. Ask, “What stands out to you about how God loves the world?”</li>
       <li>Use 1 Corinthians 15:3–4 to explain Christ’s death and resurrection. Share a short example from your own life.</li>
       <li>Ask, “Would you like to trust Christ or talk about a question first?” Offer prayer if they wish. Ask separately whether they would welcome another conversation.</li></ol></details>
-    {pastor && <form onSubmit={addWorker} className="grid gap-3 rounded-2xl border border-purple-100 bg-white p-5 sm:grid-cols-2">
+    {pastor && <form onSubmit={addWorker} className="grid gap-3 rounded-2xl border border-pulse-100 bg-white p-5 sm:grid-cols-2">
       <h3 className="font-semibold sm:col-span-2">Add a follow-up worker</h3>
       <label>Name<input className={field} name="name" required maxLength={160}/></label>
       <label>Confirmed sign-in email<input className={field} name="email" type="email" required/></label>
-      <button disabled={busy} className="rounded-lg bg-[#2e1252] px-4 py-3 text-white disabled:opacity-50">Add worker</button>
+      <button disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-3 text-white disabled:opacity-50">Add worker</button>
     </form>}
-    <form onSubmit={save} className="rounded-2xl border border-purple-100 bg-white p-5"><fieldset disabled={busy} className="grid gap-3"><legend className="text-lg font-semibold">Record an outreach visit</legend>
+    <form onSubmit={save} className="rounded-2xl border border-pulse-100 bg-white p-5"><fieldset disabled={busy} className="grid gap-3"><legend className="text-lg font-semibold">Record an outreach visit</legend>
       <label>Date<input className={field} type="date" name="date" required/></label>
       <label>Where you went<input className={field} name="location" maxLength={200} required/></label>
       <label>People you spoke with, including unnamed visitors<input className={field} type="number" name="reached" min={rows.length} required/></label>
@@ -101,7 +101,7 @@ export default function Evangelism() {
         {r.due && <label>Follow-up worker<select className={field} value={r.worker} required onChange={e=>edit(i,{worker:e.target.value})}><option value="">Choose a worker</option>{workers.map(w=><option key={w.user_id} value={w.user_id}>{w.full_name}</option>)}</select></label>}
         <button type="button" onClick={()=>setRows(list=>list.filter((_,j)=>i!==j))}>Remove from draft</button>
       </fieldset>)}
-      <button className="rounded-lg border border-purple-800 px-4 py-3 text-purple-900" type="button" onClick={()=>setRows(list=>[...list,empty()])}>Add a person</button><button className="rounded-lg bg-[#2e1252] p-3 font-semibold text-white">Save visit</button>
+      <button className="rounded-lg border border-pulse-800 px-4 py-3 text-pulse-900" type="button" onClick={()=>setRows(list=>[...list,empty()])}>Add a person</button><button className="rounded-lg bg-pulse-900 p-3 font-semibold text-white">Save visit</button>
     </fieldset></form><p role="status">{status}</p>
     <h3 className="text-lg font-semibold">Follow-up list</h3>
     {!queue.length && <p>No open follow-ups visible.</p>}

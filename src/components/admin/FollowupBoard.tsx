@@ -15,7 +15,7 @@ import { TIME_LABEL } from "@/lib/pulse/labels";
 
 const fields = "id,full_name,phone,address,followup_date,assigned_to,completed_at,closure_outcome";
 const requestFields = "id,full_name,phone,followup_date,assigned_to,completed_at,closure_outcome,kind";
-const field = "mt-1 block min-h-11 w-full rounded-lg border border-purple-200 bg-white p-2";
+const field = "mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 bg-white p-2";
 export default function FollowupBoard() {
   const [selected, setSelected] = useState<{ contact: ChosenContact; selection: number } | null>(null);
   const [items, setItems] = useState<OutreachFollowup[]>([]);
@@ -125,19 +125,19 @@ export default function FollowupBoard() {
   const plans = new Map(newcomers.map(plan => [plan.id, plan]));
   const visible = filterFollowups([...items, ...newcomerItems], { search, source, assignment, userId });
   return <section className="space-y-6 text-slate-950">
-    <header className="rounded-2xl bg-[#2e1252] p-6 text-white">
+    <header className="rounded-2xl bg-pulse-900 p-6 text-white">
       <h1 className="font-serif text-3xl">Follow-up</h1>
-      <p className="mt-2 text-sm text-purple-100">See who needs a conversation, who is responsible, and the next contact date.</p>
+      <p className="mt-2 text-sm text-pulse-100">See who needs a conversation, who is responsible, and the next contact date.</p>
     </header>
     {lead && <NewcomerAttention compact refreshKey={revision} />}
     {pastor && <FollowupLeadRole workers={workers} />}
     {pastor && <ProgramDirectory onChoose={chooseContact} refreshKey={revision} />}
-    <form id="followup-create" key={selected ? `selection-${selected.selection}` : "blank"} onSubmit={create} className="rounded-2xl border border-purple-100 bg-white p-5">
+    <form id="followup-create" key={selected ? `selection-${selected.selection}` : "blank"} onSubmit={create} className="rounded-2xl border border-pulse-100 bg-white p-5">
       <fieldset disabled={saving || loading || !!error} className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-3 text-lg font-semibold">Add a follow-up</legend>
-        {selected?.contact.importKey && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-purple-50 p-3 text-sm sm:col-span-2">
+        {selected?.contact.importKey && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pulse-50 p-3 text-sm sm:col-span-2">
           <p>Linked to a program directory contact. Remove the link to change the name.</p>
-          <button type="button" onClick={() => chooseContact({ ...selected.contact, importKey: null })} className="min-h-11 rounded-lg border border-purple-200 bg-white px-4">Remove link</button>
+          <button type="button" onClick={() => chooseContact({ ...selected.contact, importKey: null })} className="min-h-11 rounded-lg border border-pulse-200 bg-white px-4">Remove link</button>
         </div>}
         <label>Full name<input name="name" defaultValue={selected?.contact.name ?? ""} readOnly={!!selected?.contact.importKey} className={`${field} read-only:bg-slate-100`} required maxLength={160} /></label>
         <label>Reason<select name="kind" className={field}><option value="visitor">Newcomer</option><option value="ministry">Ministry interest</option></select></label>
@@ -145,7 +145,7 @@ export default function FollowupBoard() {
         <label>Next contact date<input name="due" type="date" min={today} required className={field} /></label>
         {pastor && <label>Follow-up worker<select name="worker" className={field}><option value="">Unassigned</option>{workers.map(worker => <option key={worker.user_id} value={worker.user_id}>{worker.full_name}</option>)}</select></label>}
         <label className="flex items-center gap-2 sm:col-span-2"><input name="permission" type="checkbox" required /> This person agreed to follow-up and to share these details.</label>
-        <button className="min-h-11 rounded-lg bg-purple-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Add follow-up"}</button>
+        <button className="min-h-11 rounded-lg bg-pulse-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Add follow-up"}</button>
       </fieldset>
       <p role="status" className="mt-3 text-sm">{message}</p>
     </form>
@@ -154,18 +154,18 @@ export default function FollowupBoard() {
       <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Newcomers (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option></select></label>
       <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
       <p className="text-sm text-slate-600 sm:col-span-3">Dates are {TIME_LABEL}. You see only records you can access: up to 500 open and 100 recently closed per source. Search and counts cover these only.</p>
-      <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-purple-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
+      <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
     </div>
     {notice && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{notice}</p>}
     {newcomerProblem && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">{newcomerProblem}</p>}
     {error ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{error}</p> : loading ? <p role="status">Loading follow-ups…</p> :
       <div className="grid items-start gap-4 xl:grid-cols-2">{boardLanes.map(lane => {
         const contacts = visible.filter(item => followupLane(item, today, now) === lane.id);
-        return <section key={lane.id} aria-label={lane.label} className="rounded-2xl border border-purple-100 bg-purple-50/60 p-3 sm:p-4">
+        return <section key={lane.id} aria-label={lane.label} className="rounded-2xl border border-pulse-100 bg-pulse-50/60 p-3 sm:p-4">
           <h2 className="mb-4 text-lg font-semibold">{lane.label} <span className="rounded-full bg-white px-2 py-1 text-sm">{contacts.length}</span></h2>
           {!contacts.length && <p className="p-3 text-sm text-slate-600">No matching follow-ups.</p>}
           <div className="space-y-3">{contacts.map(contact => <div key={`${contact.source}:${contact.id}`}>
-            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-purple-800">{contact.source === "newcomer" ? "Newcomer" : contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : "Outreach"}</p>
+            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-pulse-800">{contact.source === "newcomer" ? "Newcomer" : contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : "Outreach"}</p>
             {contact.source === "newcomer" ? <NewcomerFollowupCard plan={plans.get(contact.id)!} workers={workers} userId={userId} lead={lead} onSaved={text => { setNotice(text); refresh(); }} now={now} />
               : <OutreachFollowupCard compact contact={contact as OutreachFollowup} workers={workers} onSaved={refresh} />}
           </div>)}</div>

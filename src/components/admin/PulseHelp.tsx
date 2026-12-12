@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useGuides } from "@/lib/help/useGuides";
 
-const action = "inline-flex min-h-11 items-center rounded-lg border border-purple-200 bg-white px-4 font-semibold text-purple-950";
+const action = "inline-flex min-h-11 items-center rounded-lg border border-pulse-200 bg-white px-4 font-semibold text-pulse-950";
 const files = ["pulse-os-overview.png","pulse-os-overview.pdf","pulse-os-team-guide.pdf","pulse-os-tutorial-source.txt"];
 
 function Clip({ id, title }: { id: string; title: string }) {
@@ -59,7 +59,7 @@ export default function PulseHelp({ workspace }: { workspace?: string | null }) 
   const topics = guides.filter(g => g.id!=="all-guides");
   const [choice,setChoice] = useState("");
   const guide = topics.find(g=>g.id===(choice || initial || workspace)) ?? topics[0];
-  return <section className="pulse-help mx-auto max-w-3xl space-y-5 text-[#2e1252]">
+  return <section className="pulse-help mx-auto max-w-3xl space-y-5 text-pulse-900">
     <h1 className="font-serif text-3xl">Help</h1>
     <label className="block font-semibold print:hidden">What would you like to do?
       <select value={guide.id} onChange={e => setChoice(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border bg-white p-3">

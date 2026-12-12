@@ -46,10 +46,10 @@ export default function PersonRecords({ personId, onRestored }: { personId: stri
         <p>Until {when(item.replaced_at)}: {item.full_name}{item.phone && ` · ${item.phone}`}{item.address && ` · ${item.address}`}{item.social_contact && ` · ${item.social_contact}`}</p>
         {confirm === item.id ? <div className="mt-1 flex flex-wrap items-center gap-2">
           <span>Put these details back? The current details are kept here too.</span>
-          <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-purple-200 bg-white px-3 font-semibold disabled:opacity-50"
+          <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-pulse-200 bg-white px-3 font-semibold disabled:opacity-50"
             onClick={() => void run(`restore:${item.id}`, () => supabase.rpc("person_restore", { p_revision: item.id }))}>{busy ? "Restoring…" : "Restore"}</button>
-          <button type="button" className="min-h-11 rounded-lg border border-purple-200 bg-white px-3" onClick={() => setConfirm(null)}>Cancel</button>
-        </div> : <button type="button" className="mt-1 min-h-11 rounded-lg border border-purple-200 bg-white px-3" onClick={() => setConfirm(item.id)}>Restore these details</button>}
+          <button type="button" className="min-h-11 rounded-lg border border-pulse-200 bg-white px-3" onClick={() => setConfirm(null)}>Cancel</button>
+        </div> : <button type="button" className="mt-1 min-h-11 rounded-lg border border-pulse-200 bg-white px-3" onClick={() => setConfirm(item.id)}>Restore these details</button>}
       </li>)}</ul>
     </div>}
     {message && <p role="alert" className="text-amber-900">{message}</p>}

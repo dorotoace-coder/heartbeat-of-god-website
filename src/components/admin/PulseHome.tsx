@@ -43,12 +43,12 @@ export default function PulseHome({ name, entries, onAction, status }: {
     menuButton.current?.focus();
   }
 
-  return <main id="main-content" className="min-h-dvh bg-white px-5 pb-16 pt-5 text-purple-950 sm:px-8">
+  return <main id="main-content" className="min-h-dvh bg-white px-5 pb-16 pt-5 text-pulse-950 sm:px-8">
     <div className="mx-auto flex max-w-xl flex-col">
       <header className="flex items-center justify-between gap-4">
         <MinistryLogo />
         <button ref={menuButton} type="button" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
-          className="min-h-11 min-w-11 rounded-full border border-purple-200 px-5 font-semibold text-purple-950 underline-offset-4 hover:underline">Menu</button>
+          className="min-h-11 min-w-11 rounded-full border border-pulse-200 px-5 font-semibold text-pulse-950 underline-offset-4 hover:underline">Menu</button>
       </header>
       <h1 className="mt-[18dvh] text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}{first ? ", " + first : ""}</h1>
       <form role="search" className="mt-8" onSubmit={event => { event.preventDefault(); if (results[0]) choose(results[0]); }}>
@@ -56,9 +56,9 @@ export default function PulseHome({ name, entries, onAction, status }: {
         <input id={ids + "-ask"} type="search" value={query} onChange={event => setQuery(event.target.value)}
           placeholder="What do you need?" autoComplete="off" enterKeyHint="go" maxLength={120}
           aria-describedby={ids + "-status"} aria-controls={ids + "-results"}
-          className="min-h-14 w-full rounded-2xl border border-purple-200 bg-white px-5 text-lg text-purple-950 placeholder:text-purple-950/60 focus:border-purple-950 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-950" />
+          className="min-h-14 w-full rounded-2xl border border-pulse-200 bg-white px-5 text-lg text-pulse-950 placeholder:text-pulse-950/60 focus:border-pulse-950 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pulse-950" />
       </form>
-      {status && !menuOpen && <p role="alert" className="mt-4 rounded-xl bg-purple-50 p-3 text-sm">{status}</p>}
+      {status && !menuOpen && <p role="alert" className="mt-4 rounded-xl bg-pulse-50 p-3 text-sm">{status}</p>}
       <p id={ids + "-status"} role="status" className="sr-only">{query.trim() ? results.length ? results.length + (results.length === 1 ? " match" : " matches") : "No matches" : ""}</p>
       <ul id={ids + "-results"} aria-label="Matches" className="mt-3 space-y-1">
         {results.map(result => <li key={result.id}>

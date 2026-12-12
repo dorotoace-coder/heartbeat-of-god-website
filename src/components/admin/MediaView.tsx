@@ -58,7 +58,7 @@ function MediaActionDropdown({ onEdit, onDelete, deleting }: {
         <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
           {canEdit && (
             <button onClick={() => { onEdit(); setOpen(false); }}
-              className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition-colors"
+              className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-pulse-50 dark:hover:bg-pulse-900/20 hover:text-pulse-700 transition-colors"
             ><Edit3 size={14} />Edit details</button>
           )}
           {canDel && (
@@ -119,7 +119,7 @@ function MediaModal({ item, onClose, onSave, saving, canPublish, notice }: {
       <p role="alert" className="text-sm text-red-700">{error || notice}</p>
       <div className="flex flex-wrap gap-3">
         {(item?.publication_status !== "published" || !item) && <button disabled={saving} onClick={() => save("draft")} className="min-h-11 rounded-lg border px-4">{saving ? "Saving…" : "Save draft"}</button>}
-        {canPublish && <button disabled={saving} onClick={() => save("published")} className="min-h-11 rounded-lg bg-purple-900 px-4 text-white">{saving ? "Saving…" : item?.publication_status === "published" ? "Save changes" : "Publish"}</button>}
+        {canPublish && <button disabled={saving} onClick={() => save("published")} className="min-h-11 rounded-lg bg-pulse-900 px-4 text-white">{saving ? "Saving…" : item?.publication_status === "published" ? "Save changes" : "Publish"}</button>}
       </div>
     </section>
   </div>;
@@ -138,7 +138,7 @@ function SharePopover({ item, onClose }: { item: MediaItem; onClose: () => void 
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300 p-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2"><Link2 size={18} className="text-blue-500" />Share</h2>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2"><Link2 size={18} className="text-pulse-600" />Share</h2>
           <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={18} /></button>
         </div>
         <p className="text-xs text-slate-500 mb-3 font-bold uppercase tracking-widest">Link to share</p>
@@ -146,7 +146,7 @@ function SharePopover({ item, onClose }: { item: MediaItem; onClose: () => void 
           <input type="text" readOnly value={sharedLink}
             className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 truncate" />
           <button onClick={handleCopy}
-            className={`px-4 py-3 rounded-xl font-bold text-sm transition-all ${copied ? "bg-emerald-500 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}>
+            className={`px-4 py-3 rounded-xl font-bold text-sm transition-all ${copied ? "bg-emerald-500 text-white" : "bg-pulse-700 hover:bg-pulse-800 text-white"}`}>
             {copied ? <CheckCircle size={18} /> : "Copy"}
           </button>
         </div>
@@ -278,13 +278,13 @@ export function MediaView() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-            <Video className="text-blue-600" size={24} />
+            <Video className="text-pulse-700" size={24} />
             Recordings
           </h1>
           <p className="text-sm text-slate-500">Sermons on the website.</p>
         </div>
         {canUpload && (
-          <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 hover:scale-[1.02]">
+          <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-pulse-700 hover:bg-pulse-800 text-white rounded-xl font-bold transition-all shadow-lg shadow-pulse-600/20 hover:scale-[1.02]">
             <Upload size={18} />
             Add recording
           </button>
@@ -316,9 +316,9 @@ export function MediaView() {
                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/40 backdrop-blur-[2px]">
                     <button
                       onClick={() => setPlayingItem(item)}
-                      className="w-12 h-12 bg-white text-blue-600 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
+                      className="w-12 h-12 bg-white text-pulse-700 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
                     >
-                       <Play size={20} className="fill-blue-600 ml-1" />
+                       <Play size={20} className="fill-pulse-700 ml-1" />
                     </button>
                  </div>
                  {item.duration && (
@@ -329,9 +329,9 @@ export function MediaView() {
               </div>
               <div className="p-5 flex-1 flex flex-col">
                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-pulse-700 transition-colors">
                       {item.title}
-                      <span className="block text-xs font-normal text-purple-700">{item.publication_status === "draft" ? "Draft · private" : "Published"}</span>
+                      <span className="block text-xs font-normal text-pulse-700">{item.publication_status === "draft" ? "Draft · private" : "Published"}</span>
                     </h3>
                     {(canPublish || item.publication_status === "draft") && <MediaActionDropdown
                       deleting={deletingIds.has(item.id)}
@@ -339,14 +339,14 @@ export function MediaView() {
                       onDelete={() => handleDelete(item.id)}
                     />}
                  </div>
-                 {canPublish && item.publication_status === "published" && <button type="button" disabled={withdrawing !== null} onClick={() => void removeFromWebsite(item)} className="mb-3 min-h-11 rounded-lg border border-purple-700 px-3 text-sm font-semibold text-purple-900 disabled:opacity-50">{withdrawing === item.id ? "Removing…" : "Remove from website"}</button>}
+                 {canPublish && item.publication_status === "published" && <button type="button" disabled={withdrawing !== null} onClick={() => void removeFromWebsite(item)} className="mb-3 min-h-11 rounded-lg border border-pulse-700 px-3 text-sm font-semibold text-pulse-900 disabled:opacity-50">{withdrawing === item.id ? "Removing…" : "Remove from website"}</button>}
                  <p className="text-xs text-slate-500 mb-4">{[item.preacher, formatPreached(item.date_preached)].filter(Boolean).join(" • ")}</p>
                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-400">
                     <div className="flex items-center gap-1.5 text-xs font-medium">
-                       <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded text-[10px] font-bold uppercase">{item.category}</span>
+                       <span className="px-2 py-0.5 bg-pulse-50 dark:bg-pulse-900/20 text-pulse-700 dark:text-pulse-400 rounded text-[10px] font-bold uppercase">{item.category}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                       {item.publication_status !== "draft" && <button onClick={() => setShareItem(item)} className="hover:text-blue-500 transition-colors"><Share2 size={14} /></button>}
+                       {item.publication_status !== "draft" && <button onClick={() => setShareItem(item)} className="hover:text-pulse-600 transition-colors"><Share2 size={14} /></button>}
                        {canDelete && (
                          <button disabled={deletingIds.has(item.id)} aria-label={`Delete ${item.title}`} onClick={() => handleDelete(item.id)} className="hover:text-red-500 transition-colors disabled:opacity-50">{deletingIds.has(item.id) ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}</button>
                        )}
@@ -357,7 +357,7 @@ export function MediaView() {
           ))}
 
           {canUpload && (
-            <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center gap-4 text-slate-300 dark:text-slate-700 hover:border-blue-400 hover:text-blue-400 transition-all p-12 h-full min-h-[300px]">
+            <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center gap-4 text-slate-300 dark:text-slate-700 hover:border-pulse-400 hover:text-pulse-600 transition-all p-12 h-full min-h-[300px]">
                <div className="w-12 h-12 rounded-full border-2 border-dashed border-current flex items-center justify-center">
                   <Upload size={24} />
                </div>

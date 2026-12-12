@@ -46,7 +46,7 @@ function Register({ classId, week }: { classId: string; week: number }) {
   return <div><p role="status">{message}</p>{ready && students.map(student => <fieldset key={student.person_id} disabled={saving} className="my-4 rounded-xl border p-3">
     <legend className="px-1 font-semibold">{student.full_name}</legend>
     <p>{marks[student.person_id] === undefined ? "Unmarked" : marks[student.person_id] ? "Present" : "Absent"}</p>
-    <div className="mt-2 flex gap-2">{[true, false].map(value => <button key={String(value)} aria-pressed={marks[student.person_id] === value} onClick={() => mark(student,value)} className="rounded-lg border px-4 py-2 aria-pressed:bg-purple-900 aria-pressed:text-white">{value ? "Present" : "Absent"}</button>)}</div>
+    <div className="mt-2 flex gap-2">{[true, false].map(value => <button key={String(value)} aria-pressed={marks[student.person_id] === value} onClick={() => mark(student,value)} className="rounded-lg border px-4 py-2 aria-pressed:bg-pulse-900 aria-pressed:text-white">{value ? "Present" : "Absent"}</button>)}</div>
   </fieldset>)}</div>;
 }
 

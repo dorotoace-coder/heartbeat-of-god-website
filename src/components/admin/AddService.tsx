@@ -29,7 +29,7 @@ export default function AddService({ onSaved, label = "Add service", onBusyChang
     })();
     return () => { active = false; clearTimeout(timer); controller.abort(); };
   }, [accessAttempt]);
-  if (accessError) return <div className="space-y-2"><p role="alert">Service creation access could not be checked. Your permissions have not changed.</p><button type="button" className="min-h-11 rounded-lg border border-purple-800 px-4" onClick={() => { setAccessError(false); setAllowed(null); setAccessAttempt(n => n + 1); }}>Retry calendar access</button></div>;
+  if (accessError) return <div className="space-y-2"><p role="alert">Service creation access could not be checked. Your permissions have not changed.</p><button type="button" className="min-h-11 rounded-lg border border-pulse-800 px-4" onClick={() => { setAccessError(false); setAllowed(null); setAccessAttempt(n => n + 1); }}>Retry calendar access</button></div>;
   if (allowed === null) return <p role="status">Checking service creation access…</p>;
   if (!allowed) return null;
   async function save() {
@@ -51,15 +51,15 @@ export default function AddService({ onSaved, label = "Add service", onBusyChang
     finally { clearTimeout(timer); saving.current = false; setBusy(false); onBusyChange?.(false); }
   }
   return <div className="col-span-full space-y-3">
-    <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-purple-800 px-4 text-purple-900 disabled:opacity-50" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close service form" : label}</button>
-    {open && <div className="space-y-3 rounded-xl border bg-purple-50 p-4" onKeyDown={e => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); void save(); } }}>
+    <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-pulse-800 px-4 text-pulse-900 disabled:opacity-50" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close service form" : label}</button>
+    {open && <div className="space-y-3 rounded-xl border bg-pulse-50 p-4" onKeyDown={e => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); void save(); } }}>
       <p className="text-sm">Shared with Attendance, Treasury, Media and Service preparation. Times are {TIME_LABEL}.</p>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
         <label className="sm:col-span-2">Service name<input ref={titleInput} aria-invalid={invalid === "title"} autoComplete="off" maxLength={100} className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
         <label>Date<input ref={dateInput} aria-invalid={invalid === "date"} type="date" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
         <label>Start time ({TIME_LABEL})<input ref={timeInput} aria-invalid={invalid === "time"} type="time" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
       </fieldset>
-      <button type="button" onClick={() => void save()} disabled={busy} className="min-h-11 rounded-lg bg-purple-900 px-4 text-white disabled:opacity-50">{busy ? "Saving…" : "Save service"}</button>
+      <button type="button" onClick={() => void save()} disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 text-white disabled:opacity-50">{busy ? "Saving…" : "Save service"}</button>
     </div>}
     <p role="status" className="text-sm">{notice}</p>
   </div>;

@@ -102,13 +102,13 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
     <label>Who is this?<select className="block min-h-11 w-full rounded border bg-white p-2" name="newcomer" value={newcomer} onChange={event => setNewcomer(event.target.value as Newcomer)}>
       <option value="">Member or regular attender</option><option value="first_timer">Newcomer (first visit)</option><option value="new_convert">Newcomer (new convert)</option>
     </select></label>
-    {newcomer && <div className="grid gap-2 rounded-xl bg-purple-50 p-3 text-sm">
+    {newcomer && <div className="grid gap-2 rounded-xl bg-pulse-50 p-3 text-sm">
       <label className="flex min-h-11 items-center gap-2 font-semibold"><input name="permission" type="checkbox" /> They agreed to be contacted for follow-up (message, call and visit).</label>
       <p className="text-slate-700">With permission, a follow-up worker gets three steps: a welcome message within 24 hours, a phone call within 36 hours and a visit or video call within 7 days. Without it, the person is saved with no follow-up tasks.</p>
     </div>}
     <label><input name="school" type="checkbox" /> Interested in Foundation School</label>
     </fieldset>
-    <button className="rounded-lg bg-purple-900 px-4 py-3 text-white" disabled={saving}>{saving ? "Saving…" : retryRequired ? "Retry save" : "Save person"}</button>
+    <button className="rounded-lg bg-pulse-900 px-4 py-3 text-white" disabled={saving}>{saving ? "Saving…" : retryRequired ? "Retry save" : "Save person"}</button>
     <p role="status">{message}</p>
     {summary && (summary.open > 0 || summary.awaiting_review > 0) && <p className="text-sm text-slate-600">Newcomer follow-up: {summary.open} open · {summary.overdue} overdue{summary.unassigned ? ` · ${summary.unassigned} without a follow-up worker` : ""}{summary.awaiting_review ? ` · ${summary.awaiting_review} awaiting lead review` : ""}</p>}
   </form>;

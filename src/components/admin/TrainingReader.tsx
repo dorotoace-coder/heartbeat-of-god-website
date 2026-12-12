@@ -114,12 +114,12 @@ export default function TrainingReader({
         </div>
       </div>
       {foundation && <nav aria-label="Foundation School views" className="flex flex-wrap gap-3 print:hidden">
-        <button type="button" aria-pressed={!teacherGuide} onClick={() => { setAudience("student"); setPanel("lessons"); }} className={`min-h-11 rounded-xl border px-4 ${!teacherGuide ? "bg-purple-900 text-white" : "bg-white"}`}>Student lessons</button>
-        {canSeeTeacherGuide && <button type="button" aria-pressed={teacherGuide} onClick={() => { setAudience("teacher"); setPanel("role"); }} className={`min-h-11 rounded-xl border px-4 ${teacherGuide ? "bg-purple-900 text-white" : "bg-white"}`}>Teacher’s guide</button>}
+        <button type="button" aria-pressed={!teacherGuide} onClick={() => { setAudience("student"); setPanel("lessons"); }} className={`min-h-11 rounded-xl border px-4 ${!teacherGuide ? "bg-pulse-900 text-white" : "bg-white"}`}>Student lessons</button>
+        {canSeeTeacherGuide && <button type="button" aria-pressed={teacherGuide} onClick={() => { setAudience("teacher"); setPanel("role"); }} className={`min-h-11 rounded-xl border px-4 ${teacherGuide ? "bg-pulse-900 text-white" : "bg-white"}`}>Teacher’s guide</button>}
       </nav>}
       <div id="training-print">
         <header className="mb-6">
-          <p className="text-sm font-semibold text-purple-700">
+          <p className="text-sm font-semibold text-pulse-700">
             Heartbeat of God · {foundation ? "Foundation School" : "Workers Training"}
           </p>
           <p className="hidden text-sm font-semibold print:block">
@@ -129,7 +129,7 @@ export default function TrainingReader({
           </p>
           <h2 className="mt-2 text-3xl font-semibold">{course.title}{foundation ? teacherGuide ? " · Teacher’s guide" : " · Student lessons" : ""}</h2>
           <p className="mt-3 text-lg text-slate-600">{course.summary}</p>
-          {foundation && <p className="mt-4 rounded-xl bg-purple-50 p-4 text-sm leading-6">{teacherGuide ? "For teachers and reviewers: prepare the class, support students and review their learning. Student lessons are in the other view." : "For students: read one lesson, open its Scripture passages, reflect and practise, then complete the knowledge check. Your teacher reviews the next step."}</p>}
+          {foundation && <p className="mt-4 rounded-xl bg-pulse-50 p-4 text-sm leading-6">{teacherGuide ? "For teachers and reviewers: prepare the class, support students and review their learning. Student lessons are in the other view." : "For students: read one lesson, open its Scripture passages, reflect and practise, then complete the knowledge check. Your teacher reviews the next step."}</p>}
         </header>
         <nav
           aria-label="Training sections"
@@ -144,14 +144,14 @@ export default function TrainingReader({
               key={id}
               onClick={() => setPanel(id)}
               aria-pressed={panel === id}
-              className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium ${panel === id ? "bg-purple-900 text-white" : "bg-purple-50 text-purple-950"}`}
+              className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium ${panel === id ? "bg-pulse-900 text-white" : "bg-pulse-50 text-pulse-950"}`}
             >
               {label}
             </button>
           ))}
         </nav>
         {learner && !teacherGuide && course.status === "published" && (
-          <p className="mb-5 rounded-xl bg-purple-50 p-3 text-sm leading-6 print:hidden">
+          <p className="mb-5 rounded-xl bg-pulse-50 p-3 text-sm leading-6 print:hidden">
             {progress?.read_lesson_ids.length ?? 0} / {course.lessons.length}{" "}
             lessons read ·{" "}
             {progress?.quiz_passed
@@ -173,7 +173,7 @@ export default function TrainingReader({
                 key={l.id}
                 aria-current={lessonIndex === index ? "step" : undefined}
                 onClick={() => setLessonIndex(index)}
-                className={`min-h-11 rounded-xl px-3 py-2 text-sm ${lessonIndex === index ? "bg-purple-900 text-white" : "bg-slate-100"}`}
+                className={`min-h-11 rounded-xl px-3 py-2 text-sm ${lessonIndex === index ? "bg-pulse-900 text-white" : "bg-slate-100"}`}
               >
                 {index + 1}. {l.title}
                 {progress?.read_lesson_ids.includes(l.id) && (
@@ -192,7 +192,7 @@ export default function TrainingReader({
               className={`${index === lessonIndex ? "" : "hidden print:block"} mb-8 space-y-4`}
             >
               <h3 className="text-2xl font-semibold">{l.title}</h3>
-              <p className="rounded-xl bg-purple-50 p-4 font-medium text-purple-950">
+              <p className="rounded-xl bg-pulse-50 p-4 font-medium text-pulse-950">
                 {l.objective}
               </p>
               {l.paragraphs.map((p, i) => (
@@ -200,8 +200,8 @@ export default function TrainingReader({
                   {p}
                 </p>
               ))}
-              {l.scripture.map((scripture, i) => foundation ? <ScripturePassage key={i} {...scripture} /> : <blockquote key={i} className="border-l-4 border-purple-300 pl-4 leading-7"><p>{scripture.text}</p><cite className="mt-2 block text-sm not-italic text-purple-800">{scripture.reference} · {scripture.version}</cite></blockquote>)}
-              <p className="rounded-xl border border-purple-100 p-4 leading-7">
+              {l.scripture.map((scripture, i) => foundation ? <ScripturePassage key={i} {...scripture} /> : <blockquote key={i} className="border-l-4 border-pulse-300 pl-4 leading-7"><p>{scripture.text}</p><cite className="mt-2 block text-sm not-italic text-pulse-800">{scripture.reference} · {scripture.version}</cite></blockquote>)}
+              <p className="rounded-xl border border-pulse-100 p-4 leading-7">
                 <strong>Reflect and practise: </strong>
                 {l.reflection}
               </p>
@@ -217,7 +217,7 @@ export default function TrainingReader({
             <button
               disabled={busy}
               onClick={() => save(false)}
-              className="mb-6 min-h-12 rounded-xl bg-purple-900 px-5 text-white disabled:opacity-50 print:hidden"
+              className="mb-6 min-h-12 rounded-xl bg-pulse-900 px-5 text-white disabled:opacity-50 print:hidden"
             >
               {busy ? "Saving…" : "Mark this lesson read"}
             </button>
@@ -310,7 +310,7 @@ export default function TrainingReader({
               {q.options.map((option, n) => (
                 <label
                   key={n}
-                  className="my-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-purple-50"
+                  className="my-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-pulse-50"
                 >
                   <input
                     type="radio"
@@ -324,7 +324,7 @@ export default function TrainingReader({
                 </label>
               ))}
               {result && (
-                <p className="mt-3 rounded-lg bg-purple-50 p-3 text-sm">
+                <p className="mt-3 rounded-lg bg-pulse-50 p-3 text-sm">
                   {q.explanation}
                 </p>
               )}
@@ -336,7 +336,7 @@ export default function TrainingReader({
                 busy || course.quiz.some((q) => answers[q.id] === undefined)
               }
               onClick={() => save(true)}
-              className="min-h-12 rounded-xl bg-purple-900 px-5 text-white disabled:opacity-50 print:hidden"
+              className="min-h-12 rounded-xl bg-pulse-900 px-5 text-white disabled:opacity-50 print:hidden"
             >
               Submit knowledge check
             </button>
@@ -364,7 +364,7 @@ export default function TrainingReader({
       </div>
       <p
         role="status"
-        className="text-sm leading-6 text-purple-950 print:hidden"
+        className="text-sm leading-6 text-pulse-950 print:hidden"
       >
         {message}
       </p>
@@ -394,7 +394,7 @@ function Section({
 }) {
   return (
     <section
-      className={`${visible ? "" : "hidden print:block"} my-8 border-t border-purple-100 pt-6`}
+      className={`${visible ? "" : "hidden print:block"} my-8 border-t border-pulse-100 pt-6`}
     >
       <h3 className="mb-4 text-xl font-semibold">{title}</h3>
       {children}

@@ -9,7 +9,7 @@ import { describeEvidence, filterDirectory, linkStatus, refreshProblem, relation
 
 export type ChosenContact = { importKey: string | null; name: string; phone: string };
 
-const field = "mt-1 block min-h-11 w-full rounded-lg border border-purple-200 p-2";
+const field = "mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 p-2";
 
 export default function ProgramDirectory({ onChoose, refreshKey }: { onChoose: (contact: ChosenContact) => void; refreshKey: number }) {
   const [contacts, setContacts] = useState<DirectoryContact[] | null>(null);
@@ -62,7 +62,7 @@ export default function ProgramDirectory({ onChoose, refreshKey }: { onChoose: (
   }, [revision, refreshKey]);
   const visible = contacts ? filterDirectory(contacts, { query, program, relationship, attendance }) : [];
   const time = updatedAt?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  return <section className="space-y-4 rounded-2xl border border-purple-100 bg-white p-5">
+  return <section className="space-y-4 rounded-2xl border border-pulse-100 bg-white p-5">
     <h2 className="font-serif text-2xl">Past program contacts</h2>
     <p className="text-sm text-slate-600">Search ILPC (conference) and Mighty Turn Around (MTA) registrations. Confirm permission with the person before creating a follow-up. Newsletter preferences require separate confirmation.</p>
     <div className="grid gap-3 sm:grid-cols-2">
@@ -75,7 +75,7 @@ export default function ProgramDirectory({ onChoose, refreshKey }: { onChoose: (
     </div>
     <p className="text-sm text-slate-600">Matches refresh every minute. Member confirmation requires a reviewed membership profile with matching email and phone. Worker matches use assigned staff accounts. Attendance uses recorded MTA check-ins. Shared or changed details go to review.</p>
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" disabled={refreshing} onClick={() => setRevision(value => value + 1)} className="min-h-11 rounded-lg border border-purple-200 px-4 disabled:opacity-50">{refreshing ? "Refreshing…" : "Refresh contacts"}</button>
+      <button type="button" disabled={refreshing} onClick={() => setRevision(value => value + 1)} className="min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50">{refreshing ? "Refreshing…" : "Refresh contacts"}</button>
       {time && <p className="text-sm text-slate-600">Updated {time}</p>}
     </div>
     {problem && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{problem}{contacts && time ? ` Showing results from ${time}.` : ""}</p>}
@@ -83,14 +83,14 @@ export default function ProgramDirectory({ onChoose, refreshKey }: { onChoose: (
     {peopleProblem && <p className="text-sm text-amber-900">Linked people could not load.</p>}
     {!contacts ? (!problem && <p role="status">Loading program contacts…</p>) : <>
       <p role="status" className="text-sm text-slate-600">{visible.length} matching contacts</p>
-      <ul className="space-y-3">{visible.map(contact => { const status = linkStatus(links[contact.import_key]); return <li key={contact.import_key} className="rounded-xl border border-purple-100 p-4">
+      <ul className="space-y-3">{visible.map(contact => { const status = linkStatus(links[contact.import_key]); return <li key={contact.import_key} className="rounded-xl border border-pulse-100 p-4">
         <h3 className="font-semibold">{contact.display_name}</h3>
         <p className="break-all text-sm">{contact.email}</p>
         {contact.phone_original && <p className="text-sm">{contact.phone_original}</p>}
         <p className="text-sm text-slate-600">{contact.programs.map(value => value === "MTA" ? "Mighty Turn Around" : value).join(" · ")}</p>
         <ul className="mt-1 text-sm">{describeEvidence(contact).map(line => <li key={line}>{line}</li>)}</ul>
         {status.text && <p className="mt-1 text-sm font-semibold">{status.text}</p>}
-        {contact.relationship === "review" ? <p className="mt-2 text-sm text-amber-900">Contact details need review before follow-up.</p> : status.canPrepare && <button type="button" onClick={() => onChoose({ importKey: contact.import_key, name: contact.display_name, phone: contact.phone_original })} className="mt-3 min-h-11 rounded-lg border border-purple-200 px-4">Prepare follow-up</button>}
+        {contact.relationship === "review" ? <p className="mt-2 text-sm text-amber-900">Contact details need review before follow-up.</p> : status.canPrepare && <button type="button" onClick={() => onChoose({ importKey: contact.import_key, name: contact.display_name, phone: contact.phone_original })} className="mt-3 min-h-11 rounded-lg border border-pulse-200 px-4">Prepare follow-up</button>}
         <ContactPermissionPanel address={contact.email} personId={people[contact.import_key]?.personId} states={permissions ? permissions[contact.email] ?? {} : undefined} onChanged={() => setRevision(value => value + 1)} />
         {!peopleProblem && <PersonLinkPanel contactKey={contact.import_key} contactName={contact.display_name} linked={people[contact.import_key]} onChanged={() => setRevision(value => value + 1)} />}
       </li>; })}</ul>

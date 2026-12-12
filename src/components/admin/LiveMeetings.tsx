@@ -55,7 +55,7 @@ export default function LiveMeetings() {
       <label className="block">Meeting status<select value={meeting.status} onChange={event => update(meeting.program, { status: event.target.value as Meeting["status"] })} className="ml-3 rounded border p-3">
         <option value="inactive">Off</option><option value="upcoming">Coming up</option><option value="active">Open now</option>
       </select></label>
-      <button disabled={saving} className="rounded bg-purple-900 px-5 py-3 text-white disabled:opacity-50">{saving ? "Saving…" : `Save ${meeting.title}`}</button>
+      <button disabled={saving} className="rounded bg-pulse-900 px-5 py-3 text-white disabled:opacity-50">{saving ? "Saving…" : `Save ${meeting.title}`}</button>
     </form>)}
   </section>;
 }

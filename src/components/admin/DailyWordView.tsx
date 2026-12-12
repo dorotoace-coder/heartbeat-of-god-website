@@ -41,7 +41,7 @@ const empty = (): FormState => ({
 const URL_FIELDS = ["image_url", "youtube_url", "instagram_url", "tiktok_url"] as const;
 
 const input =
-  "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40";
+  "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pulse-600/40";
 const label = "block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5";
 
 export function DailyWordView() {
@@ -216,7 +216,7 @@ export function DailyWordView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-800 dark:text-slate-100">
-            <BookOpen className="text-blue-600" size={24} /> Daily Word
+            <BookOpen className="text-pulse-700" size={24} /> Daily Word
           </h2>
           <p className="mt-1 text-sm text-slate-500">
             Published posts appear at /daily-word. Today’s published post replaces the home page Word of the Day (refreshes within the hour).
@@ -225,7 +225,7 @@ export function DailyWordView() {
         {canEdit && !form && (
           <button
             onClick={() => { setFormError(null); setForm(empty()); }}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-pulse-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-pulse-800"
           >
             <Plus size={16} /> New Daily Word
           </button>
@@ -306,9 +306,9 @@ export function DailyWordView() {
                 if (file) void uploadImage(file);
                 e.currentTarget.value = "";
               }}
-              className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:font-semibold file:text-blue-700"
+              className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-pulse-50 file:px-4 file:py-2 file:font-semibold file:text-pulse-800"
             />
-            {uploading && <p className="mt-2 flex items-center gap-2 text-sm text-blue-600"><Loader2 size={15} className="animate-spin" /> Uploading image…</p>}
+            {uploading && <p className="mt-2 flex items-center gap-2 text-sm text-pulse-700"><Loader2 size={15} className="animate-spin" /> Uploading image…</p>}
             {form.image_url && <p className="mt-2 break-all text-xs text-slate-500">Attached image: {form.image_url}</p>}
             <p className="mt-2 text-xs text-slate-500">Upload first, then save as draft or publish. The full image shows without cropping.</p>
           </div>
@@ -361,7 +361,7 @@ export function DailyWordView() {
                       <span className="text-xs font-bold text-slate-400">{formatPublishDate(w.publish_date, "short")}</span>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                         scheduled
-                          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400"
+                          ? "bg-pulse-100 text-pulse-800 dark:bg-pulse-900/40 dark:text-pulse-400"
                           : w.published
                             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400"
                             : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
@@ -383,7 +383,7 @@ export function DailyWordView() {
                         <button onClick={() => togglePublish(w)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800" title={w.published ? "Unpublish" : "Publish"}>
                           {w.published ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
-                        <button onClick={() => edit(w)} className="rounded-lg p-2 text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20" title="Edit">
+                        <button onClick={() => edit(w)} className="rounded-lg p-2 text-slate-400 hover:bg-pulse-50 hover:text-pulse-700 dark:hover:bg-pulse-900/20" title="Edit">
                           <Edit3 size={16} />
                         </button>
                       </>

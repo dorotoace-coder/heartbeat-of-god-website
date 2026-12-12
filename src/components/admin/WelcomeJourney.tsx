@@ -65,7 +65,7 @@ export default function WelcomeJourney({ name, automatic, showTrigger = true, op
     { label: "Discover your gifts", done: false, href: "/departments" },
     { label: "Find your place to serve", done: journey?.serving, href: "/departments" },
   ];
-  return <div className={showTrigger ? "border-b border-purple-100 bg-white px-5 py-2 text-purple-950 print:hidden" : "text-purple-950 print:hidden"}>
+  return <div className={showTrigger ? "border-b border-pulse-100 bg-white px-5 py-2 text-pulse-950 print:hidden" : "text-pulse-950 print:hidden"}>
     {showTrigger && <button type="button" onClick={() => {
       if (journey) dialog.current?.showModal();
       else void load();
@@ -73,12 +73,12 @@ export default function WelcomeJourney({ name, automatic, showTrigger = true, op
     {!journey && message && (showTrigger || openRequest > 0) && <p role="status" className={showTrigger ? "text-sm" : "px-5 py-2 text-sm"}>{message}</p>}
     <dialog ref={dialog} aria-labelledby="journey-title"
       onCancel={event => { event.preventDefault(); void update(true); }}
-      className="m-auto max-h-[90dvh] w-[90vw] max-w-2xl overflow-y-auto rounded-3xl border border-purple-100 bg-[#fcfaff] p-0 text-slate-950 shadow-2xl backdrop:bg-purple-950/45">
+      className="m-auto max-h-[90dvh] w-[90vw] max-w-2xl overflow-y-auto rounded-3xl border border-pulse-100 bg-pulse-25 p-0 text-slate-950 shadow-2xl backdrop:bg-pulse-950/45">
       <div className="p-6 sm:p-8">
         <div className="flex items-start gap-4">
           <Image src="/pastor-amos-portrait-2026.jpg" alt="Pastor Amos Unogwu" width={96} height={112}
             className="h-28 w-24 shrink-0 rounded-2xl object-cover object-top" />
-          <div><p className="text-sm text-purple-700">Heartbeat of God</p>
+          <div><p className="text-sm text-pulse-700">Heartbeat of God</p>
             <h2 id="journey-title" className="mt-1 font-serif text-3xl">Welcome{firstName ? ", " + firstName : " home"}.</h2>
             <p className="mt-2 text-sm leading-6">You are valued, and we’re glad you’re here. There is a place for you to belong, grow and serve.</p>
             <p className="mt-2 text-xs text-slate-600">Pastor Amos Unogwu · Senior Pastor</p>
@@ -88,19 +88,19 @@ export default function WelcomeJourney({ name, automatic, showTrigger = true, op
         <h3 className="mt-6 text-lg font-semibold">Your next steps</h3>
         <ol className="mt-3 space-y-2">{steps.map(step => <li key={step.label}>
           <Link href={step.href} onClick={() => { void update(true); dialog.current?.close(); }}
-            className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-purple-100 bg-white px-4 py-3 text-sm">
-            {step.label}<span className="text-xs text-purple-700">{step.done ? "Recorded" : "Explore →"}</span>
+            className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-pulse-100 bg-white px-4 py-3 text-sm">
+            {step.label}<span className="text-xs text-pulse-700">{step.done ? "Recorded" : "Explore →"}</span>
           </Link>
         </li>)}</ol>
         <p className="mt-3 text-sm text-slate-600">The ministry team reviews membership details and agrees training and serving assignments with you.</p>
-        <label className="mt-5 flex items-start gap-3 rounded-xl bg-purple-50 p-4 text-sm leading-6">
+        <label className="mt-5 flex items-start gap-3 rounded-xl bg-pulse-50 p-4 text-sm leading-6">
           <input type="checkbox" checked={journey?.training_emails ?? false} disabled={busy || !journey}
             onChange={event => void update(false, event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
           <span>Email me my training results and course completion updates. I can change this choice here anytime.</span>
         </label>
         <p role="status" className="mt-3 text-sm">{message}</p>
         <button type="button" disabled={busy} onClick={() => void update(true)}
-          className="mt-3 min-h-11 rounded-xl bg-purple-950 px-5 font-semibold text-white">{busy ? "Saving…" : "Continue"}</button>
+          className="mt-3 min-h-11 rounded-xl bg-pulse-950 px-5 font-semibold text-white">{busy ? "Saving…" : "Continue"}</button>
       </div>
     </dialog>
   </div>;

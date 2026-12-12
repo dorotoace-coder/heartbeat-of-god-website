@@ -104,7 +104,7 @@ export default function ServicePreparation() {
       <header>
         <h1
           id="preparation-title"
-          className="text-3xl font-semibold text-purple-950"
+          className="text-3xl font-semibold text-pulse-950"
         >
           Service preparation
         </h1>
@@ -113,7 +113,7 @@ export default function ServicePreparation() {
           times are {TIME_LABEL}.
         </p>
       </header>
-      <details className="rounded-2xl border border-purple-100 bg-white p-4">
+      <details className="rounded-2xl border border-pulse-100 bg-white p-4">
         <summary className="min-h-11 cursor-pointer font-semibold">
           How to prepare
         </summary>
@@ -190,8 +190,8 @@ export default function ServicePreparation() {
             }} />
             {plan && (
               <>
-                <div className="rounded-2xl border border-purple-100 bg-white p-5">
-                  <h2 className="text-xl font-semibold text-purple-950">
+                <div className="rounded-2xl border border-pulse-100 bg-white p-5">
+                  <h2 className="text-xl font-semibold text-pulse-950">
                     {plan.title}
                   </h2>
                   <p className="mt-1 text-sm">
@@ -252,7 +252,7 @@ export default function ServicePreparation() {
                       <button disabled={busy} className={button}>
                         {busy ? "Saving coordinator…" : "Save coordinator"}
                       </button>
-                      {message && <p role="status" className="rounded-xl bg-purple-50 p-3 text-sm">{message}</p>}
+                      {message && <p role="status" className="rounded-xl bg-pulse-50 p-3 text-sm">{message}</p>}
                     </form>
                   </details>
                 )}
@@ -280,12 +280,12 @@ export default function ServicePreparation() {
                     )}
                   </div>
                 ) : null}
-                {plan.version === 0 && <p className="rounded-2xl border border-purple-100 bg-white p-5">Add duty will appear here after the coordinator is saved successfully.</p>}
+                {plan.version === 0 && <p className="rounded-2xl border border-pulse-100 bg-white p-5">Add duty will appear here after the coordinator is saved successfully.</p>}
                 {plan.version > 0 &&
                   plan.can_manage &&
                   !plan.cancelled &&
                   !plan.needs_review && (
-                    <details className="rounded-2xl border border-purple-200 bg-white p-5">
+                    <details className="rounded-2xl border border-pulse-200 bg-white p-5">
                       <summary className="min-h-11 cursor-pointer font-semibold">
                         Add a preparation duty
                       </summary>

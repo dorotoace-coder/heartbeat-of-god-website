@@ -5,8 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { permissionPurposes, permissionStateLabels, type PermissionState } from "@/lib/people/links";
 import { useSafeSave } from "@/lib/people/useSafeSave";
 
-const button = "min-h-11 rounded-lg border border-purple-200 bg-white px-3 disabled:opacity-50";
-const field = "mt-1 block min-h-11 w-full rounded-lg border border-purple-200 bg-white p-2";
+const button = "min-h-11 rounded-lg border border-pulse-200 bg-white px-3 disabled:opacity-50";
+const field = "mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 bg-white p-2";
 const methods = [["in_person", "In person"], ["reply_message", "They replied to a message or call"], ["signed_form", "Signed form"]] as const;
 
 /** What this address has agreed to receive, and recording a new decision. Owner only; nothing is sent from here. */
@@ -25,7 +25,7 @@ export default function ContactPermissionPanel({ address, personId, states, onCh
   const ready = purposes.length > 0 && !busy && (mode === "withdrawn" || (method && wording.trim().length >= 10 && checked));
   const open = (next: "granted" | "withdrawn") => { setMode(next); setPurposes([]); setMethod(""); setWording(""); setNote(""); setChecked(false); };
 
-  return <div className="mt-3 rounded-lg border border-purple-100 p-3 text-sm">
+  return <div className="mt-3 rounded-lg border border-pulse-100 p-3 text-sm">
     <p className="font-semibold">Email permission</p>
     <ul className="mt-1">{permissionPurposes.map(([purpose, label]) => <li key={purpose}>{label}: {permissionStateLabels[state(purpose)]}</li>)}</ul>
     {!states && <p className="text-amber-900">Permission could not load. Treat every type as not asked.</p>}

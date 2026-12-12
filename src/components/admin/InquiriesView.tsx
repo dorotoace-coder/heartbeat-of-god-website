@@ -11,7 +11,7 @@ const STATUSES: Inquiry["status"][] = ["pending", "reviewed", "contacted"];
 
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400",
-  reviewed: "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400",
+  reviewed: "bg-pulse-100 dark:bg-pulse-900/40 text-pulse-800 dark:text-pulse-400",
   contacted: "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400",
 };
 
@@ -68,7 +68,7 @@ export function InquiriesView() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-          <Inbox className="text-blue-600" size={24} />
+          <Inbox className="text-pulse-700" size={24} />
           Inbox
         </h1>
         <p className="text-sm text-slate-500">Website messages: prayer requests, newcomer cards and connect forms.</p>
@@ -81,7 +81,7 @@ export function InquiriesView() {
             onClick={() => setFilter(f)}
             className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
               filter === f
-                ? "bg-blue-600 text-white shadow-sm"
+                ? "bg-pulse-700 text-white shadow-sm"
                 : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
             }`}
           >

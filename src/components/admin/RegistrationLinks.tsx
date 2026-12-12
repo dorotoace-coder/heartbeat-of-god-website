@@ -6,7 +6,7 @@ import type { LinkedPerson } from "@/lib/people/links";
 import { useSafeSave } from "@/lib/people/useSafeSave";
 
 type Registration = { registration_id: string; full_name: string; registered_at: string; same_phone: boolean; linked_person: string | null; link_id: string | null };
-const button = "min-h-11 rounded-lg border border-purple-200 bg-white px-3 disabled:opacity-50";
+const button = "min-h-11 rounded-lg border border-pulse-200 bg-white px-3 disabled:opacity-50";
 
 /** Mighty Turn Around registrations with the linked contact's email, linkable one at a time. */
 export default function RegistrationLinks({ contactKey, person }: { contactKey: string; person: LinkedPerson }) {
@@ -31,7 +31,7 @@ export default function RegistrationLinks({ contactKey, person }: { contactKey: 
   const date = (value: string) => new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
   if (!open) return <button type="button" onClick={() => setOpen(true)} className={`${button} mt-2`}>Show registrations</button>;
-  return <div className="mt-3 space-y-2 border-t border-purple-100 pt-3">
+  return <div className="mt-3 space-y-2 border-t border-pulse-100 pt-3">
     <p className="font-semibold">Mighty Turn Around registrations with this email</p>
     {!rows ? <p role="status">Loading registrations…</p> : loadProblem ? <p className="text-amber-900">{loadProblem}</p> :
       !rows.length ? <p>No registrations use this email.</p> :

@@ -18,14 +18,14 @@ export default function ForgotPassword({ tone = "light" }: { tone?: "light" | "d
   const dark = tone === "dark";
   const link = dark
     ? "text-sm text-white/50 underline hover:text-white/80"
-    : "text-sm font-semibold text-purple-900 underline";
+    : "text-sm font-semibold text-pulse-900 underline";
   const field = dark
     ? "mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white"
-    : "mt-2 min-h-12 w-full rounded-xl border border-purple-200 bg-white p-3 text-base text-slate-950";
+    : "mt-2 min-h-12 w-full rounded-xl border border-pulse-200 bg-white p-3 text-base text-slate-950";
   const submit = dark
     ? "min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20 disabled:opacity-60"
-    : "inline-flex min-h-11 items-center justify-center rounded-xl border border-purple-200 px-4 py-2 text-sm font-semibold text-purple-950 disabled:opacity-60";
-  const note = dark ? "text-sm text-blue-100/80" : "text-sm leading-6 text-slate-700";
+    : "inline-flex min-h-11 items-center justify-center rounded-xl border border-pulse-200 px-4 py-2 text-sm font-semibold text-pulse-950 disabled:opacity-60";
+  const note = dark ? "text-sm text-pulse-100/80" : "text-sm leading-6 text-slate-700";
 
   async function request(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +67,7 @@ export default function ForgotPassword({ tone = "light" }: { tone?: "light" | "d
 
   return (
     <form onSubmit={request} className="grid gap-3" aria-label="Reset your password">
-      <label className={dark ? "text-sm text-blue-100/80" : "text-sm font-semibold"}>
+      <label className={dark ? "text-sm text-pulse-100/80" : "text-sm font-semibold"}>
         Email for the reset link
         <input name="email" type="email" required autoComplete="email" className={field} />
       </label>
