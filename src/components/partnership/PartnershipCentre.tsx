@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import ForgotPassword from "@/components/auth/ForgotPassword";
+import { PASSWORD_MIN_LENGTH, PASSWORD_RULE, passwordTooShort } from "@/lib/auth/password";
 import { MINISTRY_EMAIL } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import {
@@ -92,6 +93,10 @@ export default function PartnershipCentre({
   async function authenticate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    if (authMode === "signup" && passwordTooShort(String(form.get("password")))) {
+      setNotice(PASSWORD_RULE);
+      return;
+    }
     setBusy(true);
     setNotice("");
     try {
@@ -356,13 +361,14 @@ export default function PartnershipCentre({
                 name="password"
                 type="password"
                 required
-                minLength={8}
+                minLength={authMode === "signup" ? PASSWORD_MIN_LENGTH : undefined}
                 autoComplete={
                   authMode === "signin" ? "current-password" : "new-password"
                 }
                 className={input}
               />
             </label>
+            {authMode === "signup" && <p className="text-sm">{PASSWORD_RULE}</p>}
             <button disabled={busy} className={button}>
               {busy
                 ? "Please wait…"

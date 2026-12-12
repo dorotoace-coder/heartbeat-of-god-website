@@ -46,6 +46,8 @@ try {
   await page.goto(base + '/admin?view=pastor');
   await page.locator('summary', { hasText: /^Menu/ }).first().click();
   await expect(menu(page).getByRole('link', { name: 'People' })).toBeVisible();
+  // Less-used places sit under More.
+  await menu(page).locator('summary', { hasText: /^More$/ }).click();
   await expect(menu(page).getByRole('link', { name: 'Pastoral roles' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Treasury' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Staff invitations' })).toBeVisible();

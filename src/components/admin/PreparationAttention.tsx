@@ -4,6 +4,7 @@ import { pastorAttention, dutyLink } from '@/lib/preparation/model';
 import { usePreparationSnapshot } from './usePreparationSnapshot';
 import { button } from './preparationShared';
 import { TIME_LABEL } from "@/lib/pulse/labels";
+import { serviceOtherPlaces } from "@/lib/pulse/time";
 export default function PreparationAttention() {
   const {state,loading,error,now,refresh} = usePreparationSnapshot();
   const services = state ? pastorAttention(state,now) : [];
@@ -18,6 +19,7 @@ export default function PreparationAttention() {
       <ul className="mt-4 space-y-3">{services.slice(0,3).map(({plan,status,cover,overdue,blocked,waiting,funding}) => <li key={plan.id} className="rounded-2xl border border-purple-100 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="break-words font-semibold">{plan.title}</h3><span className="rounded-full bg-purple-50 px-3 py-1 text-sm font-semibold text-purple-950">{status}</span></div>
         <p className="mt-2 text-sm">{plan.service_date} · {plan.service_time.slice(0,5)} {TIME_LABEL}{plan.cancelled ? ' · Cancelled' : ''}</p>
+        {!plan.cancelled && <p className="text-xs text-slate-600">{serviceOtherPlaces(plan.service_date, plan.service_time)}</p>}
         <ul className="mt-2 space-y-1 text-sm text-slate-700">
           {!plan.cancelled && !plan.coordinator && <li>Assign a coordinator.</li>}
           {plan.needs_review && !plan.cancelled && <li>The service time changed. Check it before workers continue.</li>}

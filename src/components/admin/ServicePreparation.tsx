@@ -9,6 +9,7 @@ import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
 import { counts, nextServiceId, preparationError, type PreparationState } from "@/lib/preparation/model";
 import { field, button, type Run } from "./preparationShared";
 import { TIME_LABEL } from "@/lib/pulse/labels";
+import { serviceOtherPlaces } from "@/lib/pulse/time";
 export default function ServicePreparation() {
   const requestedService = useSearchParams().get("service");
   const [state, setState] = useState<PreparationState | null>(null),
@@ -195,6 +196,9 @@ export default function ServicePreparation() {
                   </h2>
                   <p className="mt-1 text-sm">
                     {plan.service_date} · {plan.service_time.slice(0, 5)} {TIME_LABEL}
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    {serviceOtherPlaces(plan.service_date, plan.service_time)}
                   </p>
                   <p className="mt-3 font-semibold">
                     Coordinator: {plan.coordinator ?? "Not assigned"}

@@ -65,10 +65,11 @@ export function DailyWordView() {
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) {
+      console.error("Daily Words could not load:", error);
       setLoadError(
         error.code === "42P01" || /daily_words/.test(error.message)
           ? "This section isn’t set up yet. Ask your administrator."
-          : error.message,
+          : "Daily Words could not load. Check your connection and try again.",
       );
     } else {
       setLoadError(null);
@@ -140,7 +141,8 @@ export function DailyWordView() {
       const { data } = supabase.storage.from("clt-devotionals").getPublicUrl(key);
       set("image_url", data.publicUrl);
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Image upload failed.");
+      console.error("Image upload failed:", error);
+      setFormError("Image not uploaded. Check the file and try again.");
     } finally {
       setUploading(false);
     }
@@ -185,8 +187,9 @@ export function DailyWordView() {
           ? "Another Daily Word uses that web address ending. Change the title or the ending."
           : error.code === "42501"
             ? "Your account can’t save Daily Words."
-            : error.message,
+            : "Daily Word not saved. Check your connection and try again.",
       );
+      console.error("Daily Word not saved:", error);
       return;
     }
     setForm(null);
@@ -195,14 +198,14 @@ export function DailyWordView() {
 
   const togglePublish = async (w: DailyWord) => {
     const { error } = await supabase.from("daily_words").update({ published: !w.published }).eq("id", w.id);
-    if (error) alert(error.message);
+    if (error) { console.error("Publish change failed:", error); alert("The change was not saved. Check your connection and try again."); }
     await load();
   };
 
   const remove = async (w: DailyWord) => {
     if (!confirm(`Delete “${w.title}”? This cannot be undone.`)) return;
     const { error } = await supabase.from("daily_words").delete().eq("id", w.id);
-    if (error) alert(error.message);
+    if (error) { console.error("Delete failed:", error); alert("Daily Word not deleted. Check your connection and try again."); }
     await load();
   };
 

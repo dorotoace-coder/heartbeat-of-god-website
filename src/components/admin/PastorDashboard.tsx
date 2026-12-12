@@ -30,12 +30,20 @@ import LiveMeetings from "./LiveMeetings";
 import DepartmentsView from "./DepartmentsView";
 import { useAccessFlags } from "@/lib/people/useAccessFlags";
 
-const navigation = [
-  ["overview", "Overview"], ["profile", "My profile"], ["help", "Help"], ["live", "Live service links"], ["training", "Training"], ["pastorate", "Pastoral roles"], ["preparation", "Service preparation"], ["attendance", "Attendance"], ["members", "People"], ["departments", "Departments"],
-  ["treasury", "Treasury"], ["media", "Media"], ["school", "Foundation School"],
-  ["followup", "Follow-up"], ["evangelism", "Evangelism"], ["events", "Events"], ["inquiries", "Inbox"],
-  ["dailyword", "Daily Word"], ["prayerwall", "Prayer wall"],
-] as const;
+type NavItem = readonly [id: string, label: string];
+
+/** The few places a pastor opens most. Treasury shows only for the Treasury seat. */
+const mainNavigation: readonly NavItem[] = [
+  ["overview", "Overview"], ["preparation", "Service preparation"], ["attendance", "Attendance"],
+  ["members", "People"], ["followup", "Follow-up"], ["media", "Media"], ["treasury", "Treasury"],
+];
+/** Everything else, grouped under More. Profile and Help live in the Home menu. */
+const moreNavigation: readonly { title: string; items: readonly NavItem[] }[] = [
+  { title: "Ministry", items: [["school", "Foundation School"], ["training", "Training"], ["departments", "Departments"], ["evangelism", "Evangelism"], ["pastorate", "Pastoral roles"]] },
+  { title: "Website", items: [["events", "Events"], ["dailyword", "Daily Word"], ["prayerwall", "Prayer wall"], ["inquiries", "Inbox"], ["live", "Live service links"]] },
+];
+const navigation: readonly NavItem[] = [...mainNavigation, ...moreNavigation.flatMap(group => group.items)];
+const viewHref = (id: string) => id === "overview" ? "/admin?view=pastor" : `/admin?view=${id}`;
 
 export default function PastorDashboard() {
   const params = useSearchParams();
@@ -44,7 +52,8 @@ export default function PastorDashboard() {
   const [name, setName] = useState("");
   // Treasury is shown only to the holder of a Treasury seat, never to a second administrator.
   const { treasurySeat } = useAccessFlags();
-  const menu = navigation.filter(([id]) => id !== "treasury" || treasurySeat === true);
+  const mainMenu = mainNavigation.filter(([id]) => id !== "treasury" || treasurySeat === true);
+  const inMore = moreNavigation.some(group => group.items.some(([id]) => id === view));
   const [role, setRole] = useState<UserRole>("pastor");
 
   useEffect(() => {
@@ -94,15 +103,25 @@ export default function PastorDashboard() {
             onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
         </div>
         <details key={view} className="mx-auto mt-3 max-w-7xl">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Menu · {menu.find(([id]) => id===view)?.[1] ?? "Overview"}</summary>
-        <nav aria-label="Pastor menu" className="mx-auto mt-4 flex max-w-7xl flex-wrap gap-2">
-          {menu.map(([id, label]) => <Link key={id} href={id === "overview" ? "/admin?view=pastor" : `/admin?view=${id}`}
-            aria-current={view === id ? "page" : undefined}
-            className={`rounded-full px-3 py-2 text-sm font-medium transition ${view === id ? "bg-[#2e1252] text-white" : "bg-purple-50 text-purple-950 hover:bg-purple-100"}`}>{label}</Link>)}
-        </nav>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Menu · {navigation.find(([id]) => id === view)?.[1] ?? "Overview"}</summary>
+          <nav aria-label="Pastor menu" className="mt-3 space-y-3">
+            <ul className="flex flex-wrap gap-2">{mainMenu.map(item => <NavPill key={item[0]} item={item} current={view} />)}</ul>
+            <details open={inMore}>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-950">More</summary>
+              {moreNavigation.map(group => <div key={group.title} className="mt-2">
+                <p className="text-xs font-semibold text-slate-600">{group.title}</p>
+                <ul className="mt-1 flex flex-wrap gap-2">{group.items.map(item => <NavPill key={item[0]} item={item} current={view} />)}</ul>
+              </div>)}
+            </details>
+          </nav>
         </details>
       </header>
       <main id="main-content" className="mx-auto max-w-7xl p-4 sm:p-8">{content()}</main>
     </div>
   </AdminContext.Provider>;
+}
+
+function NavPill({ item: [id, label], current }: { item: NavItem; current: string }) {
+  return <li><Link href={viewHref(id)} aria-current={current === id ? "page" : undefined}
+    className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium transition ${current === id ? "bg-[#2e1252] text-white" : "bg-purple-50 text-purple-950 hover:bg-purple-100"}`}>{label}</Link></li>;
 }
