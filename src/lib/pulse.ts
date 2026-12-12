@@ -5,23 +5,13 @@ export type PulseState = {
   activeEvent: string | null;
   nextEventDate: string;
   nextEventName: string;
+  /** Only from the pulse record in the database; null when there is none. Never invented. */
   sermonOfTheDay: {
     title: string;
     preacher: string;
     imageUrl: string;
-  };
-  globalMetrics: {
-    activeUsers: number;
-    totalGivingThisWeek: number;
-    departmentSignups: number;
-  };
+  } | null;
 };
-
-const SERMON_ARCHIVE = [
-  { title: "The Dimension of Eternal Rest", preacher: "Pastor Amos Unogwu", imageUrl: "/pastor-amos-2026.jpg" },
-  { title: "Walking in Divine Authority", preacher: "Pastor Amos Unogwu", imageUrl: "/pastor-amos-2026.jpg" },
-  { title: "Fresh Oil for a New Season", preacher: "Pastor Amos Unogwu", imageUrl: "/pastor-amos-2026.jpg" }
-];
 
 export function getAutonomousPulse(): PulseState {
   const now = new Date();
@@ -47,24 +37,12 @@ export function getAutonomousPulse(): PulseState {
     }
   }
 
-  // 3. Autonomous Sermon of the day (rotates daily based on day of year)
-  const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24);
-  const sermonIndex = dayOfYear % SERMON_ARCHIVE.length;
-
-  // 4. Simulated organic growth metrics (fluctuates slightly throughout the day)
-  const baseUsers = 1205;
-  const timeMod = Math.floor(now.getTime() / 100000) % 50; // Fluctuates between 0 and 50 automatically
-  
   return {
     isLive,
     activeEvent,
     nextEventDate: nextEventDateObj.toISOString(),
     nextEventName: "Sunday Celebration Service",
-    sermonOfTheDay: SERMON_ARCHIVE[sermonIndex],
-    globalMetrics: {
-      activeUsers: baseUsers + timeMod,
-      totalGivingThisWeek: 45250,
-      departmentSignups: 12 + (dayOfYear % 5)
-    }
+    // No usage or giving figures here: there is no real source for them.
+    sermonOfTheDay: null,
   };
 }

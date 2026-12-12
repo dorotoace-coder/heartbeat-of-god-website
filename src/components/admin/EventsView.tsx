@@ -4,10 +4,12 @@ import { offerHelp } from "@/lib/help/proactive";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { eventPhase, safeEventLink } from "@/lib/events/lifecycle";
 import { hasEnded, currentEvent } from "@/config/currentEvent";
-import { Calendar, Plus, MapPin, Clock, ArrowRight, MoreVertical, X, Edit3, Trash2, Megaphone, Loader2 } from "lucide-react";
+import { Calendar, Plus, MapPin, Clock, MoreVertical, X, Edit3, Trash2, Loader2 } from "lucide-react";
 import { useAdminRole, canPerformAction } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
 import { formatEventDate, eventInputValue, eventInputToIso } from "@/lib/format";
+import { lagosTime, otherPlacesLine } from "@/lib/pulse/time";
+import ConfirmDialog from "./ConfirmDialog";
 import { generateRecurringEvents, type RecurringEventInstance } from './generateRecurringEvents';
 import { TIME_LABEL } from "@/lib/pulse/labels";
 interface EventItem {
@@ -70,7 +72,7 @@ function EventActionDropdown({ onEdit, onDelete }: {
             className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
           >
             <Trash2 size={14} />
-            Delete Event
+            Delete event
           </button>
         </div>
       )}
@@ -174,56 +176,6 @@ function EventModal({ event, onClose, onSave, saving }: {
   );
 }
 
-// ─── Broadcast Modal ─────────────────────────────────────
-function BroadcastModal({ onClose }: { onClose: () => void }) {
-  const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
-
-  const handleSend = () => {
-    if (!message.trim()) return;
-    setSent(true);
-    setTimeout(onClose, 1500);
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
-        <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-3">
-            <Megaphone className="text-blue-500" size={22} />
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Prepare broadcast</h2>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={20} /></button>
-        </div>
-        <div className="px-8 py-6">
-          {sent ? (
-            <div className="text-center py-8 animate-in fade-in duration-300">
-              <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">✓</div>
-              <p className="font-bold text-slate-800 dark:text-slate-100">Broadcast queued.</p>
-              <p className="text-xs text-slate-400 mt-1">The message will be sent to all active sessions.</p>
-            </div>
-          ) : (
-            <>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Broadcast message</label>
-              <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} placeholder="Enter the announcement…"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
-              />
-            </>
-          )}
-        </div>
-        {!sent && (
-          <div className="px-8 py-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
-            <button onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Cancel</button>
-            <button onClick={handleSend} disabled={!message.trim()}
-              className="px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] disabled:opacity-40 disabled:pointer-events-none"
-            >Send broadcast</button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ─── Main View ───────────────────────────────────────────
 export function EventsView() {
   const role = useAdminRole();
@@ -235,7 +187,7 @@ export function EventsView() {
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
-  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<EventItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -317,19 +269,17 @@ export function EventsView() {
   };
 
   // ── Delete ─────────────────────────────────────────────
-  const handleDelete = async (id: string) => {
-    const ev = events.find(e => e.id === id);
-    const repeating = !!ev && ev.recurrence !== "one-time";
-    // Deleting uses the base record, so a repeating event loses every date.
-    if (!window.confirm(repeating
-      ? `Delete “${ev?.name}”? This removes every date of this repeating event. This cannot be undone.`
-      : `Delete “${ev?.name ?? "this event"}”? This cannot be undone.`)) return;
+  // Deleting uses the base record, so a repeating event loses every date.
+  const isSeries = (ev: EventItem) => ev.recurrence !== "one-time";
+  const handleDelete = async (ev: EventItem) => {
+    setPendingDelete(null);
+    const repeating = isSeries(ev);
     try {
       // Extract base UUID for recurring events
-      const baseId = id.split('_')[0];
+      const baseId = ev.id.split('_')[0];
       const { error } = await supabase.from("events").delete().eq("id", baseId);
       if (error) throw error;
-      showToast(repeating ? `"${ev?.name}" and all its dates deleted.` : `"${ev?.name}" deleted.`);
+      showToast(repeating ? `"${ev.name}" and all its dates deleted.` : `"${ev.name}" deleted.`);
       await fetchEvents();
     } catch (err) {
       console.error("Delete failed:", err);
@@ -338,7 +288,7 @@ export function EventsView() {
   };
 
   const formatDate = (iso: string) => formatEventDate(iso).full;
-  const formatTime = (iso: string) => formatEventDate(iso).time;
+  const formatTime = (iso: string) => `${lagosTime(new Date(iso))} ${TIME_LABEL}`;
 
 
   return (
@@ -347,7 +297,7 @@ export function EventsView() {
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
             <Calendar className="text-blue-600" size={24} />
-            Events Engine
+            Events
           </h1>
           <p className="text-sm text-slate-500">Services and special events.</p>
         </div>
@@ -369,7 +319,7 @@ export function EventsView() {
         </li>)}</ul>
         {!loading && sourceEvents.length === 0 && <p className="mt-3 text-sm">No event records to review.</p>}
       </section>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="max-w-3xl">
         <div className="space-y-4">
           <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">Upcoming</h2>
 
@@ -410,7 +360,7 @@ export function EventsView() {
                     <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-slate-500">
                       <div className="flex items-center gap-1.5">
                         <Clock size={14} className="text-slate-400" />
-                        {formatTime(event.event_date)}
+                        <span>{formatTime(event.event_date)}<span className="block text-[11px] text-slate-400">{otherPlacesLine(new Date(event.event_date))}</span></span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <MapPin size={14} className="text-slate-400" />
@@ -423,7 +373,7 @@ export function EventsView() {
                   </div>
                   <EventActionDropdown
                     onEdit={() => { setEditingEvent(event); setModalOpen(true); }}
-                    onDelete={() => handleDelete(event.id)}
+                    onDelete={() => setPendingDelete(event)}
                   />
                   <div className="absolute right-[-20px] bottom-[-20px] opacity-[0.03] group-hover:translate-x-[-10px] group-hover:translate-y-[-10px] transition-transform duration-700">
                     <Calendar size={120} />
@@ -432,28 +382,6 @@ export function EventsView() {
               </div>
             ))
           )}
-        </div>
-
-        <div className="space-y-6">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Live resonance</h2>
-          <div className="bg-slate-900 rounded-2xl p-8 text-white relative overflow-hidden shadow-xl shadow-slate-950/20">
-            <div className="relative z-10">
-              <h3 className="text-xl font-headline italic mb-4">Divine connectivity</h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                Next Global Synchronous Event starting in
-                <span className="text-blue-400 font-bold ml-2">48 hours</span>.
-                All systems are primed for a high-bandwidth spiritual exchange.
-              </p>
-              <button
-                onClick={() => setBroadcastOpen(true)}
-                className="flex items-center gap-2 group text-blue-400 font-bold text-sm hover:text-blue-300 transition-colors"
-              >
-                Prepare broadcast module
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/10 blur-[60px] rounded-full" />
-          </div>
         </div>
       </div>
 
@@ -466,7 +394,13 @@ export function EventsView() {
           saving={saving}
         />
       )}
-      {broadcastOpen && <BroadcastModal onClose={() => setBroadcastOpen(false)} />}
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title={pendingDelete && isSeries(pendingDelete) ? "Delete this series? This can’t be undone." : "Delete this event? This can’t be undone."}
+        detail={pendingDelete ? (isSeries(pendingDelete) ? `Every date of “${pendingDelete.name}” will be removed.` : `“${pendingDelete.name}” will be removed.`) : undefined}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => { if (pendingDelete) void handleDelete(pendingDelete); }}
+      />
 
       {/* Toast */}
       {toast && (

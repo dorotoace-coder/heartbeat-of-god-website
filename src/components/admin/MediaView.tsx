@@ -9,6 +9,7 @@ import { sermonUrl, youtubeId, formatPreached, safeHttps } from "@/lib/sermons";
 import { offerHelp } from "@/lib/help/proactive";
 import { withdrawRecording } from "@/lib/media-publication";
 import { deleteSermon } from "@/lib/media-delete";
+import ConfirmDialog from "./ConfirmDialog";
 
 interface MediaItem {
   publication_status?: "draft" | "published";
@@ -226,10 +227,17 @@ export function MediaView() {
   };
 
   // ── Delete ─────────────────────────────────────────────
-  const handleDelete = async (id: string) => {
+  // Asks first in a plain dialog; the delete runs only after Delete is pressed.
+  const [pendingDelete, setPendingDelete] = useState<MediaItem | null>(null);
+  const handleDelete = (id: string) => {
     if (!canDelete || deletingRef.current.has(id)) return;
     const item = media.find(m => m.id === id);
-    if (!item || !window.confirm(`Remove "${item.title}" from the ministry media library? This does not delete the original video from YouTube or storage.`)) return;
+    if (item) setPendingDelete(item);
+  };
+  const confirmDelete = async (item: MediaItem) => {
+    setPendingDelete(null);
+    const id = item.id;
+    if (!canDelete || deletingRef.current.has(id)) return;
     deletingRef.current.add(id);
     setDeletingIds(new Set(deletingRef.current));
     try {
@@ -240,7 +248,9 @@ export function MediaView() {
       showToast(`"${item.title}" deleted from the media library.`);
     } catch (err) {
       console.error("Delete failed:", err);
-      showToast("⚠ The video could not be deleted. Try again.");
+      // deleteSermon throws its own plain guidance; any other error text stays in the console.
+      const message = err instanceof Error && /^(No video was deleted|This video is still selected)/.test(err.message) ? err.message : "The video could not be deleted. Try again.";
+      showToast("⚠ " + message);
     } finally {
       deletingRef.current.delete(id);
       setDeletingIds(new Set(deletingRef.current));
@@ -400,6 +410,14 @@ export function MediaView() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title="Delete this sermon? This can’t be undone."
+        detail={pendingDelete ? `“${pendingDelete.title}” will be removed from the media library. The original video on YouTube or in storage is kept.` : undefined}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => { if (pendingDelete) void confirmDelete(pendingDelete); }}
+      />
 
       {/* Toast */}
       {toast && (
