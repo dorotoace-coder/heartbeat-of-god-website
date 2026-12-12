@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PASSWORD_MIN_LENGTH, PASSWORD_RULE, passwordTooShort } from "@/lib/auth/password";
 import { supabase } from "@/lib/supabase";
 import { inviteProblem, roleAccess, roleLabel } from "@/lib/people/invitations";
 
@@ -38,7 +39,7 @@ export default function InvitationAccept({ token }: { token: string }) {
   async function savePassword() {
     setPasswordMessage("");
     const result = await supabase.auth.updateUser({ password });
-    setPasswordMessage(result.error ? "Password not saved. Use at least 8 characters and try again." : "Password saved. Use it to sign in next time.");
+    setPasswordMessage(result.error ? `Password not saved. ${PASSWORD_RULE}` : "Password saved. Use it to sign in next time.");
     if (!result.error) setPassword("");
   }
 
@@ -66,8 +67,9 @@ export default function InvitationAccept({ token }: { token: string }) {
     <section className="space-y-2 rounded-2xl border border-purple-100 bg-white p-5 text-sm">
       <h2 className="font-semibold">New to Pulse OS?</h2>
       <p>If you opened this from an invitation email, set a password now so you can sign in next time.</p>
-      <label className="block">New password<input type="password" autoComplete="new-password" minLength={8} value={password} onChange={event => setPassword(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-purple-200 p-2" /></label>
-      <button type="button" disabled={password.length < 8} onClick={() => void savePassword()} className={`${button} border border-purple-200`}>Save password</button>
+      <label className="block">New password<input type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} aria-describedby="invite-password-rule" value={password} onChange={event => setPassword(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-purple-200 p-2" /></label>
+      <p id="invite-password-rule" className="text-sm">{PASSWORD_RULE}</p>
+      <button type="button" disabled={passwordTooShort(password)} onClick={() => void savePassword()} className={`${button} border border-purple-200`}>Save password</button>
       {passwordMessage && <p role="status">{passwordMessage}</p>}
     </section>
   </main>;

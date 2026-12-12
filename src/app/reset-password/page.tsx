@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { PASSWORD_MIN_LENGTH, PASSWORD_RULE, passwordTooShort } from "@/lib/auth/password";
 import Link from "next/link";
 import ForgotPassword from "@/components/auth/ForgotPassword";
 
@@ -57,6 +58,10 @@ export default function ResetPassword() {
     if (status !== "ready" || busy) return;
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password") ?? "");
+    if (passwordTooShort(password)) {
+      setError(PASSWORD_RULE);
+      return;
+    }
     if (password !== form.get("confirm")) {
       setError("The passwords do not match.");
       return;
@@ -81,7 +86,7 @@ export default function ResetPassword() {
       }
       const result = await supabase.auth.updateUser({ password });
       if (result.error) {
-        setError("Your password could not be saved. Try a longer password that you haven't used here before.");
+        setError("Your password could not be saved. Try a longer password that you haven’t used here before.");
         return;
       }
       setStatus("saved");
@@ -117,12 +122,12 @@ export default function ResetPassword() {
         {status === "ready" && (
           <form onSubmit={save} className="mt-5 space-y-4">
             <label className="block font-semibold">New password
-              <input className={input} name="password" type="password" autoComplete="new-password" minLength={8} required />
+              <input className={input} name="password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required />
             </label>
             <label className="block font-semibold">Confirm new password
-              <input className={input} name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+              <input className={input} name="confirm" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required />
             </label>
-            <p className="text-sm">Use at least 8 characters.</p>
+            <p className="text-sm">{PASSWORD_RULE}</p>
             {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
             <button disabled={busy} className="min-h-11 w-full rounded-lg bg-[#2E1252] px-4 text-white disabled:opacity-60">
               {busy ? "Saving…" : "Save new password"}

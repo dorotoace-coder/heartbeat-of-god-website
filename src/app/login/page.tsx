@@ -1,6 +1,7 @@
 "use client";
 
 import { offerHelp } from "@/lib/help/proactive";
+import { PASSWORD_MIN_LENGTH, PASSWORD_RULE, passwordTooShort } from "@/lib/auth/password";
 import AskH from "@/components/admin/AskH";
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -36,6 +37,7 @@ function LoginContent() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (mode === "signup" && !fullName.trim()) throw new Error("Please enter your full name.");
+      if (mode === "signup" && passwordTooShort(password)) throw new Error(PASSWORD_RULE);
       const operation = mode === "signin" ? supabase.auth.signInWithPassword({ email: email.trim(), password }) :
         supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
       const result = await Promise.race([operation, new Promise<never>((_, reject) => {
@@ -49,7 +51,7 @@ function LoginContent() {
       setError(code === "invalid_credentials" ? "We couldn’t sign you in. Check your email and password, or choose Forgot password." :
         code === "email_not_confirmed" ? "Please open your account confirmation email before signing in. Check your spam folder too." :
         code.includes("rate") ? "Please wait a little before trying again." :
-        cause instanceof Error && cause.message === "Please enter your full name." ? cause.message : "We couldn’t complete sign-in. Check your connection and try again.");
+        cause instanceof Error && (cause.message === "Please enter your full name." || cause.message === PASSWORD_RULE) ? cause.message : "We couldn’t complete sign-in. Check your connection and try again.");
       offerHelp("signin");
     }
     finally { if (timer) clearTimeout(timer); setLoading(false); }
@@ -72,9 +74,10 @@ function LoginContent() {
           <label className={styles.label} htmlFor="email">Email address<input id="email" className={styles.field} type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} disabled={loading} required /></label>
           <label className={styles.label} htmlFor="password">Password</label>
           <div className={styles.passwordField}>
-            <input id="password" className={styles.field} type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={e=>setPassword(e.target.value)} minLength={mode === "signup" ? 6 : undefined} disabled={loading} required />
+            <input id="password" className={styles.field} type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={e=>setPassword(e.target.value)} minLength={mode === "signup" ? PASSWORD_MIN_LENGTH : undefined} aria-describedby={mode === "signup" ? "password-rule" : undefined} disabled={loading} required />
             <button type="button" className={styles.reveal} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} disabled={loading} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
           </div>
+          {mode === "signup" && <p id="password-rule" className={styles.intro}>{PASSWORD_RULE}</p>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <div id="h-signin-assistance" />
           {success && <p role="status" className={styles.success}>{success}</p>}
