@@ -6,6 +6,7 @@ import { usePreparationSnapshot } from './usePreparationSnapshot';
 import { button, dateLabel } from './preparationShared';
 import NewcomerNextAction from './NewcomerNextAction';
 import { TIME_LABEL } from "@/lib/pulse/labels";
+import { serviceOtherPlaces } from "@/lib/pulse/time";
 
 export default function MyNextAction() {
   const {state,loading,busy,error,message,refresh,respond} = usePreparationSnapshot();
@@ -19,7 +20,8 @@ export default function MyNextAction() {
     <p role="status" className="mt-3 text-sm">{message}</p>
     <NewcomerNextAction refreshKey={newcomerRefresh} />
     {loading ? <p role="status">Loading your tasks…</p> : error ? <p role="alert">{error}</p> : next ? <div className="mt-3 space-y-3">
-      <p className="text-sm text-slate-600">{next.plan.title} · {next.plan.service_date} · {next.plan.service_time.slice(0,5)} {TIME_LABEL}</p>
+      <p className="text-sm text-slate-600">{next.plan.title} · {next.plan.service_date} · {next.plan.service_time.slice(0,5)} {TIME_LABEL}
+        <span className="block text-xs text-slate-500">{serviceOtherPlaces(next.plan.service_date, next.plan.service_time)}</span></p>
       <h3 className="break-words text-xl font-semibold">{next.task.title}</h3>
       <p className="font-medium text-purple-900">{next.text}</p>
       <p className="text-sm">Due {dateLabel(next.task.due_at)}</p>
