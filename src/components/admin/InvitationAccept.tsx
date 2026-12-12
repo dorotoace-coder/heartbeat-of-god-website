@@ -54,7 +54,7 @@ export default function InvitationAccept({ token }: { token: string }) {
         <p className="mt-1 whitespace-pre-wrap">{offer.details.assignment}</p>
         <p className="mt-1">Review {offer.details.review_on}</p>
       </div>}
-      {accepted ? <p role="status" className="font-semibold text-emerald-800">Accepted. Your access is ready. <a className="underline" href="/admin">Open my workspace</a></p>
+      {accepted ? <p role="status" className="font-semibold text-emerald-800">Accepted. Your access is ready. <a className="underline" href="/admin">Go to Home</a></p>
         : offer.status !== "open" ? <p className="text-amber-900">{inviteProblem("HB039")}</p>
         : !offer.email_matches ? <p className="text-amber-900">{inviteProblem("HB034")} You can sign out and sign in again with that address.</p>
         : <>

@@ -77,7 +77,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
     void load();
     return () => { current = false; listener.subscription.unsubscribe(); };
   }, []);
-  if (!identityReady) return <p role="status" className="p-8">{requested === "help" ? "Opening Pulse OS Help…" : "Opening your workspace…"}</p>;
+  if (!identityReady) return <p role="status" className="p-8">{requested === "help" ? "Opening Help…" : "Opening your workspace…"}</p>;
   async function runEntry(entry: MenuEntry) {
     if (entry.action === "journey") { setJourneyRequest(n => n + 1); return; }
     if (entry.action === "signout") { await supabase.auth.signOut(); window.location.replace("/login"); return; }
@@ -98,9 +98,9 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
     if (requested === "profile") return <MemberProfile />;
     if (requested === "next-action") return <main className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><MyNextAction /></main>;
     if (workspace === "pastor") return <PastorDashboard />;
-    if (requested === "pastorate" && access.pastoralAssignment !== true) return <p role="status" className="p-6">{access.pastoralAssignment === null ? "Checking pastoral assignment…" : "An active pastoral assignment is required."} <a className="underline" href="/admin">My workspace</a></p>;
+    if (requested === "pastorate" && access.pastoralAssignment !== true) return <p role="status" className="p-6">{access.pastoralAssignment === null ? "Checking pastoral role…" : "This needs an active pastoral role."} <a className="underline" href="/admin">Go to Home</a></p>;
     if (requested === "pastorate") return <main className="mx-auto max-w-4xl p-6"><PastoratePilot /></main>;
-    if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><a href="/admin?view=help" className="mb-5 inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a><TrainingHub /></main>;
+    if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><a href="/admin?view=help" className="mb-5 inline-block min-h-11 text-purple-900 underline">Help</a><TrainingHub /></main>;
     if (requested === "preparation") return <main className="mx-auto max-w-5xl p-4 sm:p-8"><ServicePreparation key={params.get("service") ?? ""} /></main>;
     if (!workspace && requested === "member") return <MemberHome name={memberName} accessError={accessError} restricted={false} />;
     if (!workspace) return <MemberHome name={memberName} accessError={accessError} restricted={!!requested} />;
@@ -111,20 +111,20 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
           if (result.error) { setAccessError(true); return; }
           // Reopen the chosen department so all role-bound child state is loaded afresh.
           window.location.assign(new URL("/admin?view=" + event.target.value, window.location.origin));
-        }}>{workspaces.map(item => <option key={item} value={item}>{({media:"Media",attendance:"Attendance",treasury:"Treasury",school:"Foundation School",evangelism:"Evangelism",pastor:"Pastor"})[item]}</option>)}</select>
+        }}>{workspaces.map(item => <option key={item} value={item}>{({media:"Media",attendance:"Attendance",treasury:"Treasury",school:"Foundation School",evangelism:"Evangelism",pastor:"Pastor dashboard"})[item]}</option>)}</select>
         {accessError && <p role="alert">The department could not open. Try choosing it again.</p>}
       </label>}
       <header className="flex items-center justify-between gap-3">
-        <div><MinistryLogo className="mb-4" /><h1 className="text-xl font-semibold">{workspaceBrand.name}</h1><details><summary className="min-h-11 cursor-pointer py-2">Workspace menu</summary><a href="/admin?view=next-action" className="inline-flex min-h-11 items-center text-purple-900 underline">My next action</a> · <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-purple-900 underline">Service preparation</a> · <a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-purple-900 underline">Open training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-purple-900 underline">My pastoral assignment</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-purple-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-purple-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Pulse OS Help</a></details></div>
+        <div><MinistryLogo className="mb-4" /><h1 className="text-xl font-semibold">{workspaceBrand.name}</h1><details><summary className="min-h-11 cursor-pointer py-2">Menu</summary><a href="/admin?view=next-action" className="inline-flex min-h-11 items-center text-purple-900 underline">My next action</a> · <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-purple-900 underline">Service preparation</a> · <a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-purple-900 underline">Training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-purple-900 underline">My pastoral role</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-purple-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-purple-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-purple-900 underline">Help</a></details></div>
         <button onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
       </header>
       {(!requested || requested === workspace) && <MyNextAction />}
       {workspace === "evangelism" && requested === "followup" ? <FollowupBoard /> : requested && requested !== workspace ?
-        <p>This section is restricted. <a className="underline" href="/admin">Open my workspace</a></p> :
+        <p>This page belongs to another department. <a className="underline" href="/admin">Go to Home</a></p> :
         workspace === "evangelism" ? <><a href="/admin?view=followup" className="inline-block min-h-11 text-purple-900 underline">Open follow-up board</a><Evangelism /></> :
         workspace === "school" ? <FoundationSchool /> :
         workspace === "media" ? <PrivateMediaVault /> :
-        workspace === "attendance" ? <><ServiceAttendance /><details className="rounded-xl border bg-white p-4"><summary className="min-h-11 cursor-pointer font-semibold">Record a member or first-time visitor</summary><PeopleIntake /></details></> : <TreasurySummary />}
+        workspace === "attendance" ? <><ServiceAttendance /><details className="rounded-xl border bg-white p-4"><summary className="min-h-11 cursor-pointer font-semibold">Add a person</summary><PeopleIntake /></details></> : <TreasurySummary />}
     </main>;
   }
   // Home stays calm: no welcome popup, banner or helper. Getting started in the menu opens the journey.

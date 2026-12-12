@@ -8,6 +8,7 @@ import TaskForm from "./PreparationTaskForm";
 import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
 import { counts, nextServiceId, preparationError, type PreparationState } from "@/lib/preparation/model";
 import { field, button, type Run } from "./preparationShared";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 export default function ServicePreparation() {
   const requestedService = useSearchParams().get("service");
   const [state, setState] = useState<PreparationState | null>(null),
@@ -108,7 +109,7 @@ export default function ServicePreparation() {
         </h1>
         <p className="mt-2 text-slate-600">
           Your duties, deadlines and funding requests for the next service. All
-          times are Lagos time (WAT).
+          times are {TIME_LABEL}.
         </p>
       </header>
       <details className="rounded-2xl border border-purple-100 bg-white p-4">
@@ -117,10 +118,9 @@ export default function ServicePreparation() {
         </summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
           <li>
-            Choose your service and accept your duty, or tell the coordinator
-            you cannot serve.
+            Choose your service. Then say “I can serve” or “I can’t serve”.
           </li>
-          <li>Check your deadline and arrival time. Report a blocker early.</li>
+          <li>Check your deadline and arrival time. Say early if you are stuck.</li>
           <li>
             Mark the duty done only after the work is complete. Submit receipts
             separately for Treasury review.
@@ -160,7 +160,7 @@ export default function ServicePreparation() {
                   <option value="">Choose a service</option>
                   {state.services.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.service_date} · {s.service_time.slice(0, 5)} WAT ·{" "}
+                      {s.service_date} · {s.service_time.slice(0, 5)} {TIME_LABEL} ·{" "}
                       {s.title}
                     </option>
                   ))}
@@ -194,19 +194,18 @@ export default function ServicePreparation() {
                     {plan.title}
                   </h2>
                   <p className="mt-1 text-sm">
-                    {plan.service_date} · {plan.service_time.slice(0, 5)} WAT
+                    {plan.service_date} · {plan.service_time.slice(0, 5)} {TIME_LABEL}
                   </p>
                   <p className="mt-3 font-semibold">
                     Coordinator: {plan.coordinator ?? "Not assigned"}
                   </p>
                   <p className="mt-2 text-sm">
                     {summary.done} of {summary.total} duties done ·{" "}
-                    {summary.waiting} awaiting confirmation · {summary.blocked}{" "}
-                    blocked · {summary.unsettled} funding requests unsettled
+                    {summary.waiting} not accepted · {summary.blocked}{" "}
+                    stuck · {summary.unsettled} funding requests unsettled
                   </p>
                   <p className="mt-2 text-sm text-slate-600">
-                    Counts cover the duties visible to you. Duty acceptance is
-                    not attendance; advances are not settled expenses.
+                    Counts cover the duties you can see.
                   </p>
                 </div>
                 {state.lead && (
@@ -240,7 +239,7 @@ export default function ServicePreparation() {
                           className={field}
                         />
                       </label>
-                      <p className="text-sm text-slate-600">The coordinator must already have a confirmed Pulse OS login. For the first test, you can use your own account.</p>
+                      <p className="text-sm text-slate-600">The coordinator needs a confirmed Pulse OS login.</p>
                       <button type="button" disabled={busy} className={button} onClick={async () => {
                         const result = await supabase.auth.getUser();
                         if (result.error || !result.data.user?.email) { setMessage("Your login email could not load. Enter the email you used to sign in."); return; }

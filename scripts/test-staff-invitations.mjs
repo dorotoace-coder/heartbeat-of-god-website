@@ -10,7 +10,7 @@ const { safeCallback } = load('src/lib/auth/callback.ts');
 // Only the five agreed roles; never Treasury or administrator.
 assert.deepEqual([...invitationRoles.map(([value]) => value)], ['outreach_worker', 'foundation_teacher', 'media', 'attendance', 'pastorate']);
 assert.ok(!invitationRoles.some(([value, label]) => /treasur|admin|owner/i.test(value + label)));
-assert.equal(roleLabel('pastorate'), 'Pastorate pastor');
+assert.equal(roleLabel('pastorate'), 'Pastoral role');
 assert.match(roleAccess('attendance'), /No scheduling or corrections/);
 
 const row = { expires_at: '2026-12-01T00:00:00Z', sent_at: null, accepted_at: null, revoked_at: null };

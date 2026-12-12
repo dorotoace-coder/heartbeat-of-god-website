@@ -37,10 +37,10 @@ try {
   await expect(page.getByLabel('My department')).toBeVisible();
   await expect(page.getByRole('option',{name:'Treasury',exact:true})).toHaveCount(0);
   await page.getByLabel('My department').selectOption('media');
-  await expect(page.getByRole('heading',{name:'Private Media Vault'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Private files',exact:true})).toBeVisible();
   await page.getByLabel('My department').selectOption('attendance');
   await expect(page.getByRole('heading',{name:'Service attendance'})).toBeVisible();
-  await page.getByText('Record a member or first-time visitor',{exact:true}).click();
+  await page.getByText('Add a person',{exact:true}).click();
   await page.getByLabel('Full name',{exact:true}).fill('Fictional Visitor');
   await page.getByLabel('Phone (optional)',{exact:true}).fill('08000000000');
   await page.getByRole('button',{name:'Save person',exact:true}).click();

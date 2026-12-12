@@ -41,7 +41,7 @@ await page.route('**/*',async route=>{
 });
 try {
  await page.goto((process.env.TEST_BASE_URL || 'http://127.0.0.1:3217')+'/admin?view=followup');
- await page.getByRole('heading',{name:'Visitor & ministry follow-up'}).waitFor();
+ await page.getByRole('heading',{name:'Follow-up',exact:true}).waitFor();
  await page.getByRole('heading',{name:'Example Visitor',exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'phone layout overflows');
  await page.getByLabel('Find a person').fill('Missing');
@@ -82,8 +82,8 @@ try {
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'desktop layout overflows');
  if(process.env.SCREENSHOT_PATH)await page.screenshot({path:process.env.SCREENSHOT_PATH.replace('.png','-desktop.png'),fullPage:true});
  workspace='evangelism';await page.reload();
- await page.getByRole('heading',{name:'Visitor & ministry follow-up'}).waitFor();
+ await page.getByRole('heading',{name:'Follow-up',exact:true}).waitFor();
  await page.getByRole('button',{name:'Refresh board',exact:true}).waitFor();
- assert.equal(await page.getByLabel(/^Assigned worker/).count(),0);
+ assert.equal(await page.getByLabel(/^Follow-up worker/).count(),0);
  console.log('PASS: phone layout, name/source/assignment filtering, consent, create, record follow-up, fail-closed refresh, recovery, worker entry point');
 } finally {await browser.close();}

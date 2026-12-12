@@ -81,7 +81,7 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-2">
           <Link href="/login" onClick={() => setOpen(false)} className={buttonClass("light", "md", "min-h-11 px-3 text-xs sm:px-4 sm:text-sm")}>
-            PulseOS sign in
+            Pulse OS sign-in
           </Link>
         <div className="hidden items-center gap-2 xl:flex">
           <Link href="/give" className={buttonClass("ghost-light", "md")}>Give</Link>
@@ -115,7 +115,7 @@ export default function Navbar() {
             className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-ink px-5 pb-10 pt-4 xl:hidden"
           >
             <Link href="/login" onClick={() => setOpen(false)} className={buttonClass("light", "lg", "mb-4 w-full")}>
-              PulseOS / Staff sign-in
+              Pulse OS staff sign-in
             </Link>
             <ul className="flex flex-col">
               {NAV_LINKS.map((l) => (

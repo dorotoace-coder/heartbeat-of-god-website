@@ -1,10 +1,10 @@
 /** Staff roles that can be offered by invitation. Treasury and the owner role are never offered. */
 export const invitationRoles = [
-  ["outreach_worker", "Outreach worker", "Evangelism workspace and follow-ups assigned to them."],
+  ["outreach_worker", "Follow-up worker", "Evangelism and the follow-ups assigned to them."],
   ["foundation_teacher", "Foundation School teacher", "Their own Foundation School classes and students."],
-  ["media", "Media team", "The Media Vault: upload and prepare media for review."],
+  ["media", "Media team", "Private files: upload and prepare media for review."],
   ["attendance", "Attendance team", "Record service attendance and new people. No scheduling or corrections."],
-  ["pastorate", "Pastorate pastor", "Their written pastoral assignment and the Sunday rehearsal guide, until the review date."],
+  ["pastorate", "Pastoral role", "Their written pastoral role and the Sunday rehearsal guide, until the review date."],
 ] as const;
 export type InvitationRole = typeof invitationRoles[number][0];
 

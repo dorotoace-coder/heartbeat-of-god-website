@@ -48,7 +48,7 @@ for(const workspace of [null,'pastor','media','school','attendance','treasury','
  assert.ok(html.includes('data-component="PulseHelp"'),`Help missing for ${workspace}`);
  assert.ok(!html.includes('data-component="TreasurySummary"'),'Help opened operational records');
 }
-assert.ok(render('school',true,'treasury').includes('This section is restricted'));
+assert.ok(render('school',true,'treasury').includes('This page belongs to another department'));
 assert.ok(!render(null,true,'treasury').includes('data-component="TreasurySummary"'));
 console.log('PASS: private asset boundary, question matching, identity gate and help routing across seven workspace states.');
 
@@ -90,7 +90,7 @@ assert.ok(homeHtml.includes('Welcome, &lt;Test&gt;'));
 assert.ok(homeHtml.includes('data-component="MyNextAction"'));
 for(const href of ['/admin?view=help','/admin?view=training','/partnership','/departments']) assert.ok(homeHtml.includes(`href="${href}"`));
 assert.ok(!homeHtml.includes('href="/admin?view=treasury"'));
-assert.ok(homeHtml.includes('authorised staff assignment'));
+assert.ok(homeHtml.includes('authorised assignment'));
 assert.ok(homeHtml.includes('shadow-['));
 console.log('PASS: member home identity gate, restricted-route isolation, safe navigation, escaped name and raised-card rendering.');
 

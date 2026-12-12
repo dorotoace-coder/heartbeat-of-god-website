@@ -23,7 +23,7 @@ const outcomeLabels: Record<Outcome, string> = {
   conversation: "Had a conversation",
   completed: "Follow-up complete",
   declined: "Asked for no further contact",
-  handoff: "Handed over",
+  handoff: "Handed on",
 };
 const field = "block min-h-11 w-full rounded-lg border border-slate-300 bg-white p-2";
 

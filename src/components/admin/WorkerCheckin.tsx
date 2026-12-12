@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import type { LearnerRow } from "@/lib/training/content";
 import ServiceSelector, { type PulseService } from "./ServiceSelector";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 const input = "mt-1 min-h-11 w-full rounded-xl border p-3";
 export default function WorkerCheckin({ learners }: { learners: LearnerRow[] }) {
@@ -29,7 +30,7 @@ export default function WorkerCheckin({ learners }: { learners: LearnerRow[] }) 
         note: String(values.get("note")).trim(),
       }, { onConflict: "learner_id,service_id" });
       if (error) throw error;
-      setMessage("Check-in saved. The time is recorded in Lagos time.");
+      setMessage(`Check-in saved. The time is recorded in ${TIME_LABEL}.`);
       form.reset();
     } catch {
       setMessage("Check-in could not be confirmed. Your entries are available to retry.");
@@ -37,7 +38,7 @@ export default function WorkerCheckin({ learners }: { learners: LearnerRow[] }) 
   }
   return <details className="rounded-2xl border border-purple-200 bg-white p-6">
     <summary className="cursor-pointer text-xl font-semibold">Worker service check-in</summary>
-    <p className="my-3 text-slate-600">Mark a worker’s arrival for a scheduled service. Enter times in Lagos time. Saving the same worker and service updates that entry.</p>
+    <p className="my-3 text-slate-600">Mark a worker’s arrival for a scheduled service. Enter times in {TIME_LABEL}. Saving the same worker and service updates that entry.</p>
     <form onSubmit={save} className="grid gap-4">
       <ServiceSelector value={service} onChange={setService} />
       <label>Worker<select required name="learner" className={input}><option value="">Choose an enrolled worker</option>{learners.filter(l => l.active).map(l => <option key={l.id} value={l.id}>{l.display_name}</option>)}</select></label>

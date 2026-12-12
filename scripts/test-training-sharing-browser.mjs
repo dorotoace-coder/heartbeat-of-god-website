@@ -47,12 +47,12 @@ try {
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.waitForURL('**/admin?view=training&course=media');
   await expect(page.getByRole('heading',{name:'Fictional media',exact:true})).toBeVisible();
-  await expect(page.getByText('1 of 1 lessons recorded · Course approved — congratulations!',{exact:true})).toBeVisible();
+  await expect(page.getByText('1 of 1 lessons recorded · Course approved. Well done.',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Share training link',exact:true}).click();
   await expect(page.getByText('Training link copied. Paste it into your message.',{exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>window.sharedTrainingLink),base+'/admin?view=training&course=media');
   if(width<500) await page.getByLabel('Choose your training').selectOption('foundation');
-  else await page.getByRole('navigation',{name:'Training modules'}).getByRole('button',{name:'Foundation School',exact:true}).click();
+  else await page.getByRole('navigation',{name:'Courses'}).getByRole('button',{name:'Foundation School',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Fictional foundation · Student lessons',exact:true})).toBeVisible();
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('unavailable');}}}));
   await page.getByRole('button',{name:'Share training link',exact:true}).click();
@@ -64,7 +64,7 @@ try {
   await expect(page.getByText('This training is unavailable to your account.',{exact:false})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Fictional media',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Share training link',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Open my available training'}).click();
+  await page.getByRole('button',{name:'Open my training'}).click();
   await expect(page.getByRole('heading',{name:'Fictional foundation · Student lessons',exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await context.close();

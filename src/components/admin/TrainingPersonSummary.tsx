@@ -36,7 +36,7 @@ export default function TrainingPersonSummary({
         Object.fromEntries((library.data ?? []).map((r) => [r.id, r.revision])),
       );
       if (!learner.data) {
-        setMessage("No training enrolment recorded.");
+        setMessage("Not enrolled.");
         return;
       }
       const result = await supabase
@@ -51,7 +51,7 @@ export default function TrainingPersonSummary({
           ? "Training records are unavailable."
           : result.data?.length
             ? ""
-            : "Enrolled; learning has not yet been recorded.",
+            : "Enrolled. No progress yet.",
       );
     }
     void load();
@@ -75,11 +75,11 @@ export default function TrainingPersonSummary({
             row.module_id}{" "}
           · revision {row.revision} ·{" "}
           {currentRevisions[row.module_id] !== row.revision
-            ? "Earlier revision; current learning review required"
+            ? "Older version. Review needed."
             : row.approved_at
-              ? "Assessment approved"
+              ? "Leader review approved"
               : row.quiz_passed
-                ? "Knowledge check passed; practical review pending"
+                ? "Knowledge check passed. Leader review pending."
                 : "Learning in progress"}
         </p>
       ))}

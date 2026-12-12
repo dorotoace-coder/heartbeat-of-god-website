@@ -12,7 +12,7 @@ export default function PastoratePilot() {
   return (
     <section aria-labelledby="pastorate-title" className="mx-auto max-w-3xl space-y-6 text-slate-950">
       <header className="rounded-2xl bg-purple-950 p-6 text-white">
-        <h1 id="pastorate-title" className="text-3xl font-semibold">Pastorate</h1>
+        <h1 id="pastorate-title" className="text-3xl font-semibold">Pastoral role</h1>
         <p className="mt-2 text-purple-100">Plan and review one Sunday service with the assigned team.</p>
       </header>
       <PastorateAccess />

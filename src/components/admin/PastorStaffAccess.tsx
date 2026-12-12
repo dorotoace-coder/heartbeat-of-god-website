@@ -17,11 +17,11 @@ const labels: Record<string, string> = {
   administrator: "Administrator (no Treasury)",
   treasury_leader: "Treasury Leader",
   service_lead: "Service Lead",
-  attendance: "Attendance and people intake",
-  media: "Media Vault",
+  attendance: "Attendance and people",
+  media: "Media",
   foundation_school: "Foundation School",
   evangelism: "Evangelism",
-  multiple_assignments: "Multiple assignments — review",
+  multiple_assignments: "More than one role — check",
 };
 
 export default function PastorStaffAccess() {

@@ -96,7 +96,7 @@ export default function TrainingEditor({
             value={draft.departmentId ?? ""}
             onChange={(e) => patch("departmentId", e.target.value || null)}
           >
-            <option value="">Foundation / mapping pending</option>
+            <option value="">No department yet (Foundation School)</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}

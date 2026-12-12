@@ -9,6 +9,7 @@ import { useAdminRole, canPerformAction } from "@/lib/permissions";
 import { supabase } from "@/lib/supabase";
 import { formatEventDate, eventInputValue, eventInputToIso } from "@/lib/format";
 import { generateRecurringEvents, type RecurringEventInstance } from './generateRecurringEvents';
+import { TIME_LABEL } from "@/lib/pulse/labels";
 interface EventItem {
   id: string;
   name: string;
@@ -61,7 +62,7 @@ function EventActionDropdown({ onEdit, onDelete }: {
             className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition-colors"
           >
             <Edit3 size={14} />
-            Edit Event
+            Edit event
           </button>
           <div className="border-t border-slate-100 dark:border-slate-800" />
           <button
@@ -113,23 +114,23 @@ function EventModal({ event, onClose, onSave, saving }: {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
         <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{isEdit ? "Edit Event" : "Create New Event"}</h2>
-            <p className="text-xs text-slate-400 mt-0.5">{isEdit ? "Update this event's details." : "Schedule a new gathering or service."}</p>
+            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{isEdit ? "Edit event" : "New event"}</h2>
+            <p className="text-xs text-slate-400 mt-0.5">{isEdit ? "Update this event." : "Schedule a new gathering or service."}</p>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={20} /></button>
         </div>
 
         <div className="max-h-[65dvh] overflow-y-auto px-8 py-6 space-y-5">
-          <p className="text-sm text-slate-600">Times are in Nigeria (WAT). Promotion ends at the finish time. Registration closes at the start unless you choose an earlier or later deadline below.</p>
-          <label className="block text-sm">Finish date and time (WAT)<input aria-label="Finish date and time (WAT)" type="datetime-local" value={finish} onChange={e => setFinish(e.target.value)} className="mt-2 block w-full rounded-xl border p-3" /></label>
-          <label className="block text-sm">Registration closes (optional, WAT)<input type="datetime-local" value={closes} onChange={e => setCloses(e.target.value)} className="mt-2 block w-full rounded-xl border p-3" /></label>
+          <p className="text-sm text-slate-600">Times are {TIME_LABEL}. Promotion ends at the finish time. Registration closes at the start unless you set another time below.</p>
+          <label className="block text-sm">Finish date and time ({TIME_LABEL})<input aria-label={`Finish date and time (${TIME_LABEL})`} type="datetime-local" value={finish} onChange={e => setFinish(e.target.value)} className="mt-2 block w-full rounded-xl border p-3" /></label>
+          <label className="block text-sm">Registration closes (optional, {TIME_LABEL})<input type="datetime-local" value={closes} onChange={e => setCloses(e.target.value)} className="mt-2 block w-full rounded-xl border p-3" /></label>
           <label className="block text-sm">Recap or recording link (optional)<input type="text" value={recap} onChange={e => setRecap(e.target.value)} placeholder="https://… or /media" className="mt-2 block w-full rounded-xl border p-3" /></label>
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Event Name</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Event name</label>
             <input
               type="text" value={name}
               onChange={(e) => { setName(e.target.value); setErrors(p => ({ ...p, name: undefined })); }}
-              placeholder="e.g. Sunday Glory Service"
+              placeholder="For example, Sunday service"
               className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-slate-50 dark:bg-slate-950 ${errors.name ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
             />
             {errors.name && <p className="text-xs text-red-500 mt-1.5">{errors.name}</p>}
@@ -137,7 +138,7 @@ function EventModal({ event, onClose, onSave, saving }: {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Date &amp; Time (WAT, Nigeria)</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Date and time ({TIME_LABEL})</label>
               <input type="datetime-local" value={eventDate}
                 onChange={(e) => { setEventDate(e.target.value); setErrors(p => ({ ...p, event_date: undefined })); }}
                 className={`w-full px-4 py-3 rounded-xl border text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${errors.event_date ? "border-red-400" : "border-slate-200 dark:border-slate-700"}`}
@@ -146,7 +147,7 @@ function EventModal({ event, onClose, onSave, saving }: {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Location</label>
-              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Main Sanctuary"
+              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="For example, main hall"
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
             </div>
@@ -154,7 +155,7 @@ function EventModal({ event, onClose, onSave, saving }: {
 
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Description</label>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Brief description of the event..."
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Short description (optional)"
               className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
             />
           </div>
@@ -165,7 +166,7 @@ function EventModal({ event, onClose, onSave, saving }: {
           <button onClick={handleSubmit} disabled={saving}
             className="px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] disabled:opacity-50 flex items-center gap-2">
             {saving && <Loader2 size={14} className="animate-spin" />}
-            {isEdit ? "Save Changes" : "Create Event"}
+            {isEdit ? "Save changes" : "Create event"}
           </button>
         </div>
       </div>
@@ -190,7 +191,7 @@ function BroadcastModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <Megaphone className="text-blue-500" size={22} />
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Prepare Broadcast</h2>
+            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Prepare broadcast</h2>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={20} /></button>
         </div>
@@ -198,13 +199,13 @@ function BroadcastModal({ onClose }: { onClose: () => void }) {
           {sent ? (
             <div className="text-center py-8 animate-in fade-in duration-300">
               <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">✓</div>
-              <p className="font-bold text-slate-800 dark:text-slate-100">Broadcast Queued!</p>
+              <p className="font-bold text-slate-800 dark:text-slate-100">Broadcast queued.</p>
               <p className="text-xs text-slate-400 mt-1">The message will be sent to all active sessions.</p>
             </div>
           ) : (
             <>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Broadcast Message</label>
-              <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} placeholder="Enter announcement message..."
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Broadcast message</label>
+              <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} placeholder="Enter the announcement…"
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
               />
             </>
@@ -215,7 +216,7 @@ function BroadcastModal({ onClose }: { onClose: () => void }) {
             <button onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Cancel</button>
             <button onClick={handleSend} disabled={!message.trim()}
               className="px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] disabled:opacity-40 disabled:pointer-events-none"
-            >Send Broadcast</button>
+            >Send broadcast</button>
           </div>
         )}
       </div>
@@ -273,7 +274,7 @@ export function EventsView() {
       })));
     } catch (err) {
       console.error("Failed to load events:", err);
-      showToast("⚠ Failed to load events.");
+      showToast("⚠ Events could not load. Refresh to try again.");
     } finally {
       setLoading(false);
     }
@@ -309,7 +310,7 @@ export function EventsView() {
     } catch (err) {
       offerHelp("save");
       console.error("Save failed:", err);
-      showToast(`⚠ Save failed: ${(err as Error).message || "Unknown error"}`);
+      showToast("⚠ Event not saved. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
@@ -317,17 +318,22 @@ export function EventsView() {
 
   // ── Delete ─────────────────────────────────────────────
   const handleDelete = async (id: string) => {
+    const ev = events.find(e => e.id === id);
+    const repeating = !!ev && ev.recurrence !== "one-time";
+    // Deleting uses the base record, so a repeating event loses every date.
+    if (!window.confirm(repeating
+      ? `Delete “${ev?.name}”? This removes every date of this repeating event. This cannot be undone.`
+      : `Delete “${ev?.name ?? "this event"}”? This cannot be undone.`)) return;
     try {
       // Extract base UUID for recurring events
       const baseId = id.split('_')[0];
-      const ev = events.find(e => e.id === id);
       const { error } = await supabase.from("events").delete().eq("id", baseId);
       if (error) throw error;
-      showToast(`"${ev?.name}" deleted.`);
+      showToast(repeating ? `"${ev?.name}" and all its dates deleted.` : `"${ev?.name}" deleted.`);
       await fetchEvents();
     } catch (err) {
       console.error("Delete failed:", err);
-      showToast(`⚠ Delete failed: ${(err as Error).message || "Unknown error"}`);
+      showToast("⚠ Event not deleted. Check your connection and try again.");
     }
   };
 
@@ -343,12 +349,12 @@ export function EventsView() {
             <Calendar className="text-blue-600" size={24} />
             Events Engine
           </h1>
-          <p className="text-sm text-slate-500">Coordinate gatherings, services, and special ministry events.</p>
+          <p className="text-sm text-slate-500">Services and special events.</p>
         </div>
         {canCreate && (
           <button onClick={() => { setEditingEvent(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 hover:scale-[1.02]">
             <Plus size={18} />
-            Create Event
+            Create event
           </button>
         )}
       </div>
@@ -365,7 +371,7 @@ export function EventsView() {
       </section>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">Upcoming Schedule</h2>
+          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">Upcoming</h2>
 
           {loading ? (
             <div className="space-y-4">
@@ -379,8 +385,8 @@ export function EventsView() {
             </div>
           ) : events.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
-              <p className="text-slate-400 font-medium">No events in Supabase.</p>
-              <p className="text-xs text-slate-300 mt-1">Create a new event to get started.</p>
+              <p className="text-slate-400 font-medium">No events yet.</p>
+              <p className="text-xs text-slate-300 mt-1">Create an event to start.</p>
             </div>
           ) : (
             events.map((event) => (
@@ -429,10 +435,10 @@ export function EventsView() {
         </div>
 
         <div className="space-y-6">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Live Resonance</h2>
+          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Live resonance</h2>
           <div className="bg-slate-900 rounded-2xl p-8 text-white relative overflow-hidden shadow-xl shadow-slate-950/20">
             <div className="relative z-10">
-              <h3 className="text-xl font-headline italic mb-4">Divine Connectivity</h3>
+              <h3 className="text-xl font-headline italic mb-4">Divine connectivity</h3>
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
                 Next Global Synchronous Event starting in
                 <span className="text-blue-400 font-bold ml-2">48 hours</span>.
@@ -442,7 +448,7 @@ export function EventsView() {
                 onClick={() => setBroadcastOpen(true)}
                 className="flex items-center gap-2 group text-blue-400 font-bold text-sm hover:text-blue-300 transition-colors"
               >
-                Prepare Broadcast Module
+                Prepare broadcast module
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

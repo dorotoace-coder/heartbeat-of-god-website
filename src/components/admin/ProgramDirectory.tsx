@@ -64,14 +64,14 @@ export default function ProgramDirectory({ onChoose, refreshKey }: { onChoose: (
   const time = updatedAt?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   return <section className="space-y-4 rounded-2xl border border-purple-100 bg-white p-5">
     <h2 className="font-serif text-2xl">Past program contacts</h2>
-    <p className="text-sm text-slate-600">Search ILPC and Mighty Turn Around registrations. Confirm permission with the person before creating a follow-up. Newsletter preferences require separate confirmation.</p>
+    <p className="text-sm text-slate-600">Search ILPC (conference) and Mighty Turn Around (MTA) registrations. Confirm permission with the person before creating a follow-up. Newsletter preferences require separate confirmation.</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <label>Find a contact<input type="search" value={query} onChange={event => setQuery(event.target.value)} className={field} /></label>
       <label>Program<select value={program} onChange={event => setProgram(event.target.value)} className={field}><option value="">All programs</option><option value="ILPC">ILPC</option><option value="MTA">Mighty Turn Around</option></select></label>
     </div>
     <div className="grid gap-3 sm:grid-cols-2">
       <label>Ministry relationship<select value={relationship} onChange={event => setRelationship(event.target.value)} className={field}><option value="">All relationships</option>{Object.entries(relationshipLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Attendance<select value={attendance} onChange={event => setAttendance(event.target.value)} className={field}><option value="">All attendance</option><option value="mta_attended">MTA attendance confirmed</option><option value="unknown">Attendance unknown</option></select></label>
+      <label>Attendance<select value={attendance} onChange={event => setAttendance(event.target.value)} className={field}><option value="">All attendance</option><option value="mta_attended">Attended MTA</option><option value="unknown">Attendance unknown</option></select></label>
     </div>
     <p className="text-sm text-slate-600">Matches refresh every minute. Member confirmation requires a reviewed membership profile with matching email and phone. Worker matches use assigned staff accounts. Attendance uses recorded MTA check-ins. Shared or changed details go to review.</p>
     <div className="flex flex-wrap items-center gap-3">

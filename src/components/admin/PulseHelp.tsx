@@ -60,7 +60,7 @@ export default function PulseHelp({ workspace }: { workspace?: string | null }) 
   const [choice,setChoice] = useState("");
   const guide = topics.find(g=>g.id===(choice || initial || workspace)) ?? topics[0];
   return <section className="pulse-help mx-auto max-w-3xl space-y-5 text-[#2e1252]">
-    <h1 className="font-serif text-3xl">Pulse OS Help</h1>
+    <h1 className="font-serif text-3xl">Help</h1>
     <label className="block font-semibold print:hidden">What would you like to do?
       <select value={guide.id} onChange={e => setChoice(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border bg-white p-3">
         {topics.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>

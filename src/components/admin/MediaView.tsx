@@ -58,7 +58,7 @@ function MediaActionDropdown({ onEdit, onDelete, deleting }: {
           {canEdit && (
             <button onClick={() => { onEdit(); setOpen(false); }}
               className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition-colors"
-            ><Edit3 size={14} />Edit Details</button>
+            ><Edit3 size={14} />Edit details</button>
           )}
           {canDel && (
             <>
@@ -100,7 +100,7 @@ function MediaModal({ item, onClose, onSave, saving, canPublish, notice }: {
   return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <section role="dialog" aria-modal="true" aria-labelledby="recording-title" className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-slate-950 sm:p-8">
       <header className="flex justify-between gap-3"><h2 id="recording-title" className="text-xl font-bold">{item ? "Edit recording" : "Add recording"}</h2><button type="button" disabled={saving} onClick={onClose}>Close</button></header>
-      <p className="text-sm">Save a draft while preparing the recording. Only the Pastor can publish it on the website. Upload source files in the Private Media Vault.</p>
+      <p className="text-sm">Save a draft while preparing the recording. Only the Pastor can publish it on the website. Upload source files in Private files.</p>
       <fieldset disabled={saving} className="space-y-4">
         <label className="block">Title<input autoFocus maxLength={160} value={title} onChange={e => setTitle(e.target.value)} className="min-h-11 w-full rounded-lg border p-3" /></label>
         <label className="block">Video link<input type="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://youtu.be/…" className="min-h-11 w-full rounded-lg border p-3" /></label>
@@ -137,10 +137,10 @@ function SharePopover({ item, onClose }: { item: MediaItem; onClose: () => void 
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300 p-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2"><Link2 size={18} className="text-blue-500" />Share Content</h2>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2"><Link2 size={18} className="text-blue-500" />Share</h2>
           <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-400"><X size={18} /></button>
         </div>
-        <p className="text-xs text-slate-500 mb-3 font-bold uppercase tracking-widest">Shareable Link</p>
+        <p className="text-xs text-slate-500 mb-3 font-bold uppercase tracking-widest">Link to share</p>
         <div className="flex gap-2">
           <input type="text" readOnly value={sharedLink}
             className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 truncate" />
@@ -240,7 +240,7 @@ export function MediaView() {
       showToast(`"${item.title}" deleted from the media library.`);
     } catch (err) {
       console.error("Delete failed:", err);
-      showToast(`⚠ ${(err as Error).message || "The video could not be deleted. Please retry."}`);
+      showToast("⚠ The video could not be deleted. Try again.");
     } finally {
       deletingRef.current.delete(id);
       setDeletingIds(new Set(deletingRef.current));
@@ -271,7 +271,7 @@ export function MediaView() {
             <Video className="text-blue-600" size={24} />
             Recordings
           </h1>
-          <p className="text-sm text-slate-500">Manage sermons, live streams, and ministry digital assets.</p>
+          <p className="text-sm text-slate-500">Sermons on the website.</p>
         </div>
         {canUpload && (
           <button onClick={() => { setEditingItem(null); setToast(null); setSaveNotice(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 hover:scale-[1.02]">
@@ -330,7 +330,7 @@ export function MediaView() {
                     />}
                  </div>
                  {canPublish && item.publication_status === "published" && <button type="button" disabled={withdrawing !== null} onClick={() => void removeFromWebsite(item)} className="mb-3 min-h-11 rounded-lg border border-purple-700 px-3 text-sm font-semibold text-purple-900 disabled:opacity-50">{withdrawing === item.id ? "Removing…" : "Remove from website"}</button>}
-                 <p className="text-xs text-slate-500 mb-4">{item.preacher} • {formatPreached(item.date_preached) || "Recent"}</p>
+                 <p className="text-xs text-slate-500 mb-4">{[item.preacher, formatPreached(item.date_preached)].filter(Boolean).join(" • ")}</p>
                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-400">
                     <div className="flex items-center gap-1.5 text-xs font-medium">
                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded text-[10px] font-bold uppercase">{item.category}</span>
@@ -360,7 +360,7 @@ export function MediaView() {
       {!loading && media.length === 0 && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
           <p className="text-slate-400 font-medium">No recordings yet.</p>
-          <p className="text-xs text-slate-300 mt-1">Add a recording and save it as a draft to get started.</p>
+          {canUpload && <p className="text-xs text-slate-300 mt-1">Add a recording and save it as a draft to start.</p>}
         </div>
       )}
 
@@ -393,7 +393,7 @@ export function MediaView() {
             <div className="p-6 flex items-center justify-between">
               <div>
                 <p className="font-bold text-white">{playingItem.preacher}</p>
-                <p className="text-xs text-slate-400">{formatPreached(playingItem.date_preached) || "Recent"} • {playingItem.duration || "N/A"}</p>
+                <p className="text-xs text-slate-400">{[formatPreached(playingItem.date_preached), playingItem.duration].filter(Boolean).join(" • ")}</p>
               </div>
               <button onClick={() => setPlayingItem(null)} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-white font-bold text-sm transition-all">Close</button>
             </div>

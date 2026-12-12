@@ -25,7 +25,7 @@ export const departmentLabels: Record<Workspace, string> = {
 const departmentKeywords: Record<Workspace, string> = {
   pastor: "pastor overview dashboard people members events inquiries",
   media: "media recordings uploads files vault publish",
-  attendance: "attendance headcount record visitor first-timer intake",
+  attendance: "attendance headcount record visitor first-timer newcomer intake",
   treasury: "treasury collections deposits finance money offering",
   school: "foundation school students classes",
   evangelism: "evangelism outreach follow-up followup souls newcomer first-timer convert",
@@ -70,7 +70,7 @@ export function pulseMenu({ workspace, workspaces, pastoralAssignment, marriages
     { id: "preparation", label: "Service preparation", href: "/admin?view=preparation", keywords: "service preparation duties prepare sunday rota funding receipt", group: "work" },
     { id: "training", label: "Training", href: "/admin?view=training", keywords: "training lessons courses learn foundation", group: "work" },
   );
-  if (pastoralAssignment === true) entries.push({ id: "pastorate", label: "My pastoral assignment", href: "/admin?view=pastorate", keywords: "pastorate pastoral assignment care", group: "work" });
+  if (pastoralAssignment === true) entries.push({ id: "pastorate", label: "My pastoral role", href: "/admin?view=pastorate", keywords: "pastorate pastoral assignment care", group: "work" });
   if (marriagesEnabled) entries.push({ id: "marriages", label: "Marriage & Counselling", href: "/marriages", keywords: "marriage counselling counseling care couples", group: "work" });
   if (!workspace) entries.push(
     { id: "member", label: "My member home", href: "/admin?view=member", keywords: "member home welcome", group: "personal" },

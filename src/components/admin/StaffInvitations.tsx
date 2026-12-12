@@ -60,7 +60,8 @@ export default function StaffInvitations() {
     else setRequest(null);
   }
 
-  async function revoke(id: string) {
+  async function revoke(id: string, email: string) {
+    if (!window.confirm(`Withdraw the invitation to ${email}? The link will stop working.`)) return;
     setBusy(true); setMessage("");
     const result = await supabase.rpc("staff_invite_revoke", { p_id: id });
     setMessage(result.error ? inviteProblem(result.error.code) : "Invitation withdrawn. The link no longer works.");
@@ -69,7 +70,7 @@ export default function StaffInvitations() {
 
   return <section className="space-y-4 rounded-2xl border border-purple-100 bg-white p-6 text-slate-950">
     <h2 className="text-xl font-semibold">Staff invitations</h2>
-    <p className="text-sm text-slate-600">Invite someone by email into one staff role. Access goes to whoever owns that email address; the name you type is only a label. The link works only for that address, once, for 7 days. Treasury and administrator access are never given by invitation.</p>
+    <p className="text-sm text-slate-600">Invite someone by email to one staff role. Access goes to whoever owns that email; the name is only a label. The link works once, for that address, for 7 days. Treasury and administrator access can’t be given by invitation.</p>
     <form onSubmit={invite} className="grid gap-3 sm:grid-cols-2">
       <fieldset disabled={busy} className="contents">
         <label>Their name<input name="name" required maxLength={160} className={field} /></label>
@@ -94,7 +95,7 @@ export default function StaffInvitations() {
       <p>{invitationStatusLabels[status]}{row.send_error && status !== "accepted" ? ` · last send failed` : ""}</p>
       {(status === "sent" || status === "not_sent" || status === "expired") && <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" disabled={busy} className={button} onClick={() => void invoke({ action: "resend", id: row.id }, "Invitation sent again. The earlier link no longer works.")}>Resend</button>
-        {status !== "expired" && <button type="button" disabled={busy} className={button} onClick={() => void revoke(row.id)}>Withdraw</button>}
+        {status !== "expired" && <button type="button" disabled={busy} className={button} onClick={() => void revoke(row.id, row.email)}>Withdraw</button>}
       </div>}
     </li>; })}</ul>}
   </section>;

@@ -26,7 +26,7 @@ assert.deepEqual([...describeEvidence({ ...base, relationship: 'worker' })], ['W
 assert.deepEqual([...describeEvidence(base)], ['Membership unconfirmed', 'Attendance unknown']);
 // New RPC: worker and member shown together, departments kept.
 assert.deepEqual([...describeEvidence({ ...base, relationship: 'worker', worker_match: true, member_match: true, worker_departments: ['media', 'attendance'], attendance: 'mta_attended' })],
-  ['Worker account matched: Media, Attendance', 'Member confirmed', 'MTA attendance confirmed']);
+  ['Worker account matched: Media, Attendance', 'Member confirmed', 'Attended MTA']);
 assert.deepEqual([...describeEvidence({ ...base, relationship: 'review', worker_match: false, member_match: false, review_reasons: ['shared_phone', 'member_details_differ'] })],
   ['Needs review: Phone shared with another contact; Membership profile has different details', 'Attendance unknown']);
 assert.deepEqual([...describeEvidence({ ...base, relationship: 'review', review_reasons: ['new_reason'] })], ['Needs review: new_reason', 'Attendance unknown']);

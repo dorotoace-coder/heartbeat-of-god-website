@@ -88,10 +88,10 @@ export default function AcceptStaffInvite() {
     <main className="grid min-h-screen place-items-center bg-[#2E1252] px-5 py-12">
       <section className="w-full max-w-md rounded-3xl bg-white p-7 text-slate-950 shadow-xl sm:p-9">
         <p className="text-sm font-bold text-[#2E1252]">Heartbeat of God · Pulse OS</p>
-        <h1 className="mt-3 font-headline text-3xl">Set up your staff login</h1>
+        <h1 className="mt-3 font-headline text-3xl">Create your password</h1>
         {status === "checking" && <p className="mt-4" role="status">Checking your invitation…</p>}
-        {status === "invalid" && <p className="mt-4" role="alert">This invitation is invalid, expired, or already used. Ask your HBG administrator for a new invitation.</p>}
-        {status === "saved" && <p className="mt-4" role="status">Your password is set. You can sign in once your administrator assigns your staff role.</p>}
+        {status === "invalid" && <p className="mt-4" role="alert">This invitation is not valid, has expired or was already used. Ask your administrator for a new one.</p>}
+        {status === "saved" && <p className="mt-4" role="status">Password saved. You can sign in once your administrator gives you a staff role.</p>}
         {status === "ready" && (
           <form onSubmit={save} className="mt-5 space-y-4">
             <label className="block font-semibold">New password

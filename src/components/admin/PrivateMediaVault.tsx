@@ -7,6 +7,7 @@ import { offerHelp } from "@/lib/help/proactive";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import * as tus from "tus-js-client";
 import { supabase } from "@/lib/supabase";
+import { displayLabel, mediaPurposeLabels } from "@/lib/pulse/labels";
 
 const bucket = supabase.storage.from("staff-media-vault");
 const pageSize = 40;
@@ -234,7 +235,7 @@ export default function PrivateMediaVault() {
           p_path: name, p_title: draft.title.trim(), p_purpose: draft.purpose, p_note: draft.note.trim(),
         });
     setBusy(false);
-    setStatus(result.error ? "The item could not be submitted. Refresh and try again." : "Saved in the Pastor review queue.");
+    setStatus(result.error ? "The item could not be submitted. Refresh and try again." : "Sent for Pastor review.");
     if (!result.error) setRevision(value => value + 1);
   }
 
@@ -264,7 +265,7 @@ export default function PrivateMediaVault() {
     }
     pendingLink.current = null;
     form.reset();
-    setStatus(`${title} was added to the Pastor review queue. Add a caption when it is ready.`);
+    setStatus(`${title} was sent for Pastor review. Add a caption when ready.`);
     setLinkPage(0);
     setRevision(value => value + 1);
   }
@@ -302,7 +303,7 @@ export default function PrivateMediaVault() {
         <h3 className="font-semibold">Review and destination</h3>
         <label>Title<input className="w-full rounded-lg border bg-white p-2" maxLength={160} value={draft.title} onChange={event => editReview(name, { title: event.target.value })} disabled={locked} /></label>
         <label>Intended use<select className="w-full rounded-lg border bg-white p-2" value={draft.purpose} onChange={event => editReview(name, { purpose: event.target.value as Review["purpose"] })} disabled={locked}>
-          <option value="website">Website candidate</option><option value="youtube">YouTube candidate</option><option value="archive">Private archive only</option>
+          <option value="website">Website</option><option value="youtube">YouTube</option><option value="archive">Private archive only</option>
         </select></label>
         <label>Context for the Pastor<textarea className="min-h-20 w-full rounded-lg border bg-white p-2" maxLength={1000} value={draft.note} onChange={event => editReview(name, { note: event.target.value })} disabled={locked} /></label>
         {(!reviews[name] || reviews[name].status === "in_review") && <button disabled={busy} className="rounded-lg border border-purple-900 px-3 py-2 text-purple-900 disabled:opacity-50" onClick={() => void submitReview(name)}>{reviews[name] ? "Save review details" : "Submit for Pastor review"}</button>}
@@ -316,7 +317,7 @@ export default function PrivateMediaVault() {
     </div>;
   }
 
-  const reviewBadge = (name: string) => <span className="rounded-full bg-purple-50 px-3 py-1 text-xs text-purple-900">{reviews[name]?.status === "approved" ? `Approved for ${reviews[name].purpose}` : reviews[name]?.status === "archived" ? "Private archive" : reviews[name] ? "Pastor review queue" : "Not submitted"}</span>;
+  const reviewBadge = (name: string) => <span className="rounded-full bg-purple-50 px-3 py-1 text-xs text-purple-900">{reviews[name]?.status === "approved" ? displayLabel(reviews[name].purpose, mediaPurposeLabels) : reviews[name]?.status === "archived" ? "Private archive" : reviews[name] ? "Waiting for Pastor review" : "Not submitted"}</span>;
   const panelToggle = (name: string) => <button className="text-sm font-semibold text-purple-900 underline" onClick={() => setOpen(open === name ? null : name)}>{open === name ? "Close caption" : "Caption and review"}</button>;
 
   async function reviewAsset(name: string, action: "approve" | "archive" | "reopen") {
@@ -329,13 +330,13 @@ export default function PrivateMediaVault() {
     if (!result.error) setRevision(value => value + 1);
   }
 
-  if (allowed === null) return <p role="status">Opening Media Vault…</p>;
-  if (!allowed) return <p>Media Vault access is restricted to assigned staff.</p>;
-  const tabs = <nav aria-label="Media sections" className="flex flex-wrap gap-3"><button type="button" aria-pressed={section === "files"} onClick={() => setSection("files")} className="min-h-11 rounded-lg border px-4">Private files &amp; review</button><button type="button" aria-pressed={section === "recordings"} onClick={() => setSection("recordings")} className="min-h-11 rounded-lg border px-4">Website recordings</button></nav>;
+  if (allowed === null) return <p role="status">Opening private files…</p>;
+  if (!allowed) return <p>Private files are for the media team only.</p>;
+  const tabs = <nav aria-label="Media sections" className="flex flex-wrap gap-3"><button type="button" aria-pressed={section === "files"} onClick={() => setSection("files")} className="min-h-11 rounded-lg border px-4">Private files</button><button type="button" aria-pressed={section === "recordings"} onClick={() => setSection("recordings")} className="min-h-11 rounded-lg border px-4">Sermons</button></nav>;
   if (section === "recordings") return <div className="space-y-5">{tabs}<AdminContext.Provider value={{role: role === "pastor" ? "pastor" : "manager"}}><MediaView /></AdminContext.Provider></div>;
   return <section className="space-y-5 rounded-2xl bg-white p-6 text-slate-900">{tabs}
-    <h2 className="text-2xl font-semibold">Private Media Vault</h2>
-    <p className="text-sm text-slate-600">Private images, audio and video up to 50 MB per file. Larger videos go in the shared Google Drive folder and are added under Large videos. Uploads above 6 MB can resume after a connection interruption.</p>
+    <h2 className="text-2xl font-semibold">Private files</h2>
+    <p className="text-sm text-slate-600">Private images, audio and video up to 50 MB per file. Larger videos go in the shared Google Drive folder and are added under Large videos. Uploads over 6 MB resume if the connection drops.</p>
     <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
       <label className="grid min-w-0 gap-2">Image, video or audio
         <input className="max-w-full" name="asset" type="file" accept="image/*,video/*,audio/*" required />
@@ -352,7 +353,7 @@ export default function PrivateMediaVault() {
       {panelToggle(name)}
       {open === name && reviewPanel(name)}
     </li>)}</ul>
-    {!names.length && !status && <p>No files in this vault yet.</p>}
+    {!names.length && !status && <p>No files yet.</p>}
     <div className="flex gap-4">
       {page > 0 && <button onClick={() => setPage(page - 1)}>Previous files</button>}
       {more && <button onClick={() => setPage(page + 1)}>More files</button>}
@@ -365,7 +366,7 @@ export default function PrivateMediaVault() {
         <label className="grid gap-1">Google Drive link<input className="w-full rounded-lg border bg-white p-2" name="url" type="url" inputMode="url" maxLength={500} placeholder="https://drive.google.com/file/d/…" required /></label>
         <label className="grid gap-1">Title<input className="w-full rounded-lg border bg-white p-2" name="title" maxLength={160} required /></label>
         <label className="grid gap-1">Intended use<select className="w-full rounded-lg border bg-white p-2" name="purpose" defaultValue="youtube">
-          <option value="website">Website candidate</option><option value="youtube">YouTube candidate</option><option value="archive">Private archive only</option>
+          <option value="website">Website</option><option value="youtube">YouTube</option><option value="archive">Private archive only</option>
         </select></label>
         <label className="grid gap-1">Context for the Pastor<textarea className="min-h-20 w-full rounded-lg border bg-white p-2" name="note" maxLength={1000} /></label>
         <button disabled={busy} className="justify-self-start rounded-lg bg-purple-900 px-4 py-2 text-white disabled:opacity-50">Add large video</button>

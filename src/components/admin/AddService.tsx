@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { PulseService } from "./ServiceSelector";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 export default function AddService({ onSaved, label = "Add service", onBusyChange }: { onSaved: (service: PulseService) => void | Promise<void>; label?: string; onBusyChange?: (busy: boolean) => void }) {
   // Read the actual fields on save: autofill and native date/time editors do not
@@ -52,11 +53,11 @@ export default function AddService({ onSaved, label = "Add service", onBusyChang
   return <div className="col-span-full space-y-3">
     <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-purple-800 px-4 text-purple-900 disabled:opacity-50" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close service form" : label}</button>
     {open && <div className="space-y-3 rounded-xl border bg-purple-50 p-4" onKeyDown={e => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); void save(); } }}>
-      <p className="text-sm">Saved once for Attendance, Treasury, Media and service preparation. Times are in WAT.</p>
+      <p className="text-sm">Shared with Attendance, Treasury, Media and Service preparation. Times are {TIME_LABEL}.</p>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
         <label className="sm:col-span-2">Service name<input ref={titleInput} aria-invalid={invalid === "title"} autoComplete="off" maxLength={100} className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
         <label>Date<input ref={dateInput} aria-invalid={invalid === "date"} type="date" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
-        <label>Start time (WAT)<input ref={timeInput} aria-invalid={invalid === "time"} type="time" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
+        <label>Start time ({TIME_LABEL})<input ref={timeInput} aria-invalid={invalid === "time"} type="time" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
       </fieldset>
       <button type="button" onClick={() => void save()} disabled={busy} className="min-h-11 rounded-lg bg-purple-900 px-4 text-white disabled:opacity-50">{busy ? "Saving…" : "Save service"}</button>
     </div>}

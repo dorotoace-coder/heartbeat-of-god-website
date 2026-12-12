@@ -67,7 +67,7 @@ export function DailyWordView() {
     if (error) {
       setLoadError(
         error.code === "42P01" || /daily_words/.test(error.message)
-          ? "The daily_words table does not exist yet. Run src/lib/schema.sql in the Supabase SQL editor."
+          ? "This section isn’t set up yet. Ask your administrator."
           : error.message,
       );
     } else {
@@ -182,9 +182,9 @@ export function DailyWordView() {
     if (error) {
       setFormError(
         error.code === "23505"
-          ? "That slug is already used by another Daily Word. Change the title or the slug."
+          ? "Another Daily Word uses that web address ending. Change the title or the ending."
           : error.code === "42501"
-            ? "Your account is not allowed to save Daily Words (manager, pastor or owner role required)."
+            ? "Your account can’t save Daily Words."
             : error.message,
       );
       return;
@@ -248,12 +248,12 @@ export function DailyWordView() {
             </div>
             <div>
               <label className={label} htmlFor="dw-title">Title</label>
-              <input id="dw-title" required className={input} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Be Still and Know" />
+              <input id="dw-title" required className={input} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="For example, Be still and know" />
             </div>
           </div>
 
           <div>
-            <label className={label} htmlFor="dw-slug">Slug (auto from date + title)</label>
+            <label className={label} htmlFor="dw-slug">Web address ending (automatic)</label>
             <div className="flex gap-2">
               <input
                 id="dw-slug"
@@ -286,12 +286,13 @@ export function DailyWordView() {
           </div>
 
           <div>
-            <label className={label} htmlFor="dw-dev">Devotional (markdown: blank line = new paragraph, ## heading, &gt; quote, - list, **bold**, *italic*)</label>
+            <label className={label} htmlFor="dw-dev">Devotional</label>
             <textarea id="dw-dev" rows={12} className={input} value={form.devotional} onChange={(e) => set("devotional", e.target.value)} />
+            <details className="mt-2 text-xs text-slate-500"><summary className="cursor-pointer">Formatting help</summary><p className="mt-1">Blank line: new paragraph · ## heading · &gt; quote · - list · **bold** · *italic*</p></details>
           </div>
 
           <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4">
-            <label className={label} htmlFor="dw-image-upload">Complete CLT artwork (JPG, PNG or WebP, up to 15 MB)</label>
+            <label className={label} htmlFor="dw-image-upload">Daily Word image (JPG, PNG or WebP, up to 15 MB)</label>
             <input
               id="dw-image-upload"
               type="file"
@@ -304,9 +305,9 @@ export function DailyWordView() {
               }}
               className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:font-semibold file:text-blue-700"
             />
-            {uploading && <p className="mt-2 flex items-center gap-2 text-sm text-blue-600"><Loader2 size={15} className="animate-spin" /> Uploading original artwork…</p>}
+            {uploading && <p className="mt-2 flex items-center gap-2 text-sm text-blue-600"><Loader2 size={15} className="animate-spin" /> Uploading image…</p>}
             {form.image_url && <p className="mt-2 break-all text-xs text-slate-500">Attached image: {form.image_url}</p>}
-            <p className="mt-2 text-xs text-slate-500">Upload first, then save as draft or publish. Full portrait image will be shown without cropping.</p>
+            <p className="mt-2 text-xs text-slate-500">Upload first, then save as draft or publish. The full image shows without cropping.</p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">

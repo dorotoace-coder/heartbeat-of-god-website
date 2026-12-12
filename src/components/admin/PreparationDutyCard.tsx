@@ -7,6 +7,7 @@ import type {
 import PreparationFunding from "./PreparationFunding";
 import TaskForm from "./PreparationTaskForm";
 import { field, button, dateLabel, type Run } from "./preparationShared";
+import { displayLabel, dutyStatusLabels, dutyResponseLabels } from "@/lib/pulse/labels";
 export default function DutyCard({
   task: t,
   plan,
@@ -34,11 +35,11 @@ export default function DutyCard({
           {t.title}
         </h3>
         <span className="rounded-full bg-purple-50 px-3 py-1 text-sm">
-          {t.cancelled ? "Cancelled" : t.status.replaceAll("_", " ")}
+          {t.cancelled ? "Cancelled" : displayLabel(t.status, dutyStatusLabels)}
         </span>
       </div>
       <p className="mt-2 text-sm">
-        Responsible: {t.owner ?? "Assigned worker"} · {t.response}
+        Responsible: {t.owner ?? "Assigned worker"} · {displayLabel(t.response, dutyResponseLabels)}
       </p>
       <p className="mt-1 text-sm">Due {dateLabel(t.due_at)}</p>
       {t.arrival_at && (
@@ -46,7 +47,7 @@ export default function DutyCard({
       )}
       {t.backup_id && (
         <p className="mt-1 text-sm text-slate-600">
-          Backup: {t.backup ?? "Assigned worker"} · {t.backup_response}
+          Backup: {t.backup ?? "Assigned worker"} · {displayLabel(t.backup_response, dutyResponseLabels)}
         </p>
       )}
       {t.note && (
@@ -63,7 +64,7 @@ export default function DutyCard({
               void run("respond", t.id, t.version, { response: "accepted" })
             }
           >
-            {backup ? "I can be the backup" : "Accept duty"}
+            {backup ? "I can be the backup" : "I can serve"}
           </button>
           <button
             disabled={busy}
@@ -72,7 +73,7 @@ export default function DutyCard({
               void run("respond", t.id, t.version, { response: "declined" })
             }
           >
-            Cannot serve
+            {backup ? "I can’t be the backup" : "I can’t serve"}
           </button>
         </div>
       )}
@@ -97,17 +98,17 @@ export default function DutyCard({
               <select name="status" defaultValue={t.status} className={field}>
                 <option value="todo">Not started</option>
                 <option value="in_progress">In progress</option>
-                <option value="blocked">Blocked</option>
+                <option value="blocked">Stuck</option>
                 <option value="done">Done</option>
               </select>
             </label>
             <label>
-              Operational note
+              Note
               <input
                 name="note"
                 maxLength={500}
                 defaultValue={t.note}
-                placeholder="Explain a blocker; no private care details"
+                placeholder="What is stopping you? No private pastoral details"
                 className={field}
               />
             </label>

@@ -65,7 +65,7 @@ export default function Evangelism() {
     setBusy(true);
     const result=await supabase.rpc("register_outreach_worker",{p_email:values.get("email"),p_name:values.get("name")});
     setBusy(false);
-    setStatus(result.error?"Worker could not be added. Check that the sign-in is confirmed and has no other department.":"Outreach worker added.");
+    setStatus(result.error?"Worker could not be added. Check that the sign-in is confirmed and has no other department.":"Follow-up worker added.");
     if(!result.error) {form.reset();refresh(n=>n+1);}
   }
   return <section className="grid gap-5 rounded-3xl bg-[#f7f4f8] p-4 text-slate-950 sm:p-7">
@@ -80,7 +80,7 @@ export default function Evangelism() {
       <li>Use 1 Corinthians 15:3–4 to explain Christ’s death and resurrection. Share a short example from your own life.</li>
       <li>Ask, “Would you like to trust Christ or talk about a question first?” Offer prayer if they wish. Ask separately whether they would welcome another conversation.</li></ol></details>
     {pastor && <form onSubmit={addWorker} className="grid gap-3 rounded-2xl border border-purple-100 bg-white p-5 sm:grid-cols-2">
-      <h3 className="font-semibold sm:col-span-2">Assign an outreach worker</h3>
+      <h3 className="font-semibold sm:col-span-2">Add a follow-up worker</h3>
       <label>Name<input className={field} name="name" required maxLength={160}/></label>
       <label>Confirmed sign-in email<input className={field} name="email" type="email" required/></label>
       <button disabled={busy} className="rounded-lg bg-[#2e1252] px-4 py-3 text-white disabled:opacity-50">Add worker</button>
@@ -109,6 +109,6 @@ export default function Evangelism() {
     <h3 className="text-lg font-semibold">Recently closed follow-ups</h3>
     {!closed.length && <p>No closed follow-ups visible.</p>}
     {closed.map(t=><OutreachFollowupCard key={t.id} contact={t} workers={workers} onSaved={()=>refresh(n=>n+1)} />)}
-    <h3 className="text-lg font-semibold">Recent visits</h3>{visits.map(v=><p className="rounded-xl bg-white p-3" key={v.id}>{v.visit_date} · {v.location} · {v.people_reached} reached</p>)}
+    <h3 className="text-lg font-semibold">Recent visits</h3>{!visits.length && <p>No visits recorded yet.</p>}{visits.map(v=><p className="rounded-xl bg-white p-3" key={v.id}>{v.visit_date} · {v.location} · {v.people_reached} reached</p>)}
   </section>;
 }

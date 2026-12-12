@@ -8,13 +8,14 @@ import {
   outcomeLabels, stepLabels, stepWindows, wat, type HandoffReason, type NewcomerPlan, type NextAction, type Outcome, type Step,
 } from "@/lib/followup/newcomer";
 import type { OutreachWorker } from "./OutreachFollowupCard";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 type HistoryEntry = { id: string; entry: string; step: Step | null; outcome: Outcome | null; note: string | null; owner_id: string | null;
   next_action: NextAction | null; next_due_at: string | null; handoff_reason: HandoffReason | null; actor_id: string; occurred_at: string };
 type NextStep = { action: NextAction | ""; detail: string; due: string };
 const entryLabels: Record<string, string> = {
-  created: "Newcomer registered", assigned: "Follow-up person assigned", duplicate_linked: "Registered again, linked to this plan",
-  permission_recorded: "Contact permission recorded", closed_no_response: "Closed as No response", reopened: "Reopened by the Follow-Up Lead",
+  created: "Newcomer registered", assigned: "Follow-up worker assigned", duplicate_linked: "Registered again, linked to this plan",
+  permission_recorded: "Contact permission recorded", closed_no_response: "Closed as no response", reopened: "Reopened by the follow-up lead",
   kept_closed: "Lead reviewed: kept closed",
 };
 function historyTitle(item: HistoryEntry) {
@@ -40,7 +41,7 @@ function NextStepFields({ value, onChange, disabled, optional = false, min, max 
     {value.action && <>
       <label>Detail {value.action === "other" ? "" : <span className="font-normal text-slate-600">(optional)</span>}
         <input className={field} value={value.detail} maxLength={NEXT_DETAIL_MAX} onChange={event => onChange({ ...value, detail: event.target.value })} disabled={disabled} placeholder="Short and factual" /></label>
-      <label>Due date <span className="font-normal text-slate-600">(end of day, Lagos time)</span>
+      <label>Due date <span className="font-normal text-slate-600">(end of day, {TIME_LABEL})</span>
         <input type="date" className={field} value={value.due} min={min} max={max} onChange={event => onChange({ ...value, due: event.target.value })} disabled={disabled} /></label>
     </>}
   </div>;
@@ -148,7 +149,7 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
         <h4 className="break-words font-semibold text-[#2e1252]">{plan.full_name}</h4>
-        <p className="text-sm text-slate-600">{kindLabels[plan.kind]} · {ownerName ? `Follow-up person: ${ownerName}` : "No follow-up person yet"}</p>
+        <p className="text-sm text-slate-600">{kindLabels[plan.kind]} · {ownerName ? `Follow-up worker: ${ownerName}` : "No follow-up worker yet"}</p>
       </div>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge[1]}`}>{badge[0]}</span>
     </div>
@@ -167,7 +168,7 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
       <span className="min-w-0 break-words"><span className="font-semibold">Next step:</span> {nextStepLabel(plan)}<br />
         <span className="text-slate-600">Due {wat(plan.next_due_at)}</span></span>
       <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${stateStyle[nextState]}`}>{stateText[nextState]}</span>
-    </div> : plan.status === "next_step" && <p className="mt-2 rounded-xl bg-purple-50 px-3 py-2 text-sm">All three checkpoints are complete. Set the next step{lead ? ", or close this as Handed on" : ""}.</p>)}
+    </div> : plan.status === "next_step" && <p className="mt-2 rounded-xl bg-purple-50 px-3 py-2 text-sm">All three checkpoints are complete. Set the next step{lead ? ", or close it as handed on" : ""}.</p>)}
     {plan.linked_registrations > 0 && <p className="mt-2 text-sm text-slate-600">Registered again {plan.linked_registrations === 1 ? "once" : `${plan.linked_registrations} times`}; those entries are linked to this plan.</p>}
 
     {canRecord && <details className="mt-3">
@@ -215,17 +216,17 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
     {canRecord && <details className="mt-1">
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">No response?</summary>
       <div className="grid gap-2 border-t border-purple-100 pt-3 text-sm">
-        <p>After three call attempts over about 72 hours with no conversation, you can close this as No response. The Follow-Up Lead reviews it and the person stays on the board.</p>
+        <p>After three call attempts over about 72 hours with no conversation, you can close it as no response. The follow-up lead reviews it, and the person stays on the board.</p>
         {!noResponse.ready && <p className="text-slate-600">{noResponse.reason}</p>}
         <button type="button" className={button} disabled={busy || !noResponse.ready} onClick={() => {
           const payload = { p_followup: plan.id, p_note: note.trim() || null };
-          void run("close" + JSON.stringify(payload), id => supabase.rpc("newcomer_close_no_response", { p_request: id, ...payload }), "Closed as No response. The Follow-Up Lead will review it.");
-        }}>Close as No response</button>
+          void run("close" + JSON.stringify(payload), id => supabase.rpc("newcomer_close_no_response", { p_request: id, ...payload }), "Closed as no response. The follow-up lead will review it.");
+        }}>Close as no response</button>
       </div>
     </details>}
 
     {lead && plan.status === "next_step" && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">Close as Handed on</summary>
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">Close as handed on</summary>
       <div className="grid gap-2 border-t border-purple-100 pt-3 text-sm">
         <fieldset disabled={busy} className="grid gap-1">
           <legend className="font-semibold">Where are they now?</legend>
@@ -235,21 +236,21 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
         <label>Note (optional)<input className={field} value={note} maxLength={500} onChange={event => setNote(event.target.value)} disabled={busy} /></label>
         <button type="button" className={button} disabled={busy || !reason} onClick={() => {
           const payload = { p_followup: plan.id, p_reason: reason, p_note: note.trim() || null, p_version: plan.version };
-          void run("handon" + JSON.stringify(payload), id => supabase.rpc("newcomer_hand_on", { p_request: id, ...payload }), "Closed as Handed on.");
-        }}>Close as Handed on</button>
+          void run("handon" + JSON.stringify(payload), id => supabase.rpc("newcomer_hand_on", { p_request: id, ...payload }), "Closed as handed on.");
+        }}>Close as handed on</button>
       </div>
     </details>}
 
     {lead && active && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">{plan.owner_id ? "Change follow-up person" : "Assign a follow-up person"}</summary>
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-purple-900">{plan.owner_id ? "Change follow-up worker" : "Assign a follow-up worker"}</summary>
       <div className="grid gap-2 border-t border-purple-100 pt-3 sm:grid-cols-[1fr_auto] sm:items-end">
-        <label>Follow-up person<select className={field} value={assignee} onChange={event => setAssignee(event.target.value)} disabled={busy}>
-          <option value="">Choose a team member</option>
+        <label>Follow-up worker<select className={field} value={assignee} onChange={event => setAssignee(event.target.value)} disabled={busy}>
+          <option value="">Choose a worker</option>
           {workers.map(worker => <option key={worker.user_id} value={worker.user_id}>{worker.full_name}</option>)}
         </select></label>
         <button type="button" className={button} disabled={busy || !assignee || assignee === plan.owner_id} onClick={() => {
           const payload = { p_followup: plan.id, p_owner: assignee, p_version: plan.version };
-          void run("assign" + JSON.stringify(payload), id => supabase.rpc("newcomer_assign", { p_request: id, ...payload }), "Follow-up person saved.");
+          void run("assign" + JSON.stringify(payload), id => supabase.rpc("newcomer_assign", { p_request: id, ...payload }), "Follow-up worker saved.");
         }}>Save</button>
       </div>
     </details>}

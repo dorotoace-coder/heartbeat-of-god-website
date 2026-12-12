@@ -29,12 +29,12 @@ export default function FollowupLeadRole({ workers }: { workers: OutreachWorker[
   }
   if (!leads && !problem) return null;
   return <details className="rounded-2xl border border-purple-100 bg-white p-5">
-    <summary className="min-h-11 cursor-pointer py-2 font-semibold">Follow-Up Lead role</summary>
-    <p className="mt-2 text-sm text-slate-600">A Follow-Up Lead assigns each newcomer&apos;s follow-up person, sees overdue checkpoints and next steps, reviews No response closures and closes plans as Handed on. Choose from the follow-up team.</p>
+    <summary className="min-h-11 cursor-pointer py-2 font-semibold">Follow-up lead role</summary>
+    <p className="mt-2 text-sm text-slate-600">A follow-up lead assigns each newcomer&apos;s follow-up worker, sees overdue steps, reviews “no response” closures and closes plans as handed on. Choose from the follow-up workers.</p>
     {problem && <p role="alert" className="mt-2 text-sm text-red-800">{problem}</p>}
     {leads && (workers.length ? <ul className="mt-3 space-y-1">{workers.map(worker => <li key={worker.user_id}>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={leads[worker.user_id] === true} disabled={busy !== null}
         onChange={event => void change(worker, event.target.checked)} />{worker.full_name}{busy === worker.user_id && <span role="status" className="text-sm text-slate-600">Saving…</span>}</label>
-    </li>)}</ul> : <p className="mt-2 text-sm">Add follow-up team members in Evangelism first.</p>)}
+    </li>)}</ul> : <p className="mt-2 text-sm">Add follow-up workers in Evangelism first.</p>)}
   </details>;
 }

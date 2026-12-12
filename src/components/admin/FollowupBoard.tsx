@@ -11,6 +11,7 @@ import FollowupLeadRole from "./FollowupLeadRole";
 import { isActive, ministryDate, planDueAt, type NewcomerPlan } from "@/lib/followup/newcomer";
 
 import ProgramDirectory, { type ChosenContact } from "./ProgramDirectory";
+import { TIME_LABEL } from "@/lib/pulse/labels";
 
 const fields = "id,full_name,phone,address,followup_date,assigned_to,completed_at,closure_outcome";
 const requestFields = "id,full_name,phone,followup_date,assigned_to,completed_at,closure_outcome,kind";
@@ -125,7 +126,7 @@ export default function FollowupBoard() {
   const visible = filterFollowups([...items, ...newcomerItems], { search, source, assignment, userId });
   return <section className="space-y-6 text-slate-950">
     <header className="rounded-2xl bg-[#2e1252] p-6 text-white">
-      <h1 className="font-serif text-3xl">Visitor &amp; ministry follow-up</h1>
+      <h1 className="font-serif text-3xl">Follow-up</h1>
       <p className="mt-2 text-sm text-purple-100">See who needs a conversation, who is responsible, and the next contact date.</p>
     </header>
     {lead && <NewcomerAttention compact refreshKey={revision} />}
@@ -139,10 +140,10 @@ export default function FollowupBoard() {
           <button type="button" onClick={() => chooseContact({ ...selected.contact, importKey: null })} className="min-h-11 rounded-lg border border-purple-200 bg-white px-4">Remove link</button>
         </div>}
         <label>Full name<input name="name" defaultValue={selected?.contact.name ?? ""} readOnly={!!selected?.contact.importKey} className={`${field} read-only:bg-slate-100`} required maxLength={160} /></label>
-        <label>Reason<select name="kind" className={field}><option value="visitor">First-time visitor</option><option value="ministry">Ministry interest</option></select></label>
+        <label>Reason<select name="kind" className={field}><option value="visitor">Newcomer</option><option value="ministry">Ministry interest</option></select></label>
         <label>Phone (optional)<input name="phone" defaultValue={selected?.contact.phone ?? ""} type="tel" maxLength={80} className={field} /></label>
         <label>Next contact date<input name="due" type="date" min={today} required className={field} /></label>
-        {pastor && <label>Assigned worker<select name="worker" className={field}><option value="">Unassigned</option>{workers.map(worker => <option key={worker.user_id} value={worker.user_id}>{worker.full_name}</option>)}</select></label>}
+        {pastor && <label>Follow-up worker<select name="worker" className={field}><option value="">Unassigned</option>{workers.map(worker => <option key={worker.user_id} value={worker.user_id}>{worker.full_name}</option>)}</select></label>}
         <label className="flex items-center gap-2 sm:col-span-2"><input name="permission" type="checkbox" required /> This person agreed to follow-up and to share these details.</label>
         <button className="min-h-11 rounded-lg bg-purple-900 px-4 py-2 font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Add follow-up"}</button>
       </fieldset>
@@ -150,9 +151,9 @@ export default function FollowupBoard() {
     </form>
     <div className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-3">
       <label>Find a person<input type="search" value={search} onChange={event => setSearch(event.target.value)} className={field} /></label>
-      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Visitors</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option></select></label>
+      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Newcomers (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option></select></label>
       <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
-      <p className="text-sm text-slate-600 sm:col-span-3">Dates use West Africa Time. Only records you can access are shown. Showing up to 500 open and 100 recently closed records per source. Search and counts apply to these loaded records.</p>
+      <p className="text-sm text-slate-600 sm:col-span-3">Dates are {TIME_LABEL}. You see only records you can access: up to 500 open and 100 recently closed per source. Search and counts cover these only.</p>
       <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-purple-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
     </div>
     {notice && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{notice}</p>}

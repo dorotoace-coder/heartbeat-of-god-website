@@ -21,7 +21,7 @@ function HelpPanel({ topic, publicOnly, close, initial = "" }: { topic?: string;
     className="mb-2 max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto rounded-2xl border border-purple-100 bg-white/95 p-5 backdrop-blur-xl text-left text-slate-950 shadow-xl">
     <header className="flex items-center justify-between"><h2 className="text-xl font-semibold">Ask H</h2>
       <button type="button" onClick={close} className="min-h-11 px-2 underline">Close</button></header>
-    <p className="text-sm">What are you trying to do? Use a task name and leave out personal details.</p>
+    <p className="text-sm">What do you want to do? Leave out names and phone numbers.</p>
     <form onSubmit={e => { e.preventDefault(); setAsked(question); }} className="my-3 flex gap-2">
       <input ref={input} aria-label="Your question for H" required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-base" />
       <button className="rounded-lg bg-purple-950 px-3 text-white">Ask</button>

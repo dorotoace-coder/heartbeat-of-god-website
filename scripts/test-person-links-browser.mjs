@@ -117,7 +117,7 @@ try {
 
   // The school list leaves out the unconfirmed directory person.
   await page.goto(base + '/admin?view=school');
-  const enrol = page.getByLabel('Enroll a person');
+  const enrol = page.getByLabel('Enrol a person');
   await enrol.waitFor();
   const options = await enrol.locator('option').allTextContents();
   assert.ok(options.some(text => text.includes('Example Staff Person')), 'staff person offered');

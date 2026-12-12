@@ -31,17 +31,17 @@ import DepartmentsView from "./DepartmentsView";
 import { useAccessFlags } from "@/lib/people/useAccessFlags";
 
 const navigation = [
-  ["overview", "Overview"], ["profile", "My profile"], ["help", "Pulse OS Help"], ["live", "Live Church"], ["training", "Training"], ["pastorate", "Pastorate"], ["preparation", "Service preparation"], ["attendance", "Attendance"], ["members", "People"], ["departments", "Departments"],
+  ["overview", "Overview"], ["profile", "My profile"], ["help", "Help"], ["live", "Live service links"], ["training", "Training"], ["pastorate", "Pastoral roles"], ["preparation", "Service preparation"], ["attendance", "Attendance"], ["members", "People"], ["departments", "Departments"],
   ["treasury", "Treasury"], ["media", "Media"], ["school", "Foundation School"],
-  ["followup", "Follow-up"], ["evangelism", "Evangelism"], ["events", "Events"], ["inquiries", "Intake Inbox"],
-  ["dailyword", "Daily Word"], ["prayerwall", "Prayer Wall"],
+  ["followup", "Follow-up"], ["evangelism", "Evangelism"], ["events", "Events"], ["inquiries", "Inbox"],
+  ["dailyword", "Daily Word"], ["prayerwall", "Prayer wall"],
 ] as const;
 
 export default function PastorDashboard() {
   const params = useSearchParams();
   const requested = params.get("view") ?? "overview";
   const view = navigation.some(([id]) => id === requested) ? requested : "overview";
-  const [name, setName] = useState("Pastor");
+  const [name, setName] = useState("");
   // Treasury is shown only to the holder of a Treasury seat, never to a second administrator.
   const { treasurySeat } = useAccessFlags();
   const menu = navigation.filter(([id]) => id !== "treasury" || treasurySeat === true);
@@ -89,13 +89,13 @@ export default function PastorDashboard() {
       <header className="border-b border-purple-100 bg-white px-4 py-4 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4"><MinistryLogo /><div><p className="font-serif text-xl font-semibold text-[#2e1252]">{workspaceBrand.name}</p>
-            <p className="text-xs text-slate-600">Pastor&apos;s workspace · {name}</p></div></div>
+            <p className="text-xs text-slate-600">Pastor&apos;s workspace{name ? ` · ${name}` : ""}</p></div></div>
           <button className="min-h-11 rounded-lg border border-purple-200 px-4 text-sm text-purple-950"
             onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
         </div>
         <details key={view} className="mx-auto mt-3 max-w-7xl">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Workspace menu · {menu.find(([id]) => id===view)?.[1] ?? "Overview"}</summary>
-        <nav aria-label="Pastor workspaces" className="mx-auto mt-4 flex max-w-7xl flex-wrap gap-2">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Menu · {menu.find(([id]) => id===view)?.[1] ?? "Overview"}</summary>
+        <nav aria-label="Pastor menu" className="mx-auto mt-4 flex max-w-7xl flex-wrap gap-2">
           {menu.map(([id, label]) => <Link key={id} href={id === "overview" ? "/admin?view=pastor" : `/admin?view=${id}`}
             aria-current={view === id ? "page" : undefined}
             className={`rounded-full px-3 py-2 text-sm font-medium transition ${view === id ? "bg-[#2e1252] text-white" : "bg-purple-50 text-purple-950 hover:bg-purple-100"}`}>{label}</Link>)}
