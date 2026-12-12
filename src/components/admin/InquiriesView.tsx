@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Inbox, Phone, Mail, Lock, ChevronDown } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Inquiry } from "@/lib/types";
+import { displayLabel, inquiryStatusLabels, inquiryTypeLabels } from "@/lib/pulse/labels";
 
 const FILTERS = ["All", "Prayer Request", "First-Timer Card", "General Inquiry", "Testimony Submission", "Department Application", "Event Registration", "ILPC 2027 Interest", "Media/Sound Inquiry"];
 const STATUSES: Inquiry["status"][] = ["pending", "reviewed", "contacted"];
@@ -17,12 +18,14 @@ const STATUS_STYLES: Record<string, string> = {
 export function InquiriesView() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [filter, setFilter] = useState("All");
   const [saving, setSaving] = useState<Record<string, boolean>>({});
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
 
   const fetchInquiries = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const { data, error } = await supabase
         .from("inquiries")
@@ -32,6 +35,7 @@ export function InquiriesView() {
       setInquiries((data as Inquiry[]) || []);
     } catch (err) {
       console.error("Failed to load inquiries:", err);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -65,9 +69,9 @@ export function InquiriesView() {
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
           <Inbox className="text-blue-600" size={24} />
-          Intake Inbox
+          Inbox
         </h1>
-        <p className="text-sm text-slate-500">Prayer requests, first-timer cards, and connect form submissions.</p>
+        <p className="text-sm text-slate-500">Website messages: prayer requests, newcomer cards and connect forms.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -81,7 +85,7 @@ export function InquiriesView() {
                 : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
             }`}
           >
-            {f}
+            {f === "All" ? "All" : displayLabel(f, inquiryTypeLabels)}
           </button>
         ))}
       </div>
@@ -95,9 +99,14 @@ export function InquiriesView() {
             </div>
           ))}
         </div>
+      ) : loadFailed ? (
+        <div role="alert" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
+          <p className="font-medium text-red-700">The inbox could not load.</p>
+          <button type="button" onClick={() => void fetchInquiries()} className="mt-3 min-h-11 rounded-lg border px-4 font-semibold">Try again</button>
+        </div>
       ) : visible.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
-          <p className="text-slate-400 font-medium">No submissions in this category.</p>
+          <p className="text-slate-400 font-medium">No messages here.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -107,7 +116,7 @@ export function InquiriesView() {
                 <div className="space-y-2 flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-500">
-                      {inq.type}
+                      {displayLabel(inq.type, inquiryTypeLabels)}
                     </span>
                     {inq.category && (
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -147,8 +156,8 @@ export function InquiriesView() {
                       onChange={(e) => updateStatus(inq.id, inq.status, e.target.value as Inquiry["status"])}
                       className={`appearance-none pl-3 pr-8 py-1.5 min-h-11 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer focus:outline-none disabled:opacity-60 ${STATUS_STYLES[inq.status] ?? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}
                     >
-                      {!STATUSES.includes(inq.status) && <option value={inq.status} disabled>{inq.status || "no status"}</option>}
-                      {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      {!STATUSES.includes(inq.status) && <option value={inq.status} disabled>{displayLabel(inq.status, inquiryStatusLabels) || "No status"}</option>}
+                      {STATUSES.map((s) => <option key={s} value={s}>{displayLabel(s, inquiryStatusLabels)}</option>)}
                     </select>
                     <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
                   </div>

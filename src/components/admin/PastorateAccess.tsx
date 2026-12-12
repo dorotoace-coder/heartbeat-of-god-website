@@ -10,7 +10,7 @@ const input = "mt-1 min-h-11 w-full rounded-xl border border-purple-200 bg-white
 export default function PastorateAccess() {
   const [lead, setLead] = useState(false);
   const [rows, setRows] = useState<Assignment[]>([]);
-  const [message, setMessage] = useState("Loading assignments…");
+  const [message, setMessage] = useState("Loading pastoral roles…");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     const [permission, assignments] = await Promise.all([
@@ -18,7 +18,7 @@ export default function PastorateAccess() {
       supabase.from("pastorate_assignments").select("*").order("display_name"),
     ]);
     if (permission.error || assignments.error) {
-      setMessage("Pastorate access could not load. Refresh or contact the Lead Pastor.");
+      setMessage("Pastoral roles could not load. Refresh or ask the Lead Pastor.");
       return;
     }
     setLead(Boolean(permission.data));
@@ -49,35 +49,36 @@ export default function PastorateAccess() {
       if (result.error) throw result.error;
       form.reset();
       await load();
-      setMessage("Assignment saved. The pastor can open My pastoral assignments with their own login.");
+      setMessage("Saved. The pastor can open My pastoral role with their own login.");
     } catch { setMessage("Assignment could not be saved. Check the existing login email, your access and connection."); }
     finally { setBusy(false); }
   }
-  async function revoke(userId: string) {
+  async function revoke(userId: string, name: string) {
+    if (!window.confirm(`Remove ${name}’s pastoral role? They lose this access at once.`)) return;
     setBusy(true);
     const result = await supabase.from("pastorate_assignments").update({ active: false }).eq("user_id", userId).select("user_id");
-    if (result.error || result.data?.length !== 1) setMessage("Access revocation could not be confirmed.");
-    else { await load(); setMessage("Pastorate access revoked."); }
+    if (result.error || result.data?.length !== 1) setMessage("Removal could not be confirmed.");
+    else { await load(); setMessage("Pastoral role removed."); }
     setBusy(false);
   }
   return <section className="rounded-2xl border border-purple-100 bg-white p-6">
-    <h2 className="text-xl font-semibold">{lead ? "Pastoral access and assignments" : "My pastoral assignments"}</h2>
+    <h2 className="text-xl font-semibold">{lead ? "Pastoral roles" : "My pastoral role"}</h2>
     <p role="status" className="my-3">{message}</p>
     {lead && <form onSubmit={assign} className="grid gap-4">
-      <p className="text-sm text-slate-600">Use an existing Pulse OS login email. Saving the same account replaces its pastoral assignment. Access applies to the pastor’s own assignment and the service rehearsal guide. Enrol pastoral training separately through Training.</p>
+      <p className="text-sm text-slate-600">Use an existing Pulse OS login email. Saving the same account replaces its pastoral role. The role opens the pastor’s own assignment and the Sunday rehearsal guide. Enrol them in training separately.</p>
       <label>Pastor’s name<input name="name" required maxLength={160} className={input}/></label>
       <label>Existing login email<input name="email" type="email" required className={input}/></label>
       <label>Responsibility<input name="responsibility" required minLength={3} maxLength={160} placeholder="Assistant Pastor, Field Pastor or Welfare" className={input}/></label>
       <label>Assignment and authority limits<textarea name="assignment" required minLength={5} maxLength={2000} className={input}/></label>
       <label>Review date<input name="review" type="date" required className={input}/></label>
-      <button disabled={busy} className="min-h-11 rounded-xl bg-purple-950 p-3 text-white">Approve pastoral assignment</button>
+      <button disabled={busy} className="min-h-11 rounded-xl bg-purple-950 p-3 text-white">Approve pastoral role</button>
     </form>}
     {rows.map(row => <article key={row.user_id} className="mt-5 border-t pt-4">
       <h3 className="font-semibold">{row.display_name} · {row.responsibility}</h3>
       <p className="mt-2 whitespace-pre-wrap">{row.assignment}</p>
-      <p className="mt-2 text-sm">Review {row.review_on} · {row.active ? "Active" : "Revoked"}</p>
-      {lead && row.active && <button disabled={busy} onClick={() => void revoke(row.user_id)} className="mt-2 min-h-11 rounded-xl border px-4">Revoke Pastorate access</button>}
+      <p className="mt-2 text-sm">Review {row.review_on} · {row.active ? "Active" : "Removed"}</p>
+      {lead && row.active && <button disabled={busy} onClick={() => void revoke(row.user_id, row.display_name)} className="mt-2 min-h-11 rounded-xl border px-4">Remove pastoral role</button>}
     </article>)}
-    {!lead && rows.length === 0 && !message && <p>No active pastoral assignment is available for this account.</p>}
+    {!lead && rows.length === 0 && !message && <p>This account has no active pastoral role.</p>}
   </section>;
 }
