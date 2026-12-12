@@ -45,11 +45,11 @@ try {
     await page.getByLabel('Men',{exact:true}).fill('2');
     await page.getByLabel('Women',{exact:true}).fill('3');
     await page.getByLabel('Children',{exact:true}).fill('1');
-    await page.getByLabel('First-timers',{exact:true}).fill('7');
+    await page.getByLabel('Newcomers',{exact:true}).fill('7');
     await page.getByRole('button',{name:'Save headcount'}).click();
     await expect(page.locator('form').getByRole('alert')).toContainText('included');
     assert.equal(posts,0);
-    await page.getByLabel('First-timers',{exact:true}).fill('1');
+    await page.getByLabel('Newcomers',{exact:true}).fill('1');
     await page.getByRole('button',{name:'Save headcount'}).click();
     await expect(page.locator('form').getByRole('alert')).toContainText('counts are still here');
     await expect(page.getByLabel('Women',{exact:true})).toHaveValue('3');

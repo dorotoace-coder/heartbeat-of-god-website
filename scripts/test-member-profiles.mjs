@@ -21,7 +21,7 @@ function load(file,state){let hook=0;const exports={};runInNewContext(ts.transpi
 for(const mode of ['signin','signup']){
  // Hook order: showPassword, email, fullName, password, loading, error, success, mode.
  const html=load('src/app/login/page.tsx',[false,'','','',false,'','',mode]);
- assert.ok(html.includes('HBG PulseOS'));assert.ok(html.includes('/hbg-logo-premium.png'));
+ assert.ok(html.includes('HBG Pulse OS'));assert.ok(html.includes('/hbg-logo-premium.png'));
  assert.ok(!/System Uplink|Terminal Access|Register New Unit|Initialize Subsystem|Beacon Status/.test(html));
  assert.ok(html.includes('Email'));assert.ok(html.includes('Password'));
  assert.equal(html.includes('Full name'),mode==='signup',`Full name shown only when creating an account (${mode})`);
@@ -30,5 +30,5 @@ const profile={full_name:'Synthetic Visitor',email:'person@example.invalid',phon
 const html=load('src/components/admin/MemberProfile.tsx',[profile,[{id:'synthetic-department',name:'Sanitary Department'}],'Your details are awaiting staff review.',false]);
 assert.ok(html.includes('Phone number (optional)'));assert.ok(html.includes('Address (optional)'));assert.ok(html.includes('Sanitary Department'));
 assert.ok(!html.includes(' checked=""'),'contact preferences must not be preselected');
-assert.ok(html.includes('staff review')||html.includes('Staff review'));assert.ok(html.includes('not a department appointment'));
+assert.ok(html.includes('staff review')||html.includes('Staff review'));assert.ok(html.includes('It does not give staff access'));
 console.log('PASS branded sign-in/sign-up, real logo, plain-language labels, optional contact fields, department interest, unchecked email choices and staff-review disclosure.');

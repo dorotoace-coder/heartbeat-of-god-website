@@ -80,13 +80,13 @@ await page.route('**/*',async route=>{
 });
 await page.goto(base+'/admin?view=events');
 await expect(page.getByRole('heading',{name:'Site care',exact:true})).toBeVisible();
-await page.getByRole('button',{name:'Create Event',exact:true}).click();
-await page.getByPlaceholder('e.g. Sunday Glory Service').fill('Fictional gathering');
+await page.getByRole('button',{name:'Create event',exact:true}).click();
+await page.getByPlaceholder('For example, Sunday service').fill('Fictional gathering');
 await page.locator('input[type=datetime-local]').nth(2).fill('2030-01-01T09:00');
-await page.getByRole('button',{name:'Create Event',exact:true}).last().click();
+await page.getByRole('button',{name:'Create event',exact:true}).last().click();
 await expect(page.getByText('Add a finish time so promotion can expire automatically.',{exact:true})).toBeVisible();
-await page.getByLabel('Finish date and time (WAT)',{exact:true}).fill('2030-01-01T12:00');
-await page.getByRole('button',{name:'Create Event',exact:true}).last().click();
+await page.getByLabel('Finish date and time (Lagos time)',{exact:true}).fill('2030-01-01T12:00');
+await page.getByRole('button',{name:'Create event',exact:true}).last().click();
 await expect(page.getByText('✓ "Fictional gathering" created.',{exact:true})).toBeVisible();
 assert.equal(saved.event_ends_at,'2030-01-01T11:00:00.000Z');
 assert.equal(saved.event_date,'2030-01-01T08:00:00.000Z');

@@ -30,13 +30,13 @@ async function session({ workspace, role, seat, assignment }) {
   });
   return { context, page };
 }
-const menu = page => page.getByRole('navigation', { name: 'Pastor workspaces' });
+const menu = page => page.getByRole('navigation', { name: 'Pastor menu' });
 
 try {
   // The Pastor with the Treasury seat keeps Treasury.
   let { context, page } = await session({ workspace: 'pastor', role: 'owner', seat: true });
   await page.goto(base + '/admin?view=pastor');
-  await page.getByText(/^Workspace menu/).first().click();
+  await page.locator('summary', { hasText: /^Menu/ }).first().click();
   await expect(menu(page).getByRole('link', { name: 'Treasury' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Treasury', exact: true }).first()).toBeVisible();
   await context.close();
@@ -44,9 +44,9 @@ try {
   // A second administrator opens the same workspace without any Treasury entry.
   ({ context, page } = await session({ workspace: 'pastor', role: 'owner', seat: false }));
   await page.goto(base + '/admin?view=pastor');
-  await page.getByText(/^Workspace menu/).first().click();
+  await page.locator('summary', { hasText: /^Menu/ }).first().click();
   await expect(menu(page).getByRole('link', { name: 'People' })).toBeVisible();
-  await expect(menu(page).getByRole('link', { name: 'Pastorate' })).toBeVisible();
+  await expect(menu(page).getByRole('link', { name: 'Pastoral roles' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Treasury' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Staff invitations' })).toBeVisible();
   assert.equal(await page.getByRole('heading', { name: 'Treasury', exact: true }).count(), 0, 'Treasury card hidden on Overview');
@@ -59,18 +59,18 @@ try {
   // A Media worker with a pastoral assignment can find it; one without cannot.
   ({ context, page } = await session({ workspace: 'media', role: 'leader', seat: false, assignment: true }));
   await page.goto(base + '/admin?view=media');
-  await page.getByText(/^Workspace menu/).first().click();
-  const link = page.getByRole('link', { name: 'My pastoral assignment' });
+  await page.locator('summary', { hasText: /^Menu/ }).first().click();
+  const link = page.getByRole('link', { name: 'My pastoral role' });
   await expect(link).toBeVisible();
   assert.equal(await link.getAttribute('href'), '/admin?view=pastorate');
   await link.click();
-  await expect(page.getByRole('heading', { name: 'Pastorate' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pastoral role', exact: true })).toBeVisible();
   await context.close();
   ({ context, page } = await session({ workspace: 'media', role: 'leader', seat: false, assignment: false }));
   await page.goto(base + '/admin?view=media');
-  await page.getByText(/^Workspace menu/).first().click();
-  await page.getByRole('link', { name: 'Open training' }).waitFor();
-  assert.equal(await page.getByRole('link', { name: 'My pastoral assignment' }).count(), 0);
+  await page.locator('summary', { hasText: /^Menu/ }).first().click();
+  await page.getByRole('link', { name: 'Training', exact: true }).waitFor();
+  assert.equal(await page.getByRole('link', { name: 'My pastoral role' }).count(), 0);
   await context.close();
   console.log('PASS: Pastor keeps Treasury, second administrator without Treasury, Treasury view blocked, Pastorate link for assigned workers only');
 } finally { await browser.close(); }

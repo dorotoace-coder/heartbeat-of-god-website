@@ -33,7 +33,7 @@ try {
   await page.goto(base+'/admin');
   await expect(page.getByRole('heading',{level:1})).toHaveText(/^Good (morning|afternoon|evening), Example$/);
   // Nothing else competes with the search box and the menu.
-  for(const hidden of ['My next action','Workspace menu','My welcome & journey','Ask H']) assert.equal(await page.getByText(hidden,{exact:true}).filter({visible:true}).count(),0,hidden+' on home');
+  for(const hidden of ['My next action','Getting started','Ask H']) assert.equal(await page.getByText(hidden,{exact:true}).filter({visible:true}).count(),0,hidden+' on home');
   assert.equal(await page.getByLabel('My department').count(),0);
   // No welcome popup even for a worker who has not been welcomed yet.
   await page.waitForTimeout(500);
@@ -57,7 +57,7 @@ try {
   await expect(sheet).toBeVisible();
   const nav=sheet.getByRole('navigation',{name:'Pulse OS menu'});
   for(const name of ['My next action','My department: Attendance','My department: Media','Service preparation','Training','Getting started','Help','My profile','Sign out']) await expect(nav.getByRole(name==='Getting started'||name==='Sign out'||name==='My department: Media'?'button':'link',{name,exact:true})).toBeVisible();
-  for(const name of ['Pastor dashboard','My pastoral assignment','Marriage & Counselling','My member home']) assert.equal(await nav.getByText(name,{exact:true}).count(),0,name);
+  for(const name of ['Pastor dashboard','My pastoral role','Marriage & Counselling','My member home']) assert.equal(await nav.getByText(name,{exact:true}).count(),0,name);
   if(reducedMotion==='reduce') await page.screenshot({path:`${shots}/menu-${width}.png`});
   for(let i=0;i<20;i++) await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(()=>!!document.activeElement?.closest('dialog')),true,'focus left the menu');
@@ -79,7 +79,7 @@ try {
   await expect(page.getByRole('link',{name:'Home'})).toHaveAttribute('href','/admin');
   await expect(page.getByLabel('My department')).toBeVisible();
   await page.goto(base+'/admin?view=help');
-  await expect(page.getByRole('heading',{name:'Pulse OS Help'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Help',exact:true})).toBeVisible();
   assert.equal(await page.getByRole('link',{name:'Home'}).count(),1);
   await ctx.close();
   console.log(`PASS calm home, search, menu and deep links at ${width}px (${reducedMotion})`);

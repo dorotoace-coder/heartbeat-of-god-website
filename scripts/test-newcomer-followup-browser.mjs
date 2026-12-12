@@ -98,7 +98,7 @@ try {
     const own = view.page.getByRole('article', { name: 'Newcomer Eze Pretend' });
     await own.waitFor();
     assert.ok(await own.getByText('Mark next step done').isVisible());
-    assert.equal(await own.getByText('Close as Handed on').count(), 0, 'only the Lead or Pastor hands on');
+    assert.equal(await own.getByText('Close as handed on').count(), 0, 'only the Lead or Pastor hands on');
     await own.getByText('Mark next step done').click();
     await own.getByRole('button', { name: 'Mark done' }).click();
     await own.getByText('Write what happened.').waitFor();
@@ -119,7 +119,7 @@ try {
     await page.getByRole('heading', { name: 'Newcomer follow-up' }).waitFor();
     const card = page.getByRole('article', { name: 'Newcomer Ada Example' });
     await card.waitFor();
-    assert.ok(await card.getByText('Follow-up person: Fictional Follow-up Person').isVisible());
+    assert.ok(await card.getByText('Follow-up worker: Fictional Follow-up Person').isVisible());
     assert.ok(await page.getByRole('article', { name: 'Newcomer Chika Placeholder' }).getByText('Needs your review').isVisible());
     const eze = page.getByRole('article', { name: 'Newcomer Eze Pretend' });
     assert.ok(await eze.locator('[aria-label="Next step"]').getByText('Overdue').isVisible());
@@ -155,12 +155,12 @@ try {
     assert.equal(calls.at(-1).body.p_action, 'other');
     assert.equal(calls.at(-1).body.p_detail, 'Bring a Bible to the next visit');
     // The Lead closes a plan past its checkpoints as Handed on.
-    await eze.locator('summary', { hasText: 'Close as Handed on' }).click();
-    assert.ok(await eze.getByRole('button', { name: 'Close as Handed on' }).isDisabled());
+    await eze.locator('summary', { hasText: 'Close as handed on' }).click();
+    assert.ok(await eze.getByRole('button', { name: 'Close as handed on' }).isDisabled());
     await eze.getByLabel('Joined Foundation School').check();
     await eze.screenshot({ path: `${out}/lead-handon-nextstep-${width}.png` });
-    await eze.getByRole('button', { name: 'Close as Handed on' }).click();
-    await page.getByText('Eze Pretend: Closed as Handed on.').waitFor();
+    await eze.getByRole('button', { name: 'Close as handed on' }).click();
+    await page.getByText('Eze Pretend: Closed as handed on.').waitFor();
     assert.equal(calls.at(-1).endpoint, 'newcomer_hand_on');
     assert.equal(calls.at(-1).body.p_reason, 'foundation_school');
     assert.equal(calls.at(-1).body.p_version, 9);
@@ -169,7 +169,7 @@ try {
     assert.equal(await card.getByLabel('Reply received').count(), 0, 'a reply does not complete the phone call');
     await card.getByText('No response?').click();
     assert.ok(await card.getByText('0 of 3 call attempts recorded.').isVisible());
-    assert.ok(await card.getByRole('button', { name: 'Close as No response' }).isDisabled());
+    assert.ok(await card.getByRole('button', { name: 'Close as no response' }).isDisabled());
     await card.getByRole('button', { name: 'View follow-up history' }).click();
     await card.getByText('Welcome message: Message sent (attempt)').waitFor();
     await card.getByText(/^Next step set: Call again, due/).waitFor();
@@ -181,7 +181,7 @@ try {
     // Intake: newcomer type and permission appear only when needed; a second registration is linked.
     calls = [];
     view = await open(intakeWorker, 'attendance', '/admin?view=attendance', calls, {}, width);
-    await view.page.getByText('Record a member or first-time visitor', { exact: true }).click();
+    await view.page.getByText('Add a person', { exact: true }).click();
     assert.equal(await view.page.getByText('They agreed to be contacted for follow-up').count(), 0);
     await view.page.getByLabel('Full name', { exact: true }).fill('Ada Example');
     await view.page.getByLabel('Who is this?').selectOption('first_timer');

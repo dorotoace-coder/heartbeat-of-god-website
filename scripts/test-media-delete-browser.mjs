@@ -37,7 +37,7 @@ try {
  return reply([]);
  });
  await page.goto(base+'/admin?view=media');
- await page.getByRole('button',{name:'Website recordings',exact:true}).click();
+ await page.getByRole('button',{name:'Sermons',exact:true}).click();
  const button=page.getByRole('button',{name:'Delete Fictional test video',exact:true});
  await expect(button).toBeVisible();
  cancel=true;await button.click();assert.equal(deletes,0);cancel=false;
@@ -45,7 +45,7 @@ try {
  await expect(button).toBeVisible();assert.equal(deletes,1);
  mode='dependency';await button.click();await expect(page.getByText(/Choose a different featured video/)).toBeVisible();await expect(button).toBeVisible();
  mode='success';await button.click();await expect(page.getByText('"Fictional test video" deleted from the media library.',{exact:true})).toBeVisible();await expect(button).toHaveCount(0);
- await page.reload();await page.getByRole('button',{name:'Website recordings',exact:true}).click();await expect(page.getByRole('heading',{name:'Fictional test video'})).toHaveCount(0);
+ await page.reload();await page.getByRole('button',{name:'Sermons',exact:true}).click();await expect(page.getByRole('heading',{name:'Fictional test video'})).toHaveCount(0);
  console.log('PASS cancellation, zero-row failure, dependency guidance, confirmed removal and reload at '+width+'px');
  await context.close();
  }

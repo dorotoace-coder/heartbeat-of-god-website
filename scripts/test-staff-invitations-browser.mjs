@@ -57,12 +57,12 @@ try {
   const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Staff invitations' }) }).last();
   await panel.waitFor();
   const roles = await panel.getByLabel('Role').locator('option').allTextContents();
-  assert.deepEqual(roles, ['Choose a role', 'Outreach worker', 'Foundation School teacher', 'Media team', 'Attendance team', 'Pastorate pastor']);
+  assert.deepEqual(roles, ['Choose a role', 'Follow-up worker', 'Foundation School teacher', 'Media team', 'Attendance team', 'Pastoral role']);
   await expect(panel.getByRole('button', { name: 'Send invitation' })).toBeDisabled();
   await panel.getByLabel('Their name').fill('Example Ada');
   await panel.getByLabel('Their email address').fill('Ada@Example.test');
   await panel.getByLabel('Role').selectOption('pastorate');
-  await expect(panel).toContainText('They will be able to: Their written pastoral assignment');
+  await expect(panel).toContainText('They will be able to: Their written pastoral role');
   await panel.getByLabel('Responsibility').fill('Field Pastor');
   await panel.getByLabel('Review date').fill('2027-02-01');
   await panel.getByLabel('Assignment and authority limits').fill('Lead the prayer team only.');
@@ -99,7 +99,7 @@ try {
   const { context: personContext, page: person } = await session(invited, null);
   await person.goto(base + '/admin?view=invitation&token=good');
   await expect(person.getByRole('heading', { name: 'Staff invitation' })).toBeVisible();
-  await expect(person.getByText('Pastorate pastor', { exact: false })).toBeVisible();
+  await expect(person.getByText('Pastoral role', { exact: false })).toBeVisible();
   await expect(person.getByText('Lead the prayer team only.')).toBeVisible();
   await person.getByRole('button', { name: 'Accept invitation' }).click();
   await expect(person.getByRole('status').filter({ hasText: 'Accepted' })).toBeVisible();

@@ -41,7 +41,7 @@ await page.route('**/*', async route => {
 });
 try {
   await page.goto((process.env.TEST_BASE_URL || 'http://127.0.0.1:3217') + '/admin?view=inquiries');
-  await page.getByRole('heading', { name: 'Intake Inbox' }).waitFor();
+  await page.getByRole('heading', { name: 'Inbox', exact: true }).waitFor();
   const status = name => page.getByLabel(`Status for ${name}`);
   const saveAlert = () => page.getByRole('alert').filter({ hasText: 'Status not saved' });
   await expect(status('Example Prayer')).toHaveValue('pending');

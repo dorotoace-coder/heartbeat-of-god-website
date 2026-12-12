@@ -53,10 +53,10 @@ try{
  return reply([]);
  });
  await page.goto(base+'/admin?view=live');
- await page.getByLabel('Service date and start time (WAT)').fill('2026-12-06T09:00');
- await page.getByLabel('Planned Zoom opening (WAT)').fill('2026-12-06T08:45');
+ await page.getByLabel('Service date and start time (Lagos time)').fill('2026-12-06T09:00');
+ await page.getByLabel('Planned Zoom opening (Lagos time)').fill('2026-12-06T08:45');
  await page.getByRole('button',{name:'Save Sunday service',exact:true}).click();
- await expect(page.getByText(/Meeting could not be saved/)).toBeVisible();await expect(page.getByLabel('Service date and start time (WAT)')).toHaveValue('2026-12-06T09:00');
+ await expect(page.getByText(/Meeting could not be saved/)).toBeVisible();await expect(page.getByLabel('Service date and start time (Lagos time)')).toHaveValue('2026-12-06T09:00');
  await page.getByRole('button',{name:'Save Sunday service',exact:true}).click();await expect(page.getByText(/Meeting saved/)).toBeVisible();
  assert.equal(saved.starts_at,'2026-12-06T08:00:00.000Z');assert.equal(saved.opens_at,'2026-12-06T07:45:00.000Z');assert.equal(saved.status,'upcoming');
  console.log('PASS Pastor schedule editing, retry preservation and no automatic activation');

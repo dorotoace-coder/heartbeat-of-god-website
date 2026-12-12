@@ -131,7 +131,7 @@ try {
 
   workspace = 'evangelism'; linksFail = false;
   await page.reload();
-  await page.getByRole('heading', { name: 'Visitor & ministry follow-up' }).waitFor();
+  await page.getByRole('heading', { name: 'Follow-up', exact: true }).waitFor();
   await expect(page.getByRole('button', { name: 'Refresh board', exact: true })).toBeEnabled();
   assert.equal(await page.getByRole('heading', { name: 'Past program contacts' }).count(), 0);
   console.log('PASS: link status, remove link, consent, offline retry, database refusal, manual entry, missing history, worker view, layouts');

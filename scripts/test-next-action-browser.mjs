@@ -46,23 +46,23 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
  }
  let session=await open('worker'),p=session.page;
  await expect(p.getByRole('heading',{name:'My next action'})).toBeVisible();
- await p.getByRole('button',{name:'I need cover',exact:true}).click();
+ await p.getByRole('button',{name:'I can’t serve',exact:true}).click();
  await expect(p.getByText(/fetch|save could not|failed/i)).toBeVisible();
- await p.getByRole('button',{name:'I need cover',exact:true}).click();
- await expect(p.getByText('You asked for cover. Your coordinator can arrange it.')).toBeVisible();
+ await p.getByRole('button',{name:'I can’t serve',exact:true}).click();
+ await expect(p.getByText('You said you can’t serve. Your coordinator will find cover.')).toBeVisible();
  assert.equal(commands.length,2);assert.equal(commands[0].p_request,commands[1].p_request);assert.equal(task.version,2);
  await p.screenshot({path:`/tmp/hbg-next-action-screenshots/worker-${width}-${reducedMotion}.png`,fullPage:true});
  // A failed refresh must clear stale action controls and recover cleanly.
  failLoad=true;await p.getByRole('button',{name:'Refresh',exact:true}).click();await expect(p.getByRole('alert').filter({hasText:'Your tasks could not load'})).toBeVisible();await expect(p.getByRole('link',{name:'Open my duty',exact:true})).toHaveCount(0);
  failLoad=false;await p.getByRole('button',{name:'Refresh',exact:true}).click();await expect(p.getByRole('link',{name:'Open my duty',exact:true})).toBeVisible();await p.getByRole('link',{name:'Open my duty',exact:true}).click();await expect(p.locator(`#duty-${task.id}`)).toBeFocused();await session.close();
  session=await open('lead','/admin?view=pastor');p=session.page;
- const attention=p.getByRole('region',{name:'What needs attention'});await expect(attention.getByText('Needs cover',{exact:true})).toBeVisible();await expect(attention.getByRole('link',{name:/Needs cover: Prepare generator fuel/})).toBeVisible();
+ const attention=p.getByRole('region',{name:'Needs attention',exact:true});await expect(attention.getByText('Needs cover',{exact:true})).toBeVisible();await expect(attention.getByRole('link',{name:/Needs cover: Prepare generator fuel/})).toBeVisible();
  await p.screenshot({path:`/tmp/hbg-next-action-screenshots/pastor-${width}-${reducedMotion}.png`,fullPage:true});await session.close();
  // Completed work with no funding action shows a clear empty state.
- task={...task,status:'done',response:'accepted'};session=await open('worker');p=session.page;await expect(p.getByText('No service tasks need action from you right now.')).toBeVisible();await expect(p.getByRole('button',{name:'I’m available'})).toHaveCount(0);await session.close();
+ task={...task,status:'done',response:'accepted'};session=await open('worker');p=session.page;await expect(p.getByText('No service tasks need action from you right now.')).toBeVisible();await expect(p.getByRole('button',{name:'I can serve'})).toHaveCount(0);await session.close();
  // Availability is persisted through the same guarded command; backup acceptance is not primary assignment.
- task={...task,status:'todo',response:'pending',version:3};session=await open('worker');p=session.page;await p.getByRole('button',{name:'I’m available',exact:true}).click();await expect(p.getByText('Prepare for your duty',{exact:true})).toBeVisible();assert.equal(task.response,'accepted');await session.close();
+ task={...task,status:'todo',response:'pending',version:3};session=await open('worker');p=session.page;await p.getByRole('button',{name:'I can serve',exact:true}).click();await expect(p.getByText('Prepare for your duty',{exact:true})).toBeVisible();assert.equal(task.response,'accepted');await session.close();
  task={...task,funding:{amount:10000,currency:'NGN',expense_id:id(8),expense_status:'approved',released:true,receipt_submitted:false,settled:false,actual_amount:null,receipt_ref:null,balance_recorded:false}};session=await open('worker');p=session.page;await expect(p.getByRole('link',{name:'Submit receipt',exact:true})).toBeVisible();await session.close();
- task={...task,owner_id:id(7),backup_id:id(3),backup_response:'accepted',funding:null};session=await open('worker');p=session.page;await expect(p.getByText('You are available as backup. Wait for your coordinator to assign you.')).toBeVisible();await expect(p.getByRole('button',{name:'I’m available'})).toHaveCount(0);await session.close();
+ task={...task,owner_id:id(7),backup_id:id(3),backup_response:'accepted',funding:null};session=await open('worker');p=session.page;await expect(p.getByText('You can be the backup. Your coordinator will confirm.')).toBeVisible();await expect(p.getByRole('button',{name:'I can serve'})).toHaveCount(0);await session.close();
  console.log(`PASS next action retry, cover, availability, backup, receipt, error recovery, duty deep link, Pastor attention and empty state ${width}px ${reducedMotion}`);
  }} finally {await browser.close();}
