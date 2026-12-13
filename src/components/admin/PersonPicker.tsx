@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { designationLabel } from "@/lib/people/designations";
 
-export type StaffPerson = { user_id: string; email: string; full_name: string };
+export type StaffPerson = { user_id: string; email: string; full_name: string; designation?: string | null };
 
 let cache: Promise<StaffPerson[]> | null = null;
+
+export function clearStaffCache() { cache = null; }
 
 function loadStaff(): Promise<StaffPerson[]> {
   cache ??= Promise.resolve(supabase.rpc("pastor_staff_access")).then(result => {
@@ -29,12 +32,22 @@ export function useStaffPeople() {
 }
 
 /** Name first, email small underneath. Falls back to the email when no name is on file. */
-export function PersonName({ name, email }: { name?: string | null; email?: string | null }) {
+export function DesignationChip({ value }: { value?: string | null }) {
+  const label = designationLabel(value);
+  if (!label) return null;
+  return <span className="inline-flex shrink-0 items-center rounded-full border border-pulse-200/70 bg-pulse-100/60 px-2 py-0.5 text-[11px] font-semibold text-pulse-800">{label}</span>;
+}
+
+export function PersonName({ name, email, designation }: { name?: string | null; email?: string | null; designation?: string | null }) {
   const clean = name?.trim();
+  const hasName = !!clean && clean.toLowerCase() !== email?.toLowerCase();
   return (
     <span className="block min-w-0">
-      <span className="block font-semibold text-slate-950">{clean || email || "Unnamed"}</span>
-      {clean && email && <span className="block break-all text-xs text-slate-500">{email}</span>}
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span className="font-semibold text-slate-950">{hasName ? clean : email || "Unnamed"}</span>
+        <DesignationChip value={designation} />
+      </span>
+      {hasName && email && <span className="block break-all text-xs text-slate-500">{email}</span>}
     </span>
   );
 }
@@ -58,7 +71,7 @@ export function PersonPicker({ name, label, people, fieldClass, required = true,
   }
 
   const q = query.trim().toLowerCase();
-  const matches = people.filter(p => !q || p.full_name?.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)).slice(0, 8);
+  const matches = people.filter(p => !q || p.full_name?.toLowerCase().includes(q) || p.email.toLowerCase().includes(q) || (designationLabel(p.designation) ?? "").toLowerCase().includes(q)).slice(0, 8);
 
   return (
     <fieldset className="grid gap-2">
@@ -76,7 +89,7 @@ export function PersonPicker({ name, label, people, fieldClass, required = true,
       />
       {chosen ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-pulse-200 bg-white/70 px-3 py-2">
-          <PersonName name={chosen.full_name} email={chosen.email} />
+          <PersonName name={chosen.full_name} email={chosen.email} designation={chosen.designation} />
           <button type="button" className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-pulse-800 hover:bg-pulse-100" onClick={() => setChosen(null)}>Change</button>
         </div>
       ) : (
@@ -85,7 +98,7 @@ export function PersonPicker({ name, label, people, fieldClass, required = true,
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search by name"
+            placeholder="Search by name or title"
             aria-label={`Search ${label.toLowerCase()} by name`}
             className={fieldClass}
           />
@@ -94,7 +107,7 @@ export function PersonPicker({ name, label, people, fieldClass, required = true,
             {matches.map(p => (
               <li key={p.user_id}>
                 <button type="button" onClick={() => setChosen(p)} className="flex min-h-11 w-full items-center rounded-lg px-3 py-1.5 text-left hover:bg-pulse-100 focus-visible:bg-pulse-100">
-                  <PersonName name={p.full_name} email={p.email} />
+                  <PersonName name={p.full_name} email={p.email} designation={p.designation} />
                 </button>
               </li>
             ))}
