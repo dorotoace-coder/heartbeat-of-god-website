@@ -1,5 +1,6 @@
 "use client";
 
+import DutyAbsences from "./DutyAbsences";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -171,6 +172,7 @@ export default function DutyPastorReport() {
           </label>
           <button className={button} disabled={busy}>Save duty pastor</button>
         </form>}
+      <DutyAbsences serviceId={service.id} />
       {service.facts && <ServiceFacts facts={service.facts} frozen={service.status === "submitted" || service.status === "reviewed"} />}
       {service.review_note && <p className="rounded-xl bg-amber-50 p-4 break-words">Correction requested: {service.review_note}</p>}
       {service.can_edit && (service.status === "draft" || service.status === "returned") ?

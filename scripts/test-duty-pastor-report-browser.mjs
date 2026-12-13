@@ -33,6 +33,7 @@ try {
           case "pastorate_is_lead": return reply(lead);
           case "profiles": return reply({ full_name: "Fictional pastor", role: lead ? "owner" : "member" });
           case "learning_journey_state": return reply({ welcomed_at: "2026-12-03", courses: [] });
+          case "duty_absences": return reply({ lead, services: [], notices: [] });
           case "duty_reports": return reply({
             lead, candidates: [{ id: "fictional-pastor", name: "Fictional duty pastor" }],
             services: lead || service.pastor_id === user.id ? [{ ...service, can_edit: service.pastor_id === user.id }] : [],
