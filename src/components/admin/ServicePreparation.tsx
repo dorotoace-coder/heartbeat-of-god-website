@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AddService from "./AddService";
-import { supabase } from "@/lib/supabase";
+import { PersonPicker, useStaffPeople } from "./PersonPicker";
 import DutyCard from "./PreparationDutyCard";
 import TaskForm from "./PreparationTaskForm";
 import { loadPreparation, savePreparation } from "@/lib/preparation/repository";
@@ -22,7 +22,7 @@ export default function ServicePreparation() {
   const mounted = useRef(true);
   const saving = useRef(false);
   const [feedback, setFeedback] = useState<{service: string; target: string; action: string} | null>(null);
-  const coordinatorEmail = useRef<HTMLInputElement>(null);
+  const staffPeople = useStaffPeople();
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -232,23 +232,8 @@ export default function ServicePreparation() {
                       }}
                       className="mt-3 grid gap-3"
                     >
-                      <label>
-                        Coordinator’s existing login email
-                        <input
-                          ref={coordinatorEmail}
-                          name="email"
-                          autoComplete="email"
-                          type="email"
-                          required
-                          className={field}
-                        />
-                      </label>
+                      <PersonPicker name="email" label="Service coordinator" people={staffPeople} fieldClass={field} />
                       <p className="text-sm text-slate-600">The coordinator needs a confirmed Pulse OS login.</p>
-                      <button type="button" disabled={busy} className={button} onClick={async () => {
-                        const result = await supabase.auth.getUser();
-                        if (result.error || !result.data.user?.email) { setMessage("Your login email could not load. Enter the email you used to sign in."); return; }
-                        if (coordinatorEmail.current) coordinatorEmail.current.value = result.data.user.email;
-                      }}>Use my login email</button>
                       <button disabled={busy} className={button}>
                         {busy ? "Saving coordinator…" : "Save coordinator"}
                       </button>

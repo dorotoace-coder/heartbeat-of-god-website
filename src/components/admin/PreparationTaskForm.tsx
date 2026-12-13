@@ -2,6 +2,7 @@
 import { useRef, type FormEvent } from "react";
 import { watInput, watInstant, type Duty } from "@/lib/preparation/model";
 import { field, button, type Run } from "./preparationShared";
+import { PersonPicker, useStaffPeople } from "./PersonPicker";
 import { TIME_LABEL } from "@/lib/pulse/labels";
 export default function TaskForm({
   task,
@@ -15,6 +16,7 @@ export default function TaskForm({
   feedback?: string;
 }) {
   const draft = useRef<string | null>(null);
+  const people = useStaffPeople();
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget,
@@ -72,27 +74,8 @@ export default function TaskForm({
           <option value="programme">Service program</option>
         </select>
       </label>
-      <label>
-        Responsible worker’s login email
-        <input
-          name="owner"
-          type="email"
-          required={!task}
-          placeholder={
-            task ? "Leave blank to keep the worker" : "Existing verified login"
-          }
-          className={field}
-        />
-      </label>
-      <label>
-        Backup worker’s login email
-        <input
-          name="backup"
-          type="email"
-          placeholder={task ? "Leave blank to keep the backup" : "Optional"}
-          className={field}
-        />
-      </label>
+      <PersonPicker name="owner" label="Responsible worker" people={people} fieldClass={field} required={!task} hint={task ? "(leave empty to keep)" : undefined} />
+      <PersonPicker name="backup" label="Backup worker" people={people} fieldClass={field} required={false} hint={task ? "(leave empty to keep)" : "(optional)"} />
       {task && (
         <label className="flex items-center gap-2">
           <input type="checkbox" name="remove_backup" />

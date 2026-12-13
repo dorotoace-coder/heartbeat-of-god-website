@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { PersonName, clearStaffCache } from "./PersonPicker";
+import { DESIGNATIONS, DESIGNATION_LABEL } from "@/lib/people/designations";
 
 type Staff = {
   user_id: string;
@@ -10,6 +12,7 @@ type Staff = {
   department: string;
   account_confirmed: boolean;
   last_sign_in_at: string | null;
+  designation?: string | null;
 };
 
 const labels: Record<string, string> = {
@@ -54,12 +57,36 @@ export default function PastorStaffAccess() {
       staff.length === 0 ? <p className="mt-5 text-sm text-slate-600">No assigned staff accounts were found.</p> :
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {staff.map(person => <li key={person.user_id} className="rounded-2xl border border-pulse-100 bg-pulse-25 p-4">
-          <p className="font-semibold text-slate-950">{person.full_name}</p>
-          <p className="break-all text-sm text-slate-600">{person.email}</p>
+          <PersonName name={person.full_name} email={person.email} designation={person.designation} />
+          <DesignationSelect person={person} onSaved={() => setRevision(r => r + 1)} />
           <p className="mt-3 text-sm font-semibold text-pulse-950">{labels[person.department] ?? person.department}</p>
           <p className="mt-1 text-sm text-slate-600">{person.account_confirmed ? "Email confirmed" : "Email not confirmed"}</p>
           <p className="mt-1 text-sm text-slate-600">Last sign-in: {person.last_sign_in_at ? new Date(person.last_sign_in_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) + " (your device time)" : "No sign-in recorded"}</p>
         </li>)}
       </ul>}
   </section>;
+}
+
+function DesignationSelect({ person, onSaved }: { person: Staff; onSaved: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  return <label className="mt-3 block text-xs font-semibold text-slate-600">
+    Title
+    <select
+      className="mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 bg-white px-2 text-sm font-normal text-slate-950"
+      value={person.designation ?? ""}
+      disabled={busy}
+      onChange={async e => {
+        setBusy(true); setNote("");
+        const result = await supabase.rpc("set_staff_designation", { p_user: person.user_id, p_designation: e.target.value });
+        setBusy(false);
+        if (result.error) setNote("Title not saved. Try again.");
+        else { clearStaffCache(); onSaved(); }
+      }}
+    >
+      <option value="">No title</option>
+      {DESIGNATIONS.map(d => <option key={d} value={d}>{DESIGNATION_LABEL[d]}</option>)}
+    </select>
+    {note && <span role="alert" className="mt-1 block font-normal text-red-800">{note}</span>}
+  </label>;
 }

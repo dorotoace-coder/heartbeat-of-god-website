@@ -91,7 +91,7 @@ export default function StaffInvitations() {
     <p role="status" className="text-sm">{message}</p>
     {rows && rows.length > 0 && <ul className="space-y-2">{rows.map(row => { const status = invitationStatus(row); return <li key={row.id} className="rounded-xl border border-pulse-100 p-3 text-sm">
       <p className="font-semibold">{row.display_name} · {roleLabel(row.role)}</p>
-      <p className="break-all">{row.email}</p>
+      <p className="break-all text-xs text-slate-500">{row.email}</p>
       <p>{invitationStatusLabels[status]}{row.send_error && status !== "accepted" ? ` · last send failed` : ""}</p>
       {(status === "sent" || status === "not_sent" || status === "expired") && <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" disabled={busy} className={button} onClick={() => void invoke({ action: "resend", id: row.id }, "Invitation sent again. The earlier link no longer works.")}>Resend</button>
