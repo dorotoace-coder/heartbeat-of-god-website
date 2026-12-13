@@ -18,6 +18,7 @@ import SchoolAdministration from "./SchoolAdministration";
 import Evangelism from "./Evangelism";
 import FollowupBoard from "./FollowupBoard";
 import dynamic from "next/dynamic";
+const DutyPastorReport = dynamic(() => import("./DutyPastorReport"));
 const ServicePreparation = dynamic(() => import("./ServicePreparation"), {loading: () => <p role="status">Opening service preparation…</p>});
 import ServiceAttendance from "./ServiceAttendance";
 import TreasurySummary from "./TreasurySummary";
@@ -34,7 +35,7 @@ type NavItem = readonly [id: string, label: string];
 
 /** The few places a pastor opens most. Treasury shows only for the Treasury seat. */
 const mainNavigation: readonly NavItem[] = [
-  ["overview", "Overview"], ["preparation", "Service preparation"], ["attendance", "Attendance"],
+  ["overview", "Overview"], ["service-reports", "Service reports"], ["preparation", "Service preparation"], ["attendance", "Attendance"],
   ["members", "People"], ["followup", "Follow-up"], ["media", "Media"], ["treasury", "Treasury"],
 ];
 /** Everything else, grouped under More. Profile and Help live in the Home menu. */
@@ -76,6 +77,7 @@ export default function PastorDashboard() {
       case "live": return <LiveMeetings />;
       case "pastorate": return <PastoratePilot />;
       case "training": return <TrainingHub />;
+      case "service-reports": return <DutyPastorReport />;
       case "preparation": return <ServicePreparation key={params.get("service") ?? ""} />;
       case "attendance": return <ServiceAttendance />;
       case "members": return <PeopleDirectory />;

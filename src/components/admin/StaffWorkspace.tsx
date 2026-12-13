@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
 import MinistryLogo from "@/components/ui/MinistryLogo";
@@ -21,6 +22,7 @@ import ServiceAttendance from "@/components/admin/ServiceAttendance";
 import TreasurySummary from "@/components/admin/TreasurySummary";
 import MemberHome from "@/components/admin/MemberHome";
 import dynamic from "next/dynamic";
+const DutyPastorReport = dynamic(() => import("./DutyPastorReport"));
 const ServicePreparation = dynamic(() => import("./ServicePreparation"), {loading: () => <p role="status">Opening service preparation…</p>});
 import MemberProfile from "@/components/admin/MemberProfile";
 import PastoratePilot from "./PastoratePilot";
@@ -97,6 +99,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
     if (requested === "help") return <main id="main-content" className="mx-auto max-w-7xl bg-pulse-50 p-4 sm:p-8"><PulseHelp workspace={workspace} /></main>;
     if (requested === "profile") return <MemberProfile />;
     if (requested === "next-action") return <main className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><MyNextAction /></main>;
+    if (requested === "service-reports" && workspace !== "pastor") return <main id="main-content" className="mx-auto max-w-5xl p-4 sm:p-8"><DutyPastorReport /></main>;
     if (workspace === "pastor") return <PastorDashboard />;
     if (requested === "pastorate" && access.pastoralAssignment !== true) return <p role="status" className="p-6">{access.pastoralAssignment === null ? "Checking pastoral role…" : "This needs an active pastoral role."} <a className="underline" href="/admin">Go to Home</a></p>;
     if (requested === "pastorate") return <main className="mx-auto max-w-4xl p-6"><PastoratePilot /></main>;
@@ -115,7 +118,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
         {accessError && <p role="alert">The department could not open. Try choosing it again.</p>}
       </label>}
       <header className="flex items-center justify-between gap-3">
-        <div><MinistryLogo className="mb-4" /><h1 className="text-xl font-semibold">{workspaceBrand.name}</h1><details><summary className="min-h-11 cursor-pointer py-2">Menu</summary><a href="/admin?view=next-action" className="inline-flex min-h-11 items-center text-pulse-900 underline">My next action</a> · <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-pulse-900 underline">Service preparation</a> · <a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-pulse-900 underline">Training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-pulse-900 underline">My pastoral role</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-pulse-900 underline">My profile</a> · <a href="/partnership" className="inline-block min-h-11 text-pulse-900 underline">My partnerships</a> · <a href="/admin?view=help" className="inline-block min-h-11 text-pulse-900 underline">Help</a></details></div>
+        <div><MinistryLogo className="mb-4" /><h1 className="text-xl font-semibold">{workspaceBrand.name}</h1><details><summary className="min-h-11 cursor-pointer py-2">Menu</summary><a href="/admin?view=next-action" className="inline-flex min-h-11 items-center text-pulse-900 underline">My next action</a> · <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-pulse-900 underline">Service preparation</a> · <a href="/admin?view=training" className="mt-2 inline-block min-h-11 text-pulse-900 underline">Training</a> · {access?.pastoralAssignment && <><a href="/admin?view=pastorate" className="inline-block min-h-11 font-semibold text-pulse-900 underline">My pastoral role</a> · </>}<a href="/admin?view=profile" className="inline-block min-h-11 text-pulse-900 underline">My profile</a> · <Link href="/partnership" className="inline-block min-h-11 text-pulse-900 underline">My partnerships</Link> · <a href="/admin?view=help" className="inline-block min-h-11 text-pulse-900 underline">Help</a></details></div>
         <button onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
       </header>
       {(!requested || requested === workspace) && <MyNextAction />}
