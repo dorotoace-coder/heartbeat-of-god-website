@@ -305,19 +305,73 @@
   background: var(--color-pulse-50);
   padding-bottom: 5rem;
 }
-.pulse-workspace :where(section, article, form, details, div).bg-white {
-  box-shadow: 0 10px 28px -20px rgb(46 26 92 / .28), inset 0 1px 0 rgb(255 255 255 / .9);
+/* Calm glass: light, quiet surfaces; nothing shouts. */
+.pulse-workspace {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgb(201 186 221 / .35), transparent 60%),
+    radial-gradient(50rem 28rem at 110% 0%, rgb(248 235 214 / .45), transparent 60%),
+    var(--color-pulse-50);
+  font-size: .9375rem;
 }
-.pulse-workspace :where(h1, h2) { letter-spacing: -.025em; text-wrap: balance; }
+.pulse-workspace :where(section, article, form, details, div, li).bg-white,
+.pulse-workspace :where(section, article, form, details, div, li).bg-pulse-25 {
+  background-color: rgb(255 255 255 / .62);
+  border-color: rgb(224 215 236 / .7);
+  box-shadow: 0 8px 24px -20px rgb(46 26 92 / .22), inset 0 1px 0 rgb(255 255 255 / .8);
+}
+@supports (backdrop-filter: blur(8px)) {
+  .pulse-workspace :where(section, article, form, details, div, li).bg-white,
+  .pulse-workspace :where(section, article, form, details, div, li).bg-pulse-25 {
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+  }
+}
+/* Big boxes get calmer padding. */
+.pulse-workspace .p-10, .pulse-workspace .p-8 { padding: 1.25rem; }
+.pulse-workspace .p-6 { padding: 1.125rem; }
+@media (min-width: 768px) {
+  .pulse-workspace .p-10, .pulse-workspace .p-8 { padding: 1.75rem; }
+}
+/* Headings: readable, not loud. */
+.pulse-workspace :where(h1, h2) { letter-spacing: -.02em; text-wrap: balance; }
+.pulse-workspace h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); line-height: 1.2; }
+.pulse-workspace h2 { font-size: clamp(1.2rem, 1.05rem + .5vw, 1.4rem); line-height: 1.25; }
+.pulse-workspace h3 { font-size: 1.05rem; line-height: 1.35; }
+.pulse-workspace .text-5xl, .pulse-workspace .text-4xl { font-size: 1.875rem; line-height: 1.2; }
+.pulse-workspace .text-3xl { font-size: 1.5rem; line-height: 1.25; }
+.pulse-workspace .text-lg { font-size: 1rem; }
+/* Empty / placeholder boxes fade back. */
+.pulse-workspace .border-dashed { border-color: rgb(201 186 221 / .6); background-color: transparent; color: var(--color-pulse-500); }
+/* Fields: soft glass, clear focus. */
 .pulse-workspace :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-  box-shadow: inset 0 2px 4px rgb(46 26 92 / .045);
+  background-color: rgb(255 255 255 / .8);
+  border-color: rgb(201 186 221 / .8);
+  box-shadow: none;
 }
 .pulse-workspace :where(input, select, textarea):focus-visible {
   outline: 2px solid var(--color-pulse-700);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+/* Buttons: compact and quiet; still 44px to tap. */
+.pulse-workspace :where(button, a)[class*="min-h-11"], .pulse-workspace :where(button)[class*="rounded"] {
+  font-size: .875rem;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
 }
 .pulse-workspace :where(button, a)[class*="bg-"]:not(:disabled) {
-  box-shadow: 0 3px 0 rgb(46 26 92 / .12), 0 5px 12px -8px rgb(46 26 92 / .3);
+  box-shadow: 0 1px 2px rgb(46 26 92 / .12);
+}
+.pulse-workspace :where(button, a)[class*="bg-white"]:not(:disabled),
+.pulse-workspace :where(button, a)[class*="border-pulse-200"]:not([class*="bg-pulse-9"]):not(:disabled) {
+  background-color: rgb(255 255 255 / .55);
+  border-color: rgb(201 186 221 / .7);
+  box-shadow: none;
+}
+.pulse-workspace :where(button, a)[class*="bg-white"]:not(:disabled):hover,
+.pulse-workspace :where(button, a)[class*="border-pulse-200"]:not([class*="bg-pulse-9"]):not(:disabled):hover {
+  background-color: rgb(255 255 255 / .9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-workspace :where(button):not(:disabled):active { transform: scale(.98); }
 }
 .pulse-workspace :where(button, a):focus-visible, .h-helper:focus-visible {
   outline: 3px solid var(--color-pulse-500);

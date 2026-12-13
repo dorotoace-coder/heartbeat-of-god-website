@@ -55,7 +55,7 @@ export default function PastorStaffAccess() {
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {staff.map(person => <li key={person.user_id} className="rounded-2xl border border-pulse-100 bg-pulse-25 p-4">
           <p className="font-semibold text-slate-950">{person.full_name}</p>
-          <p className="break-all text-sm text-slate-600">{person.email}</p>
+          <p className="break-all text-xs text-slate-500">{person.email}</p>
           <p className="mt-3 text-sm font-semibold text-pulse-950">{labels[person.department] ?? person.department}</p>
           <p className="mt-1 text-sm text-slate-600">{person.account_confirmed ? "Email confirmed" : "Email not confirmed"}</p>
           <p className="mt-1 text-sm text-slate-600">Last sign-in: {person.last_sign_in_at ? new Date(person.last_sign_in_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) + " (your device time)" : "No sign-in recorded"}</p>
