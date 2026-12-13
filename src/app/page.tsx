@@ -1,11 +1,10 @@
 import Image from "next/image";
-import { pulseIntroduction, profileGuidance, memberSignupUrl } from "@/lib/pulseos";
+import { memberSignupUrl } from "@/lib/pulseos";
 import Link from "next/link";
-import { ArrowRight, HandHeart, Users, Radio, Youtube, CalendarClock, BookOpen } from "lucide-react";
+import { ArrowRight, HandHeart, Users, Radio, Youtube } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Hero, { HeroPsalm } from "@/components/home/Hero";
-import VlogSection from "@/components/VlogSection";
 import FeaturedEvent from "@/components/site/FeaturedEvent";
 import UpcomingEvents from "@/components/site/UpcomingEvents";
 import Reveal from "@/components/ui/Reveal";
@@ -84,7 +83,7 @@ export default async function Home() {
 
         {/* Word of the Day — today's published Daily Word, else the local KJV rotation */}
         <Section tone="ivory" aria-labelledby="word-title">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]">
+          <div className="mx-auto max-w-3xl">
             <Reveal>
               <figure className="relative">
                 <Eyebrow>Word of the Day</Eyebrow>
@@ -112,27 +111,11 @@ export default async function Home() {
                 )}
               </figure>
             </Reveal>
-            <Reveal delay={0.1}>
-              <div className="rounded-3xl border border-line bg-white p-8 md:p-10">
-                <BookOpen size={26} className="text-gold-deep" aria-hidden />
-                <h3 className="mt-5 font-headline text-3xl text-text">Engage with the Living Word</h3>
-                <p className="mt-4 leading-relaxed text-muted">
-                  Every message is a conduit for transformation. Explore our library of teachings designed to awaken the spirit of man to the divine reality.
-                </p>
-                <ul className="mt-6 space-y-3 text-sm">
-                  <li><strong className="text-text">Biblical Authority</strong> <span className="text-muted">— rooted in the uncompromised word of God.</span></li>
-                  <li><strong className="text-text">Spiritual Depth</strong> <span className="text-muted">— exploring the mysteries of the Kingdom.</span></li>
-                </ul>
-                <Link href="/media" className={buttonClass("dark", "md", "mt-8")}>
-                  Browse Media Archive <ArrowRight size={16} aria-hidden />
-                </Link>
-              </div>
-            </Reveal>
           </div>
         </Section>
 
         {/* Pathways */}
-        <Section tone="parchment" aria-labelledby="pathways-title">
+        <Section tone="white" aria-labelledby="pathways-title">
           <SectionHeader id="pathways-title" eyebrow="Find Your Place" title={<>Worship. Serve. <em className="text-gold-deep">Give.</em></>} />
           <ul className="grid gap-5 md:grid-cols-3">
             {pathways.map(({ href, Icon, title, body }, i) => (
@@ -154,9 +137,6 @@ export default async function Home() {
             ))}
           </ul>
         </Section>
-
-        <VlogSection />
-
 
         {/* Heart Beat Television */}
         <Section tone="dark" className="overflow-hidden" aria-labelledby="hbtv-title">
@@ -187,55 +167,34 @@ export default async function Home() {
                 <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer" className={buttonClass("ghost-light")}>
                   <Youtube size={17} aria-hidden /> Subscribe on YouTube<span className="sr-only"> (opens in a new tab)</span>
                 </a>
-                <Link href="/programs" className={buttonClass("ghost-light")}>
-                  <CalendarClock size={17} aria-hidden /> Service Times
-                </Link>
               </div>
             </Reveal>
           </div>
         </Section>
 
-        {/* Feed the Future teaser */}
+        {/* Partnership: Feed the Future */}
         <Section tone="ivory" aria-labelledby="ftf-title">
           <Reveal>
             <div className="grid gap-10 rounded-[2rem] border border-line bg-white p-8 md:grid-cols-[1fr_auto] md:items-end md:p-14">
               <div>
-                <Eyebrow>Community Project</Eyebrow>
+                <Eyebrow>Partnership</Eyebrow>
                 <h2 id="ftf-title" className="font-headline text-4xl font-light leading-tight text-text md:text-5xl">
                   Feed the <em className="text-gold-deep">Future</em>
                 </h2>
                 <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-                  We feed vulnerable families monthly — with dignity and structure. Not charity handed out and forgotten, but a full system of registration, distribution, documentation, and follow-up. Partner with us for real community impact.
+                  Weekly meals and care for vulnerable youth in Akute, on the Lagos border. Stabilizing youth today. Securing tomorrow.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Link href="/feed-the-future" className={buttonClass("dark")}>Explore the Project</Link>
-                <Link href="/connect?type=Partnership%20Inquiry" className={buttonClass("ghost-dark")}>Become a Partner</Link>
+                <Link href="/partnership/feed-the-future" className={buttonClass("dark")}>See the plan</Link>
+                <Link href="/partnership" className={buttonClass("ghost-dark")}>All partnership areas</Link>
               </div>
             </div>
           </Reveal>
         </Section>
 
-        <Section tone="ivory" aria-labelledby="pulse-home-title">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
-            <div>
-              <Eyebrow>HBG Pulse OS</Eyebrow>
-              <h2 id="pulse-home-title" className="font-headline text-4xl font-light text-text md:text-5xl">Your ministry home, wherever you are.</h2>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{pulseIntroduction}</p>
-              <p className="mt-4 max-w-2xl leading-relaxed text-muted">{profileGuidance}</p>
-            </div>
-            <div className="space-y-5 rounded-3xl border border-line bg-white p-7">
-              <div className="flex flex-wrap gap-3">
-                <Link href={memberSignupUrl} className={buttonClass("dark")}>Create your account</Link>
-                <Link href="/login" className={buttonClass("ghost-dark")}>Already registered? Sign in</Link>
-              </div>
-              <p className="text-sm leading-relaxed text-muted">Ready to serve? <Link href="/departments" className="font-semibold text-plum underline underline-offset-4">Explore ministry departments</Link> and find where you can help.</p>
-            </div>
-          </div>
-        </Section>
-
         {/* Upcoming encounters */}
-        <Section tone="parchment" aria-labelledby="upcoming-title">
+        <Section tone="white" aria-labelledby="upcoming-title">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeader id="upcoming-title" eyebrow="Don’t Miss Out" title="Upcoming Encounters" className="mb-0 md:mb-0" />
             <Link href="/programs" className="group mb-12 inline-flex items-center gap-2 text-sm font-semibold text-plum md:mb-16">
@@ -243,23 +202,21 @@ export default async function Home() {
             </Link>
           </div>
           <UpcomingEvents events={events} />
-        </Section>
-
-        {/* Follow HBG */}
-        <Section tone="ivory" aria-labelledby="follow-title">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.6fr]">
-            <Reveal>
+          {/* Follow HBG and Pulse OS */}
+          <div className="mt-20 grid gap-8 border-t border-line pt-16 lg:grid-cols-[1fr_1.6fr]">
+            <div>
               <Eyebrow>Stay Connected</Eyebrow>
               <h2 id="follow-title" className="font-headline text-4xl font-light leading-tight text-text md:text-5xl">
                 Follow <em className="text-gold-deep">HBG</em>
               </h2>
               <p className="mt-4 max-w-md leading-relaxed text-muted">
-                Teachings, the Daily Word, worship and live encounters — wherever you already are.
+                Teachings, the Daily Word, worship and live encounters, wherever you already are.
               </p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <FollowHBG />
-            </Reveal>
+              <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
+                Part of the HBG family? <Link href={memberSignupUrl} className="font-semibold text-plum underline underline-offset-4">Create your Pulse OS account</Link> or <Link href="/login" className="font-semibold text-plum underline underline-offset-4">sign in</Link>.
+              </p>
+            </div>
+            <FollowHBG />
           </div>
         </Section>
 
@@ -270,7 +227,6 @@ export default async function Home() {
             <div className="mt-12 flex flex-wrap justify-center gap-3">
               <Link href="/connect?type=First-Timer%20Card" className={buttonClass("gold")}>Plan Your First Visit</Link>
               <Link href="/connect?type=Prayer%20Request" className={buttonClass("ghost-light")}>Send a Prayer Request</Link>
-              <Link href="/prayer-wall" className={buttonClass("ghost-light")}>Visit the Prayer Wall</Link>
             </div>
           </div>
         </section>
