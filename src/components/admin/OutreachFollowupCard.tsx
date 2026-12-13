@@ -11,9 +11,9 @@ export type OutreachFollowup = {
   address: string | null;
   followup_date: string;
   assigned_to: string | null;
-  source?: "outreach" | "visitor" | "ministry";
+  source?: "outreach" | "visitor" | "ministry" | "absentee";
   completed_at: string | null;
-  closure_outcome: "completed" | "declined" | null;
+  closure_outcome: "completed" | "declined" | "corrected" | null;
 };
 type Outcome = "no_answer" | "conversation" | "completed" | "declined" | "handoff";
 type Event = { id: string; outcome: Outcome; note: string; occurred_at: string; next_due: string | null; actor_id: string; assigned_to: string | null };
@@ -117,7 +117,7 @@ export default function OutreachFollowupCard({ contact, workers, onSaved, compac
   return <article className="rounded-2xl border border-pulse-100 bg-white p-5 shadow-sm">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><h4 className="font-semibold text-pulse-900">{contact.full_name}</h4>
-        <p className="text-sm text-slate-600">{closed ? contact.closure_outcome === "declined" ? "Asked for no further contact" : "Follow-up completed" : `Next contact ${contact.followup_date}`} · {contact.assigned_to ? `Assigned to ${assigneeName}` : "Unassigned"}</p></div>
+        <p className="text-sm text-slate-600">{closed ? contact.closure_outcome === "declined" ? "Asked for no further contact" : contact.closure_outcome === "corrected" ? "Absence corrected" : "Follow-up completed" : `Next contact ${contact.followup_date}`} · {contact.assigned_to ? `Assigned to ${assigneeName}` : "Unassigned"}</p></div>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${contact.closure_outcome === "declined" ? "bg-red-50 text-red-900" : closed ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
         {contact.closure_outcome === "declined" ? "Do not contact" : closed ? "Closed" : "Open"}
       </span>

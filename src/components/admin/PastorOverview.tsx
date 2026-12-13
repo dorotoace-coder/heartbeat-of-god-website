@@ -1,6 +1,7 @@
 "use client";
 
 import { BentoGrid } from "@/components/magicui/bento-grid";
+import { MemberAbsenceFlags } from "./MemberAbsenceFollowup";
 import PreparationAttention from "./PreparationAttention";
 import OperationsFlow from "./OperationsFlow";
 import { useCallback, useEffect, useState } from "react";
@@ -95,6 +96,7 @@ export default function PastorOverview() {
           <span className="mt-4 inline-block text-sm font-semibold text-pulse-900">Open {areaName[task.view]} →</span>
         </Link>)}
       </BentoGrid>
+      <MemberAbsenceFlags refreshKey={revision} />
       <NewcomerAttention refreshKey={revision} />
       <p className="mt-4 text-xs text-slate-500">Counts show records you can see. They are not a financial check.</p>
     </div>

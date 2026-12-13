@@ -11,6 +11,7 @@ try {
       status: null, version: 0, pastor_id: null, pastor_name: null, content: null, review_note: null,
       facts: { headcount: { men: 4, women: 5, children: 2, total: 11, first_timers: 1 }, offering_recorded: true, workers: [] },
     };
+    let absence = null;
     async function open(lead, path) {
       const context = await browser.newContext({ viewport: { width, height: 950 }, reducedMotion: "reduce" });
       const user = { id: lead ? "fictional-lead" : "fictional-pastor", email: "fictional@example.test", role: "authenticated" };
@@ -33,6 +34,17 @@ try {
           case "pastorate_is_lead": return reply(lead);
           case "profiles": return reply({ full_name: "Fictional pastor", role: lead ? "owner" : "member" });
           case "learning_journey_state": return reply({ welcomed_at: "2026-12-03", courses: [] });
+          case "member_absence_flags": return reply(lead && absence ? [{ id: "member", name: "Fictional member", latest: "2027-01-10", previous: "2027-01-03" }] : []);
+          case "member_absences": return reply({
+            available: true, members: absence ? [] : [{ id: "member", name: "Fictional member" }],
+            workers: [{ id: "worker", name: "Fictional follow-up worker" }], entries: absence ? [absence] : [],
+          });
+          case "save_member_absence": {
+            const args = route.request().postDataJSON();
+            assert.deepEqual([args.p_service, args.p_person, args.p_worker, args.p_permission], [service.id, "member", "worker", true]);
+            absence = { id: "member", name: "Fictional member", reason: null, followup: "task", worker: "Fictional follow-up worker", due: "2027-01-13" };
+            return reply(null);
+          }
           case "duty_absences": return reply({ lead, services: [], notices: [] });
           case "duty_reports": return reply({
             lead, candidates: [{ id: "fictional-pastor", name: "Fictional duty pastor" }],
@@ -71,6 +83,12 @@ try {
     session = await open(false, "/admin?view=service-reports");
     await session.page.locator("select").filter({ has: session.page.locator("option[value=fictional-service]") }).selectOption(service.id);
     await expect(session.page.getByText("Offering recorded: Yes")).toBeVisible();
+    await session.page.locator('select[name="member"]').selectOption('member');
+    await session.page.locator('select').filter({ has: session.page.locator('option[value=worker]') }).selectOption('worker');
+    await session.page.getByRole('checkbox', { name: /permission to be contacted/i }).check();
+    await session.page.getByRole('button', { name: 'Save absence' }).click();
+    await expect(session.page.getByText('Absence saved and follow-up assigned.')).toBeVisible();
+    await expect(session.page.getByText('Fictional member', { exact: true })).toBeVisible();
     await session.page.getByLabel("Topic", { exact: true }).fill("Fictional service topic");
     await session.page.getByRole("button", { name: "Submit for review" }).click();
     await expect(session.page.getByText("Report submitted for review.")).toBeVisible();
@@ -83,6 +101,11 @@ try {
     await expect(session.page.getByText("Report marked reviewed.")).toBeVisible();
     assert.equal(await session.page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await session.context.close();
+    session = await open(true, "/admin?view=pastor");
+    await expect(session.page.getByText("Two missed Sundays in a row")).toBeVisible();
+    await expect(session.page.getByRole("link", { name: "Open absentee follow-up" })).toHaveAttribute("href", "/admin?view=followup&source=absentee");
+    await session.context.close();
+    console.log(`PASS member absence assignment and Pastor flag at ${width}px`);
     console.log(`PASS assignment from Pastor overview, worker submission and Pastor review at ${width}px`);
   }
 } finally {

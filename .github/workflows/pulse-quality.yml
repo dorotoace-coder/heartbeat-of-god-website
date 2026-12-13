@@ -67,3 +67,6 @@ jobs:
       - run: bash scripts/test-duty-absence.sh
         env:
           PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+      - run: bash scripts/test-member-absence.sh
+        env:
+          PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}

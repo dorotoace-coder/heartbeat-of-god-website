@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { boardLanes, filterFollowups, followupLane, ministryToday, type FollowupSource } from "@/lib/followup/board";
@@ -17,6 +18,7 @@ const fields = "id,full_name,phone,address,followup_date,assigned_to,completed_a
 const requestFields = "id,full_name,phone,followup_date,assigned_to,completed_at,closure_outcome,kind";
 const field = "mt-1 block min-h-11 w-full rounded-lg border border-pulse-200 bg-white p-2";
 export default function FollowupBoard() {
+  const params = useSearchParams();
   const [selected, setSelected] = useState<{ contact: ChosenContact; selection: number } | null>(null);
   const [items, setItems] = useState<OutreachFollowup[]>([]);
   const [newcomers, setNewcomers] = useState<NewcomerPlan[]>([]);
@@ -27,7 +29,7 @@ export default function FollowupBoard() {
   const [userId, setUserId] = useState<string | null>(null);
   const [pastor, setPastor] = useState(false);
   const [search, setSearch] = useState("");
-  const [source, setSource] = useState<"all" | FollowupSource>("all");
+  const [source, setSource] = useState<"all" | FollowupSource>(() => params.get("source") === "absentee" ? "absentee" : "all");
   const [assignment, setAssignment] = useState<"all" | "mine" | "unassigned">("all");
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,7 @@ export default function FollowupBoard() {
         if (revision === 0 && new URLSearchParams(window.location.search).get("assigned") === "mine") setAssignment("mine");
         setWorkers(team.data ?? []);
         setItems([...[...(outreach.data ?? []), ...(closedOutreach.data ?? [])].map(item => ({ ...item, source: "outreach" as const })),
-          ...[...(requests.data ?? []), ...(closedRequests.data ?? [])].map(({ kind, ...item }) => ({ ...item, address: null, source: kind as "visitor" | "ministry" }))]);
+          ...[...(requests.data ?? []), ...(closedRequests.data ?? [])].map(({ kind, ...item }) => ({ ...item, address: null, source: kind as "visitor" | "ministry" | "absentee" }))]);
         // Newcomer plans load separately so the rest of the board still works if they cannot.
         setNewcomers(newcomerRows.error ? [] : (newcomerRows.data ?? []) as NewcomerPlan[]);
         setLead(!newcomerAccess.error && newcomerAccess.data?.lead === true);
@@ -151,7 +153,7 @@ export default function FollowupBoard() {
     </form>
     <div className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-3">
       <label>Find a person<input type="search" value={search} onChange={event => setSearch(event.target.value)} className={field} /></label>
-      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Newcomers (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option></select></label>
+      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Newcomers (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option><option value="absentee">Member absences</option></select></label>
       <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
       <p className="text-sm text-slate-600 sm:col-span-3">Dates are {TIME_LABEL}. You see only records you can access: up to 500 open and 100 recently closed per source. Search and counts cover these only.</p>
       <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
@@ -165,7 +167,7 @@ export default function FollowupBoard() {
           <h2 className="mb-4 text-lg font-semibold">{lane.label} <span className="rounded-full bg-white px-2 py-1 text-sm">{contacts.length}</span></h2>
           {!contacts.length && <p className="p-3 text-sm text-slate-600">No matching follow-ups.</p>}
           <div className="space-y-3">{contacts.map(contact => <div key={`${contact.source}:${contact.id}`}>
-            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-pulse-800">{contact.source === "newcomer" ? "Newcomer" : contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : "Outreach"}</p>
+            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-pulse-800">{contact.source === "newcomer" ? "Newcomer" : contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : contact.source === "absentee" ? "Member absence" : "Outreach"}</p>
             {contact.source === "newcomer" ? <NewcomerFollowupCard plan={plans.get(contact.id)!} workers={workers} userId={userId} lead={lead} onSaved={text => { setNotice(text); refresh(); }} now={now} />
               : <OutreachFollowupCard compact contact={contact as OutreachFollowup} workers={workers} onSaved={refresh} />}
           </div>)}</div>
