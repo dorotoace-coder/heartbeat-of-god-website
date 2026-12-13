@@ -17,7 +17,7 @@ export interface AreaDetail {
   sections?: { title: string; items: string[] }[];
   /** Optional closing quote for the area. */
   quote?: string;
-  /** Optional photo shown under the header. Faces of members are blurred. */
+  /** Optional photo shown under the header. */
   photo?: { src: string; alt: string; caption: string };
   /** Optional vision journey. Images are artist's impressions, not photos. */
   vision?: { src: string; alt: string; caption: string }[];
