@@ -122,7 +122,7 @@ export default async function Home() {
               <Reveal as="li" key={href} delay={i * 0.08}>
                 <Link
                   href={href}
-                  className="group flex h-full flex-col rounded-3xl border border-line bg-white p-8 transition hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_30px_60px_-35px_rgba(27,20,36,0.45)]"
+                  className="group flex h-full flex-col rounded-3xl border border-line bg-white p-8 transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-[0_14px_30px_-20px_rgba(27,20,36,0.3)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold motion-reduce:transform-none"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-plum text-gold-soft">
                     <Icon size={22} aria-hidden />

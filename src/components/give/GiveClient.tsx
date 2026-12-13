@@ -573,7 +573,7 @@ export default function GiveClient({
       <Suspense fallback={null}>
         <SuccessBanner />
       </Suspense>
-      <div className="rounded-[2rem] border border-line bg-white p-6 shadow-[0_40px_90px_-50px_rgba(27,20,36,0.55)] sm:p-9">
+      <div className="rounded-[2rem] border border-line bg-white p-6 shadow-[0_12px_32px_-20px_rgba(27,20,36,0.25)] sm:p-9">
         {tabs.length > 1 && (
           <div role="tablist" aria-label="How would you like to give?" className={cn("mb-8 grid gap-1.5 rounded-2xl bg-ivory p-1.5", tabs.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
             {tabs.map(({ id, label: l, Icon }) => (

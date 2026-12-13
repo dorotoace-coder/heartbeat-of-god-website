@@ -94,7 +94,7 @@ export function Card({ className, children, tone = "light" }: { className?: stri
         "rounded-3xl p-7 md:p-8 transition-all duration-300",
         tone === "dark"
           ? "border border-white/10 bg-white/[0.04] text-white"
-          : "border border-line bg-white shadow-[0_1px_0_rgba(27,20,36,0.04),0_20px_50px_-30px_rgba(27,20,36,0.25)]",
+          : "border border-line bg-white shadow-[0_1px_0_rgba(27,20,36,0.04),0_12px_32px_-24px_rgba(27,20,36,0.18)]",
         className,
       )}
     >

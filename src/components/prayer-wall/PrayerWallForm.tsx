@@ -5,7 +5,7 @@ import { Send, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { PRAYER_WALL_TABLE, type PrayerWallKind } from "@/lib/prayerWall";
 import { MINISTRY_EMAIL } from "@/lib/site";
-import { buttonClass } from "@/components/ui/Button";
+import { buttonClass, Spinner } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 const field =
@@ -127,8 +127,8 @@ export default function PrayerWallForm() {
         </div>
       )}
 
-      <button type="submit" disabled={status === "sending"} className={buttonClass("dark", "lg", "w-full")}>
-        <Send size={18} aria-hidden />
+      <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className={buttonClass("dark", "lg", "w-full")}>
+        {status === "sending" ? <Spinner /> : <Send size={18} aria-hidden />}
         {status === "sending" ? "Sending…" : kind === "prayer" ? "Send Prayer Request" : "Share Testimony"}
       </button>
     </form>
