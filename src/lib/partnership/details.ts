@@ -128,7 +128,7 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
   "hbg-tv": {
     photo: {
       src: "/images/partnership/hbg-tv.webp",
-      alt: "A minister in a maroon blazer preaching into a microphone",
+      alt: "A minister in a grey suit speaking into a microphone",
       caption: "Taking the message beyond the walls of the church.",
     },
     intro:
