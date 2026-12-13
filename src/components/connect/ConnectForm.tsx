@@ -7,7 +7,7 @@ import { Send, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { MINISTRY_EMAIL } from "@/lib/site";
 import { currentEvent, hasEnded } from "@/config/currentEvent";
-import { buttonClass } from "@/components/ui/Button";
+import { buttonClass, Spinner } from "@/components/ui/Button";
 
 const PRAYER_CATEGORIES = ["General", "Healing", "Family", "Work / Business", "Salvation", "Testimony"];
 const VISIT_TYPES = ["First time", "Returning guest", "New convert"];
@@ -238,8 +238,8 @@ export default function ConnectForm({ departments }: { departments: string[] }) 
         </div>
       )}
 
-      <button type="submit" disabled={status === "sending"} className={buttonClass("dark", "lg", "w-full")}>
-        <Send size={18} aria-hidden />
+      <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className={buttonClass("dark", "lg", "w-full")}>
+        {status === "sending" ? <Spinner /> : <Send size={18} aria-hidden />}
         {status === "sending"
           ? "Sending…"
           : isPrayer

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Spinner } from "@/components/ui/Button";
 import { Check } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { MINISTRY_EMAIL } from "@/lib/site";
@@ -52,8 +53,10 @@ export default function NewsletterForm() {
         <button
           type="submit"
           disabled={state === "sending"}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-gold px-4 text-xs font-semibold text-ink transition hover:bg-gold-soft disabled:opacity-60"
+          aria-busy={state === "sending"}
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-gold px-4 text-xs font-semibold text-ink transition hover:bg-gold-soft active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-wait disabled:opacity-70 motion-reduce:transform-none"
         >
+          {state === "sending" && <Spinner className="h-3.5 w-3.5" />}
           {state === "sending" ? "Subscribing…" : "Subscribe to updates"}
         </button>
       </div>

@@ -82,7 +82,7 @@ export default async function ConnectPage() {
               </figure>
             </aside>
 
-            <div className="order-1 min-w-0 rounded-[2rem] border border-line bg-white p-7 shadow-[0_40px_90px_-50px_rgba(27,20,36,0.55)] sm:p-10 lg:order-2 lg:p-12">
+            <div className="order-1 min-w-0 rounded-[2rem] border border-line bg-white p-7 shadow-[0_12px_32px_-20px_rgba(27,20,36,0.25)] sm:p-10 lg:order-2 lg:p-12">
               <h2 className="sr-only">Send us a message</h2>
               <Suspense fallback={<div className="h-[560px] animate-pulse rounded-2xl bg-ivory" aria-label="Loading form" />}>
                 <ConnectForm departments={departments} />
