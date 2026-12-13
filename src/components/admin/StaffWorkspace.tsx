@@ -7,6 +7,7 @@ import MinistryLogo from "@/components/ui/MinistryLogo";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import DutyAbsences from "./DutyAbsences";
 import MyNextAction from "./MyNextAction";
 import WelcomeJourney from "./WelcomeJourney";
 import AskH from "./AskH";
@@ -98,6 +99,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
     if (requested === "invitation") return <InvitationAccept token={params.get("token") ?? ""} />;
     if (requested === "help") return <main id="main-content" className="mx-auto max-w-7xl bg-pulse-50 p-4 sm:p-8"><PulseHelp workspace={workspace} /></main>;
     if (requested === "profile") return <MemberProfile />;
+    if (requested === "absences") return <main id="main-content" className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><DutyAbsences /></main>;
     if (requested === "next-action") return <main className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><MyNextAction /></main>;
     if (requested === "service-reports" && workspace !== "pastor") return <main id="main-content" className="mx-auto max-w-5xl p-4 sm:p-8"><DutyPastorReport /></main>;
     if (workspace === "pastor") return <PastorDashboard />;

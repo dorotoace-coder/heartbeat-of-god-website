@@ -33,6 +33,7 @@ export default function MyNextAction() {
       {actions.length > 1 && <p className="text-sm text-slate-600">{actions.length - 1} more {actions.length === 2 ? 'duty' : 'duties'}. See Service preparation.</p>}
     </div> : !error && !loading ? <p className="mt-3">No service tasks need action from you right now.</p> : null}
     <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-pulse-900">
+      <Link href="/admin?view=absences" className="inline-flex min-h-11 items-center underline">I can’t make it</Link>
       <Link href="/admin?view=preparation" className="inline-flex min-h-11 items-center underline">All my service duties</Link>
       <Link href="/admin?view=training" className="inline-flex min-h-11 items-center underline">My assigned training</Link>
     </div>
