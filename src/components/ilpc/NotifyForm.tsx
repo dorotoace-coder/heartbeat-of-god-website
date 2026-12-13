@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bell, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { MINISTRY_EMAIL } from "@/lib/site";
-import { buttonClass } from "@/components/ui/Button";
+import { buttonClass, Spinner } from "@/components/ui/Button";
 
 const field =
   "w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3.5 text-white placeholder:text-white/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
@@ -76,8 +76,8 @@ export default function NotifyForm({ type, eventName }: { type: string; eventNam
         </div>
       )}
 
-      <button type="submit" disabled={status === "sending"} className={buttonClass("gold", "lg", "w-full sm:w-auto")}>
-        <Bell size={18} aria-hidden />
+      <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className={buttonClass("gold", "lg", "w-full sm:w-auto")}>
+        {status === "sending" ? <Spinner /> : <Bell size={18} aria-hidden />}
         {status === "sending" ? "Saving…" : "Notify me"}
       </button>
     </form>

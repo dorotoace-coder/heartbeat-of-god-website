@@ -34,7 +34,7 @@ export default async function PrayerWallPage() {
 
         <section className="bg-ivory px-5 pb-24 sm:px-8">
           <div className="mx-auto -mt-12 grid max-w-6xl gap-8 lg:grid-cols-[1.4fr_1fr]">
-            <div className="rounded-[2rem] border border-line bg-white p-7 shadow-[0_40px_90px_-50px_rgba(27,20,36,0.55)] sm:p-10">
+            <div className="rounded-[2rem] border border-line bg-white p-7 shadow-[0_12px_32px_-20px_rgba(27,20,36,0.25)] sm:p-10">
               <h2 className="mb-6 font-headline text-3xl text-text">Share a request or testimony</h2>
               <PrayerWallForm />
             </div>
