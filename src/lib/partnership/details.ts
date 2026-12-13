@@ -108,7 +108,7 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
       },
       {
         src: "/images/church-building/church-build-4-opening.webp",
-        alt: "Church leaders cutting a red ribbon at the entrance of the new HBG building",
+        alt: "Church members cutting a red ribbon at the entrance of the new HBG building",
         caption: "Opening day: the doors open to the city.",
       },
     ],
