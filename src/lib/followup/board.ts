@@ -1,4 +1,4 @@
-export type FollowupSource = "outreach" | "visitor" | "ministry" | "newcomer";
+export type FollowupSource = "outreach" | "visitor" | "ministry" | "newcomer" | "absentee";
 export type BoardItem = {
   id: string;
   source?: FollowupSource;
@@ -6,7 +6,7 @@ export type BoardItem = {
   followup_date: string;
   assigned_to: string | null;
   completed_at: string | null;
-  closure_outcome: "completed" | "declined" | "no_response" | null;
+  closure_outcome: "completed" | "declined" | "no_response" | "corrected" | null;
   /** Newcomer checkpoints are due at a time, not only on a date. */
   due_at?: string | null;
 };
