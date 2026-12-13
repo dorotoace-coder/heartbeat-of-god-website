@@ -56,7 +56,7 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
   },
   "salvation-challenge": {
     photo: {
-      src: "/images/partnership/salvation-challenge.webp",
+      src: "/images/partnership/salvation-challenge-prayer.webp",
       alt: "A minister laying hands on two young men in prayer",
       caption: "Praying with new believers. No one is left alone.",
     },
