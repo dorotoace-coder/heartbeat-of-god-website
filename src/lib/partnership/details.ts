@@ -11,6 +11,12 @@ export interface AreaDetail {
    * `sample: false` on a real one. Use first names or initials only.
    */
   testimonies: { quote: string; name: string; sample: boolean }[];
+  /** Optional short line under the title. */
+  tagline?: string;
+  /** Optional extra sections, each a heading and short points. */
+  sections?: { title: string; items: string[] }[];
+  /** Optional closing quote for the area. */
+  quote?: string;
   /** Optional vision journey. Images are artist's impressions, not photos. */
   vision?: { src: string; alt: string; caption: string }[];
 }
@@ -131,13 +137,72 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
     ],
   },
   "feed-the-future": {
+    tagline: "Stabilizing youth today. Securing tomorrow.",
     intro:
-      "Feed the Future serves vulnerable families with food and care, with dignity, structure and follow-up.",
+      "Feed the Future — Akute Youth Outreach gives vulnerable young people in Akute, Ogun State, on the Lagos border, a hot meal every week, with dignity, care and a path forward.",
     supports: [
-      "Food for families in need",
-      "Welfare support and approved community-care activities",
-      "Follow-up so families are known, not just fed",
+      "Hot, nutritious meals and drinks every week",
+      "Take-away packs for the most vulnerable",
+      "Prayer, counselling and follow-up care",
+      "Referrals to school support, skills training and church programmes",
     ],
+    sections: [
+      {
+        title: "Where we serve",
+        items: [
+          "Akute, Ogun State, on the Lagos border",
+          "Right opposite Royal Prince Supermarket, among major banks",
+          "On a busy route linking east, west and south",
+        ],
+      },
+      {
+        title: "Who we serve",
+        items: [
+          "Young people aged 12 to 30",
+          "Apprentices and unemployed young adults",
+          "Students from homes without enough food",
+          "Street-connected and displaced youth",
+        ],
+      },
+      {
+        title: "What happens each week",
+        items: [
+          "Welcome and registration",
+          "A hot meal and a drink",
+          "A short word of hope, 5 to 10 minutes",
+          "Prayer and counselling for anyone who wants it",
+          "A referral desk for school, skills and church programmes",
+        ],
+      },
+      {
+        title: "How we stay accountable",
+        items: [
+          "Every young person is registered once and counted each week",
+          "We track meals served, returning youth and cost per meal",
+          "Partners receive monthly impact reports",
+          "Photos are taken with care and consent, never to shame",
+        ],
+      },
+      {
+        title: "Our growth goals",
+        items: [
+          "First 3 months: 50 to 100 young people a week",
+          "3 to 9 months: 150 to 300 young people a week",
+          "9 to 24 months: more feeding days and points, plus skills and mentoring",
+        ],
+      },
+      {
+        title: "For companies and banks",
+        items: [
+          "Meal sponsor, drink sponsor, bulk supply partner or flagship partner",
+          "Visible, real impact in the heart of Akute's commercial hub",
+          "Clear data for CSR and ESG reporting",
+          "Staff volunteer days on request",
+        ],
+      },
+    ],
+    quote:
+      "We do not feed people to convert them; we feed people because love is our doctrine.",
     scripture: {
       text: "He that hath pity upon the poor lendeth unto the LORD; and that which he hath given will he pay him again.",
       reference: "Proverbs 19:17",
@@ -147,8 +212,8 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
     testimonies: [
       {
         quote:
-          "When we had nothing in the house, Feed the Future made sure my children ate. They also checked on us after.",
-        name: "A mother supported by Feed the Future",
+          "Some days I had nothing to eat. Now I know every week there is food, and people who ask how I am doing.",
+        name: "A young person in Akute",
         sample: true,
       },
     ],

@@ -44,6 +44,9 @@ export default async function PartnershipAreaPage({
               0{index + 1} · {info.lane}
             </p>
             <h1 className="mt-4 font-serif text-4xl leading-tight sm:text-6xl">{info.title}</h1>
+            {detail.tagline && (
+              <p className="mt-3 font-serif text-xl text-[#E9B471]">{detail.tagline}</p>
+            )}
             <p className="mt-5 max-w-2xl leading-7 text-purple-100">{detail.intro}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -98,6 +101,28 @@ export default async function PartnershipAreaPage({
               ))}
             </ul>
           </section>
+
+          {detail.sections && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {detail.sections.map((sec) => (
+                <section key={sec.title} className="rounded-2xl border border-purple-200 bg-white p-6">
+                  <h2 className="font-serif text-2xl">{sec.title}</h2>
+                  <ul className="mt-4 space-y-2">
+                    {sec.items.map((item) => (
+                      <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700">
+                        <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E9B471]" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+
+          {detail.quote && (
+            <p className="text-center font-serif text-2xl leading-9 text-[#2e1252]">“{detail.quote}”</p>
+          )}
 
           <section aria-labelledby="promise" className="rounded-2xl bg-[#2e1252] p-6 text-white sm:p-8">
             <h2 id="promise" className="font-serif text-3xl">The promise</h2>
