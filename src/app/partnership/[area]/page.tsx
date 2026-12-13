@@ -64,6 +64,19 @@ export default async function PartnershipAreaPage({
             </div>
           </header>
 
+          {detail.photo && (
+            <figure className="overflow-hidden rounded-2xl border border-purple-200 bg-[#EEE9F5]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={detail.photo.src}
+                alt={detail.photo.alt}
+                loading="lazy"
+                className="mx-auto max-h-[560px] w-auto max-w-full"
+              />
+              <figcaption className="bg-white px-5 py-3 text-sm text-slate-600">{detail.photo.caption}</figcaption>
+            </figure>
+          )}
+
           {detail.vision && (
             <section aria-labelledby="vision">
               <h2 id="vision" className="font-serif text-3xl">The vision</h2>

@@ -17,12 +17,19 @@ export interface AreaDetail {
   sections?: { title: string; items: string[] }[];
   /** Optional closing quote for the area. */
   quote?: string;
+  /** Optional photo shown under the header. */
+  photo?: { src: string; alt: string; caption: string };
   /** Optional vision journey. Images are artist's impressions, not photos. */
   vision?: { src: string; alt: string; caption: string }[];
 }
 
 export const areaDetails: Record<PartnershipArea, AreaDetail> = {
   clt: {
+    photo: {
+      src: "/images/partnership/clt.webp",
+      alt: "HBG team members in purple HBG T-shirts with usher and media badges",
+      caption: "Our serving team, raised up through teaching and discipleship.",
+    },
     intro:
       "CLT devotionals and teaching resources help believers grow in the Word every day, at home, at work and in small groups.",
     supports: [
@@ -46,6 +53,11 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
     ],
   },
   "salvation-challenge": {
+    photo: {
+      src: "/images/partnership/salvation-challenge.webp",
+      alt: "A minister in white praying over a kneeling woman holding a Bible",
+      caption: "Praying with a new believer. No one is left alone.",
+    },
     intro:
       "The Salvation Challenge takes the gospel to the streets and follows up with every new believer so no one is left alone.",
     supports: [
@@ -114,6 +126,11 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
     ],
   },
   "hbg-tv": {
+    photo: {
+      src: "/images/partnership/hbg-tv.webp",
+      alt: "A minister in a maroon blazer preaching into a microphone",
+      caption: "Taking the message beyond the walls of the church.",
+    },
     intro:
       "HBG TV carries the message beyond the four walls through broadcasts, livestreams and recorded teaching.",
     supports: [
@@ -137,6 +154,11 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
     ],
   },
   "feed-the-future": {
+    photo: {
+      src: "/images/partnership/feed-the-future.webp",
+      alt: "Volunteers in violet T-shirts serving hot meals and water to young people under a canopy on a busy Akute street",
+      caption: "Artist’s impression: a weekly Feed the Future outreach in Akute.",
+    },
     tagline: "Stabilizing youth today. Securing tomorrow.",
     intro:
       "Feed the Future — Akute Youth Outreach gives vulnerable young people in Akute, Ogun State, on the Lagos border, a hot meal every week, with dignity, care and a path forward.",
