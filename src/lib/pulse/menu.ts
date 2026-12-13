@@ -70,6 +70,7 @@ export function pulseMenu({ workspace, workspaces, pastoralAssignment, marriages
     { id: "preparation", label: "Service preparation", href: "/admin?view=preparation", keywords: "service preparation duties prepare sunday rota funding receipt", group: "work" },
     { id: "training", label: "Training", href: "/admin?view=training", keywords: "training lessons courses learn foundation", group: "work" },
   );
+  if (workspace === "pastor" || pastoralAssignment === true) entries.push({ id: "service-reports", label: "Service reports", href: "/admin?view=service-reports", keywords: "duty pastor service report submit review", group: "work" });
   if (pastoralAssignment === true) entries.push({ id: "pastorate", label: "My pastoral role", href: "/admin?view=pastorate", keywords: "pastorate pastoral assignment care", group: "work" });
   if (marriagesEnabled) entries.push({ id: "marriages", label: "Marriage & Counselling", href: "/marriages", keywords: "marriage counselling counseling care couples", group: "work" });
   if (!workspace) entries.push(

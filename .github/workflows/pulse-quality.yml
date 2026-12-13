@@ -61,3 +61,6 @@ jobs:
       - run: bash scripts/test-preparation.sh
         env:
           PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+      - run: bash scripts/test-duty-pastor-report.sh
+        env:
+          PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}

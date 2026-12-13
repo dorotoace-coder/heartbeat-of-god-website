@@ -1,0 +1,43 @@
+set role anon;
+select public.test_denied('select public.duty_reports()','anonymous reads denied');
+set role authenticated;
+select set_config('request.jwt.claim.sub',md5('other')::uuid::text,false);
+select public.test_assert(jsonb_array_length(public.duty_reports()->'services')=0,'unassigned account has no reports');
+select public.test_denied('select * from duty_report_private.reports','direct reads denied');
+select public.test_denied($q$select public.duty_report_save(md5('service')::uuid,0,'assign',md5('other')::uuid)$q$,'unauthorised assignment denied');
+
+select set_config('request.jwt.claim.sub',md5('lead')::uuid::text,false);
+select public.test_denied($q$select public.duty_report_save(md5('service')::uuid,0,'assign',md5('other')::uuid)$q$,'non-pastor cannot be assigned');
+select public.test_assert(public.duty_report_save(md5('service')::uuid,0,'assign',md5('coordinator')::uuid)=1,'lead assigns active duty pastor');
+select public.test_denied($q$select public.duty_report_save(md5('service')::uuid,0,'assign',md5('lead')::uuid)$q$,'stale assignment rejected');
+
+select set_config('request.jwt.claim.sub',md5('coordinator')::uuid::text,false);
+select public.test_assert(jsonb_array_length(public.duty_reports()->'services')=1,'one service visible to assigned pastor');
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>>'{services,0,facts,headcount,total}'='11','headcount reuses attendance data');
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>>'{services,0,facts,headcount,first_timers}'='1','newcomer count matches service headcount');
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>>'{services,0,facts,offering_recorded}'='true','offering boolean exposed');
+select public.test_assert(position('12345' in public.duty_reports(md5('service')::uuid)::text)=0,'no offering amount is exposed');
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>'{services,0,facts,workers}' @> '[{"status":"Late"},{"status":"Not checked"}]'::jsonb,'late check-in and missing check-in are distinct');
+select public.test_denied($q$select public.duty_report_save(md5('service')::uuid,1,'submit',null,'{"topic":" ","salvations":"1"}')$q$,'blank topic cannot submit');
+select public.test_assert(public.duty_report_save(md5('service')::uuid,1,'save',null,'{"topic":"Fictional topic"}')=2,'assigned pastor saves draft');
+select public.test_assert(public.duty_report_save(md5('service')::uuid,2,'submit',null,'{"topic":"Fictional topic"}')=3,'assigned pastor submits');
+select public.test_denied($q$select public.duty_report_save(md5('service')::uuid,3,'save',null,'{}')$q$,'submitted report cannot be overwritten');
+
+reset role;
+update public.service_attendance set men=6;
+insert into public.treasury_income values(md5('reversal')::uuid,md5('service')::uuid,'sunday_offering',md5('offering')::uuid,-12345);
+set role authenticated;
+select set_config('request.jwt.claim.sub',md5('lead')::uuid::text,false);
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>>'{services,0,facts,headcount,total}'='11','submitted snapshot preserves reviewed figures');
+select public.test_assert(public.duty_report_save(md5('service')::uuid,3,'return',null,null,'Please check the topic')=4,'lead returns report');
+select set_config('request.jwt.claim.sub',md5('coordinator')::uuid::text,false);
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>>'{services,0,facts,headcount,total}'='13','returned report shows updated evidence');
+select public.test_assert(public.duty_reports(md5('service')::uuid)#>>'{services,0,facts,offering_recorded}'='false','reversed offering is excluded');
+select public.test_assert(public.duty_report_save(md5('service')::uuid,4,'submit',null,'{"topic":"Corrected fictional topic"}')=5,'assigned pastor resubmits');
+select set_config('request.jwt.claim.sub',md5('lead')::uuid::text,false);
+select public.test_assert(public.duty_report_save(md5('service')::uuid,5,'review')=6,'lead reviews submitted report');
+reset role;
+update public.pastorate_assignments set active=false;
+set role authenticated;
+select set_config('request.jwt.claim.sub',md5('coordinator')::uuid::text,false);
+select public.test_assert(jsonb_array_length(public.duty_reports()->'services')=0,'revoked role loses report access');

@@ -79,6 +79,7 @@ export default function PastorOverview() {
       <h1 className="mt-2 font-serif text-3xl">Pastor&apos;s workspace</h1>
       <p className="mt-2 text-pulse-100">See what needs attention, then open each department.</p>
     </header>
+    <Link href="/admin?view=service-reports" className="inline-flex min-h-11 items-center rounded-xl border border-pulse-200 bg-white px-4 font-semibold text-pulse-900">Open service reports</Link>
     <PreparationAttention />
     <div className="rounded-3xl border border-pulse-100 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
