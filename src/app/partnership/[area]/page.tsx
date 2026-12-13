@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { partnershipAreas } from "@/lib/partnership/catalogue";
 import { areaDetails } from "@/lib/partnership/details";
+import PhotoFade from "@/components/partnership/PhotoFade";
 
 export function generateStaticParams() {
   return partnershipAreas.map((area) => ({ area: area.id }));
@@ -64,7 +65,9 @@ export default async function PartnershipAreaPage({
             </div>
           </header>
 
-          {detail.photo && (
+          {detail.photos && detail.photos.length > 0 ? (
+            <PhotoFade photos={detail.photos} />
+          ) : detail.photo && (
             <figure className="overflow-hidden rounded-2xl border border-purple-200 bg-[#EEE9F5]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

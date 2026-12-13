@@ -19,6 +19,8 @@ export interface AreaDetail {
   quote?: string;
   /** Optional photo shown under the header. */
   photo?: { src: string; alt: string; caption: string };
+  /** Optional set of photos that cross-fade; used instead of photo when present. */
+  photos?: { src: string; alt: string; caption: string }[];
   /** Optional vision journey. Images are artist's impressions, not photos. */
   vision?: { src: string; alt: string; caption: string }[];
 }
@@ -55,8 +57,8 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
   "salvation-challenge": {
     photo: {
       src: "/images/partnership/salvation-challenge.webp",
-      alt: "A minister in white praying over a kneeling woman holding a Bible",
-      caption: "Praying with a new believer. No one is left alone.",
+      alt: "A minister laying hands on two young men in prayer",
+      caption: "Praying with new believers. No one is left alone.",
     },
     intro:
       "The Salvation Challenge takes the gospel to the streets and follows up with every new believer so no one is left alone.",
@@ -154,11 +156,18 @@ export const areaDetails: Record<PartnershipArea, AreaDetail> = {
     ],
   },
   "feed-the-future": {
-    photo: {
-      src: "/images/partnership/feed-the-future.webp",
-      alt: "Volunteers in violet T-shirts serving hot meals and water to young people under a canopy on a busy Akute street",
-      caption: "Artist’s impression: a weekly Feed the Future outreach in Akute.",
-    },
+    photos: [
+      {
+        src: "/images/partnership/feed-the-future-children.webp",
+        alt: "A minister sitting with smiling children, holding a little girl on his knee",
+        caption: "Time with the children we serve.",
+      },
+      {
+        src: "/images/partnership/feed-the-future.webp",
+        alt: "Volunteers in violet T-shirts serving hot meals and water to young people under a canopy on a busy Akute street",
+        caption: "Artist’s impression: a weekly Feed the Future outreach in Akute.",
+      },
+    ],
     tagline: "Stabilizing youth today. Securing tomorrow.",
     intro:
       "Feed the Future — Akute Youth Outreach gives vulnerable young people in Akute, Ogun State, on the Lagos border, a hot meal every week, with dignity, care and a path forward.",
