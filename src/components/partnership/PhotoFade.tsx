@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Photo = { src: string; alt: string; caption: string };
 
 /** Photos that cross-fade softly. Respects reduced motion (no auto-advance). */
-export default function PhotoFade({ photos, interval = 6000 }: { photos: Photo[]; interval?: number }) {
+export default function PhotoFade({ photos, interval = 3500 }: { photos: Photo[]; interval?: number }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -33,7 +33,7 @@ export default function PhotoFade({ photos, interval = 6000 }: { photos: Photo[]
             alt={p.alt}
             aria-hidden={i !== index}
             loading={i === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 h-full w-full object-cover object-[center_15%] transition-opacity duration-[1400ms] ease-in-out motion-reduce:transition-none ${
+            className={`absolute inset-0 h-full w-full object-cover object-[center_15%] transition-opacity duration-[900ms] ease-in-out motion-reduce:transition-none ${
               i === index ? "opacity-100" : "opacity-0"
             }`}
           />
