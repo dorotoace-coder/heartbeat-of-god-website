@@ -30,7 +30,7 @@ export const partnershipAreas = [
     id: "feed-the-future",
     title: "Feed the Future Project",
     description:
-      "Support feeding, welfare and approved community-care activities.",
+      "Weekly meals and care for vulnerable youth in Akute, on the Lagos border.",
     lane: "Welfare & community care",
   },
 ] as const;

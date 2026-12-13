@@ -243,12 +243,10 @@ export default function PartnershipCentre({
         </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {partnershipAreas.map((area, index) => (
-            <button
+            <Link
               key={area.id}
-              type="button"
-              aria-pressed={project === area.id}
-              onClick={() => setProject(area.id)}
-              className="rounded-2xl border border-purple-200 bg-white p-6 text-left aria-pressed:border-purple-700 aria-pressed:ring-2 aria-pressed:ring-purple-300"
+              href={`/partnership/${area.id}`}
+              className="block rounded-2xl border border-purple-200 bg-white p-6 text-left transition hover:border-purple-700 hover:ring-2 hover:ring-purple-300 focus-visible:ring-2 focus-visible:ring-purple-400"
             >
               <p className="text-xs uppercase tracking-wider text-purple-700">
                 0{index + 1} · {area.lane}
@@ -257,7 +255,10 @@ export default function PartnershipCentre({
               <p className="mt-3 text-sm leading-6 text-slate-600">
                 {area.description}
               </p>
-            </button>
+              <span className="mt-4 inline-block text-sm font-semibold text-purple-700">
+                Learn more and give →
+              </span>
+            </Link>
           ))}
         </div>
       </section>
