@@ -4,10 +4,11 @@ RETURNS BOOLEAN
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
-  RETURN EXISTS (
+  IF to_regprocedure('public.staff_workspace()') IS NULL THEN RETURN false; END IF;
+  RETURN coalesce(public.staff_workspace() = 'pastor', false) AND EXISTS (
     SELECT 1 FROM public.profiles p
     WHERE p.id = auth.uid() AND p.role::text = ANY (allowed)
   );
@@ -116,11 +117,26 @@ DO $$ BEGIN
       USING (public.hbg_has_staff_role(ARRAY['owner','pastor']));
   END IF;
 END $$;
--- Staff-only (role-checked) access for inquiries and feed reports.
-DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='inquiries' AND policyname='Staff read inquiries') THEN
-  CREATE POLICY "Staff read inquiries" ON inquiries FOR SELECT TO authenticated USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager'])); END IF; END $$;
-DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='feed_the_future_reports' AND policyname='Staff write feed reports') THEN
-  CREATE POLICY "Staff write feed reports" ON feed_the_future_reports FOR ALL TO authenticated USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager'])) WITH CHECK (public.hbg_has_staff_role(ARRAY['owner','pastor','manager'])); END IF; END $$;
+-- Permissive policies combine with OR. Remove the legacy rules by exact name.
+DROP POLICY IF EXISTS "Authenticated write access for sermons" ON public.sermons;
+DROP POLICY IF EXISTS "Authenticated update access for sermons" ON public.sermons;
+DROP POLICY IF EXISTS "Authenticated delete access for sermons" ON public.sermons;
+DROP POLICY IF EXISTS "Authenticated write access for events" ON public.events;
+DROP POLICY IF EXISTS "Authenticated update access for events" ON public.events;
+DROP POLICY IF EXISTS "Authenticated delete access for events" ON public.events;
+DROP POLICY IF EXISTS "Authenticated read access for inquiries" ON public.inquiries;
+DROP POLICY IF EXISTS "Authenticated write feed reports" ON public.feed_the_future_reports;
+DROP POLICY IF EXISTS "Staff read inquiries" ON public.inquiries;
+CREATE POLICY "Staff read inquiries" ON public.inquiries FOR SELECT TO authenticated
+  USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']));
+DROP POLICY IF EXISTS "Staff write feed reports" ON public.feed_the_future_reports;
+CREATE POLICY "Staff write feed reports" ON public.feed_the_future_reports FOR ALL TO authenticated
+  USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']))
+  WITH CHECK (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']));
+DROP POLICY IF EXISTS "Staff manage events" ON public.events;
+CREATE POLICY "Staff manage events" ON public.events FOR ALL TO authenticated
+  USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']))
+  WITH CHECK (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']));
 INSERT INTO daily_words (slug, publish_date, title, scripture_ref, scripture_text, devotional, youtube_url, published) VALUES
 ('2026-10-17-the-joy-that-keeps-the-harvest', '2026-10-17', 'The Joy That Keeps the Harvest', 'John 4:36',
  $t$And he that reapeth receiveth wages, and gathereth fruit unto life eternal: that both he that soweth and he that reapeth may rejoice together.$t$,
