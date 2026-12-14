@@ -12,9 +12,11 @@ try {
       facts: { headcount: { men: 4, women: 5, children: 2, total: 11, first_timers: 1 }, offering_recorded: true, workers: [] },
     };
     let absence = null;
-    async function open(lead, path) {
+    const departmentCatalog = [{ id: "media", name: "Media & Creative", check: "Did the stream run successfully?", count: "Live views", notes: "Equipment notes" }];
+    let departmentReport = null;
+    async function open(lead, path, reporter = false) {
       const context = await browser.newContext({ viewport: { width, height: 950 }, reducedMotion: "reduce" });
-      const user = { id: lead ? "fictional-lead" : "fictional-pastor", email: "fictional@example.test", role: "authenticated" };
+      const user = { id: lead ? "fictional-lead" : reporter ? "fictional-reporter" : "fictional-pastor", email: "fictional@example.test", role: "authenticated" };
       const expires_at = Math.floor(Date.now() / 1000) + 3600;
       const access_token = ["eyJhbGciOiJIUzI1NiJ9", Buffer.from(JSON.stringify({ sub: user.id, exp: expires_at })).toString("base64url"), "fixture"].join(".");
       await context.addInitScript(({ base, user, access_token, expires_at }) => {
@@ -43,6 +45,21 @@ try {
             const args = route.request().postDataJSON();
             assert.deepEqual([args.p_service, args.p_person, args.p_worker, args.p_permission], [service.id, "member", "worker", true]);
             absence = { id: "member", name: "Fictional member", reason: null, followup: "task", worker: "Fictional follow-up worker", due: "2027-01-13" };
+            return reply(null);
+          }
+          case "department_service_reports": return reply({ lead, catalog: departmentCatalog, reports: departmentReport ? [departmentReport] : [] });
+          case "save_department_service_report": {
+            const args = route.request().postDataJSON();
+            if (args.p_action === "assign") {
+              assert.equal(lead, true);
+              assert.equal(args.p_email, "reporter@example.test");
+              departmentReport = { service: service.id, title: service.title, date: service.date, time: service.time,
+                department: args.p_department, reporter: "Fictional reporter", available: true, submitted: null, answers: null };
+            } else {
+              assert.equal(reporter, true);
+              assert.deepEqual(args.p_answers, { check: false, count: 0 });
+              departmentReport = { ...departmentReport, submitted: "2027-01-10T12:00:00Z", answers: args.p_answers };
+            }
             return reply(null);
           }
           case "duty_absences": return reply({ lead, services: [], notices: [] });
@@ -78,11 +95,24 @@ try {
     await session.page.locator("select").filter({ has: session.page.locator("option[value=fictional-pastor]") }).selectOption("fictional-pastor");
     await session.page.getByRole("button", { name: "Save duty pastor" }).click();
     await expect(session.page.getByText("Duty pastor saved.", { exact: true })).toBeVisible();
+    await session.page.getByText("Set an expected department and reporter").click();
+    await session.page.locator('select[name="department"]').selectOption("media");
+    await session.page.getByLabel("Reporter’s Pulse OS login email").fill("reporter@example.test");
+    await session.page.getByRole("button", { name: "Save reporter" }).click();
+    await expect(session.page.getByText("0 submitted · 1 outstanding")).toBeVisible();
+    await session.context.close();
+
+    session = await open(false, "/admin?view=department-reports", true);
+    await session.page.locator('select[name="check"]').selectOption("no");
+    await session.page.getByLabel("Live views").fill("0");
+    await session.page.getByRole("button", { name: "Submit report" }).click();
+    await expect(session.page.getByText("Department report submitted.")).toBeVisible();
     await session.context.close();
 
     session = await open(false, "/admin?view=service-reports");
     await session.page.locator("select").filter({ has: session.page.locator("option[value=fictional-service]") }).selectOption(service.id);
     await expect(session.page.getByText("Offering recorded: Yes")).toBeVisible();
+    await expect(session.page.getByText("1 submitted · 0 outstanding")).toBeVisible();
     await session.page.locator('select[name="member"]').selectOption('member');
     await session.page.locator('select').filter({ has: session.page.locator('option[value=worker]') }).selectOption('worker');
     await session.page.getByRole('checkbox', { name: /permission to be contacted/i }).check();
