@@ -135,7 +135,7 @@ ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS prayer_need TEXT;
 ALTER TABLE inquiries ENABLE ROW LEVEL SECURITY;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public insert access for inquiries') THEN
-    CREATE POLICY "Public insert access for inquiries" ON inquiries FOR INSERT WITH CHECK (true);
+    CREATE POLICY "Public insert access for inquiries" ON inquiries FOR INSERT TO anon, authenticated WITH CHECK (true);
   END IF;
 END $$;
 

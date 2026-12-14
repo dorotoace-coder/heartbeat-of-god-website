@@ -9,3 +9,8 @@ grant select on workspace_private.selection, workspace_private.lead_pastors,
 grant execute on function public.treasury_has_role(uuid, public.treasury_role[]),
   public.treasury_has_role_text(text, public.treasury_role[]) to anon;
 alter function public.prayer_wall_pray(uuid) set search_path = public;
+alter table site_care_private.watchdog_delivery disable row level security;
+grant select on site_care_private.watchdog_delivery to anon, authenticated;
+grant execute on function public.treasury_pay_expense(uuid,text,text) to anon;
+grant execute on function public.treasury_expense_before_insert() to authenticated;
+grant execute on function public.mta_registration_composite_exists(text,text) to public;

@@ -11,6 +11,16 @@ alter table site_care_private.runs enable row level security;
 alter table site_care_private.state enable row level security;
 alter table site_care_private.notices enable row level security;
 
+-- The independent watchdog was installed separately on hosted projects.
+-- No scheduler, alerts or optional feature is installed by this migration.
+do $$
+begin
+  if to_regclass('site_care_private.watchdog_delivery') is not null then
+    alter table site_care_private.watchdog_delivery enable row level security;
+    revoke all on site_care_private.watchdog_delivery from public, anon, authenticated;
+  end if;
+end $$;
+
 revoke all on schema site_care_private from public, anon, authenticated;
 revoke all on schema workspace_private, training_private from public, anon, authenticated;
 grant usage on schema workspace_private, training_private to authenticated;
@@ -33,13 +43,35 @@ revoke execute on function public.treasury_has_role(uuid, public.treasury_role[]
 grant execute on function public.treasury_has_role(uuid, public.treasury_role[]),
   public.treasury_has_role_text(text, public.treasury_role[]) to authenticated;
 
--- Optional, historically installed separately. Do not install the feature
--- or change its approved audience on a project where it is missing.
+-- Exact optional signatures only. Keep the registration lookup and prayer
+-- counter available to their existing callers. Never replace business logic.
 do $$
+declare
+  signature text;
 begin
   if to_regprocedure('public.prayer_wall_pray(uuid)') is not null then
     alter function public.prayer_wall_pray(uuid) set search_path = '';
     revoke execute on function public.prayer_wall_pray(uuid) from public;
+  end if;
+  if to_regprocedure('public.mta_registration_composite_exists(text,text)') is not null then
+    alter function public.mta_registration_composite_exists(text,text) set search_path = '';
+    revoke execute on function public.mta_registration_composite_exists(text,text) from public;
+  end if;
+
+  foreach signature in array array[
+    'public.treasury_decide_expense(uuid,boolean,text)',
+    'public.treasury_pay_expense(uuid,text,text)',
+    'public.treasury_reverse_income(uuid,text)',
+    'public.treasury_void_expense(uuid,text)',
+    'public.treasury_expense_before_insert()'
+  ] loop
+    if to_regprocedure(signature) is not null then
+      execute format('alter function %s set search_path = %L', signature, '');
+      execute format('revoke execute on function %s from public, anon', signature);
+    end if;
+  end loop;
+  if to_regprocedure('public.treasury_expense_before_insert()') is not null then
+    revoke execute on function public.treasury_expense_before_insert() from authenticated;
   end if;
 end $$;
 

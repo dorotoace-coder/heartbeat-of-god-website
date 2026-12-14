@@ -18,12 +18,25 @@ for state in clean legacy; do
   docker exec "$container" createdb -U postgres "$db"
   created+=("$db")
   {
-    cat "$fixture/prerequisites.sql" src/lib/schema.sql
+    cat "$fixture/platform.sql" src/lib/schema.sql "$fixture/prerequisites.sql"
     if [[ "$state" == legacy ]]; then
       cat supabase/migrations-pending/prayer_wall.sql
     fi
     for file in "${migrations[@]}"; do
       printf '\n\\echo Applying %s\n' "$file"
+      if [[ "$file" == *_private_access_baseline.sql ]]; then
+        # Exercise missing optional modules first without committing anything.
+        # Strip only this migration's outer transaction, then roll back.
+        if [[ "$state" == clean ]]; then
+          echo 'begin;'
+          sed '1{/^begin;$/d;};${/^commit;$/d;}' "$file"
+          echo 'rollback;'
+        fi
+        cat "$fixture/optional-routines.sql"
+        sed '/^insert into vault/d' tests/site-care/watchdog-fixture.sql
+        sed '/^create extension/d' scripts/hosted-site-care/prepare-schedule.sql
+        cat scripts/hosted-site-care/watchdog.sql
+      fi
       if [[ "$state" == legacy ]]; then
         case "$file" in
           *_fail_closed_staff_access.sql) cat tests/staff-guards/legacy.sql ;;
@@ -31,6 +44,9 @@ for state in clean legacy; do
         esac
       fi
       cat "$file"
+      if [[ "$file" == *_treasury_access.sql ]]; then
+        cat "$fixture/treasury-policies.sql"
+      fi
     done
     if [[ "$state" == clean ]]; then
       # Exercise the absent-feature path too, then install the optional script.

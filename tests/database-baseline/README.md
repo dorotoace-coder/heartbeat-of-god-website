@@ -1,39 +1,56 @@
 # Local database replay
 
-Use only an isolated PostgreSQL 17 test container without a network or mounted
-data. Set `PULSE_TEST_POSTGRES_CONTAINER` to that container and run
-`bash scripts/test-database-baseline.sh`. The existing pilot test also runs
+Use an isolated PostgreSQL 17 test container with networking disabled and no
+mounted data. Set `PULSE_TEST_POSTGRES_CONTAINER` to that container and run
+`bash scripts/test-database-baseline.sh`. The pilot database job also runs
 this check, staff guards, inquiry status and directory permissions.
 
-The runner creates two disposable databases, loads the historical dependencies
-and initial public schema, then runs the ordered migrations in filename order.
-The clean path has no Prayer Wall until after the migrations. The upgrade path
-has the standalone feature with its former search path, permissive policies,
-excessive table, schema and routine grants, and an obsolete recording policy.
-Only the test runner installs the optional feature in both paths.
+The runner creates two disposable databases, loads the initial schema and
+historical contracts, then runs the ordered migrations in filename order.
+The clean path first exercises the pending change without optional objects
+inside a rolled-back transaction. It installs the standalone Prayer Wall
+afterward. The upgrade case includes the old counter path, excess permissions,
+the watchdog without row security and a repeat bootstrap. Both paths exercise
+the real watchdog installer against fake local scheduling and HTTP functions.
 
-Each path checks access using the application roles, rolls back test records and
-compares hashes of schema-only dumps including grants. A random dump delimiter
-is excluded. Both databases are dropped on exit. No dumps or test records are
-published. No connection string, production history or remote credentials are used.
+Each path checks effective access under the application roles, rolls back
+test records and compares schema-only hashes including grants. Both databases
+are dropped on exit. No dumps or customer data are published.
 
-## Limits and review
+## Limits of the comparison
 
-- The pre-migration contracts in `prerequisites.sql` model Auth, Storage,
-  profiles, registrations and the Treasury objects referenced by the SQL.
-  The legacy monthly view is a stand-in to exercise invoker rights. There are
-  no payment implementations, production records or inferred financial rules.
-- Passing this check demonstrates convergence for these inputs. It does not
-  certify hosted schema parity, reconstruct missing production history or
-  authorize a reset. Before any release, compare a privately reviewed,
-  schema-only inventory of the original dependencies and grants. Resolve
-  drift separately. Never apply fixtures or old bootstrap files to a project.
-- Private records are accessible through existing authorized routines. The
-  weekly mapping is readable by Attendance submitters for the invoker picker.
-  The shared picker retains its own checks for other authorized workspaces.
+- The local platform models public-schema defaults for testing only. The
+  historical profile, registration and Treasury fixtures model column types,
+  nullability, policies, callers and the monthly view shape. They supply no
+  operational approval limits or payment logic.
+- Nine older routine bodies are substitutes in `optional-routines.sql`.
+  Compare their argument and return types, callers and paths. Review the live
+  dependencies privately before changing a path. No production business logic
+  is replaced. Testing a signature cannot validate a payment.
+- The service mapping permits direct reads only for Attendance submitters.
+  The shared picker retains its separate authorization. Site Care keeps its
+  existing privileged routines. No jobs or alerts are activated.
 - Run `bash scripts/test-pulse-node.sh` with `PGLITE_MODULE` pointing at the
   installed PGlite entry point. Missing dependencies, skipped tests and TODO
   tests fail this gate. Browser checks require separate local fixtures.
-- Run `bash scripts/check-public-safe.sh` after staging. The source scan covers
-  staged additions. Review binary content, metadata and identifiers privately.
-  Automated checks cannot classify every name or sensitive record.
+- Run `bash scripts/check-public-safe.sh` after staging. Inspect asset content
+  and metadata privately as well.
+
+## Read-only review for this draft
+
+Run `scripts/private-access-history.sql` as a metadata query. Pass only its
+single JSON snapshot value on standard input to
+`node scripts/check-private-access-plan.mjs`. The checker is offline. It
+compares the reviewed aggregate of hosted version/name pairs and the local
+filename inventory, rejects missing, changed or duplicate versions and an
+already applied candidate, then prints the one candidate and its file digest.
+This check is specific to this release. A digest of filenames does not verify
+historical file contents.
+
+The reviewed histories have 65 common names, 26 with different timestamps,
+and 10 additional historical entries on the hosted side. Preserve both
+histories. Do not use a bulk push, replay the older files, repair the ledger
+or apply test fixtures to a hosted project. Stop if the check fails, the
+pending file differs from the reviewed commit, or the catalog has changed.
+A later authorized release must apply only the reviewed file through a
+single-migration operation and verify the ledger and effective permissions.

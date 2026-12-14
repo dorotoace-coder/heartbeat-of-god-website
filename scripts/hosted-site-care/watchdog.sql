@@ -7,6 +7,7 @@ create table site_care_private.watchdog_delivery (
  created_at timestamptz not null default now(),
  result text not null default 'pending' check(result in ('pending','sent','failed','uncertain'))
 );
+alter table site_care_private.watchdog_delivery enable row level security;
 revoke all on site_care_private.watchdog_delivery from public,anon,authenticated;
 alter table site_care_private.state add column heartbeat_incident boolean not null default false;
 create function site_care_private.watchdog() returns void
