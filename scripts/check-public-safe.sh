@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-public-safe.sh — keeps private data out of markdown in this PUBLIC repo.
+# check-public-safe.sh — checks docs and staged source in this PUBLIC repo.
 #
 # Runs in:  .githooks/pre-commit   (enable once per clone: git config core.hooksPath .githooks)
 #           .github/workflows/public-safe.yml   (every push and pull request)
@@ -56,10 +56,12 @@ while IFS= read -r f; do
   done < <(grep -noE -- "$EMAIL_RE" "$f" 2>/dev/null)
 done < <(git ls-files -co --exclude-standard -- '*.md' '*.mdx' 'docs' 2>/dev/null | sort -u)
 
+python3 scripts/check-staged-public.py || fail=1
+
 if [ "$fail" -ne 0 ]; then
   echo ""
   echo "Public-safe check FAILED. This repo is public: move that content to the private context, then retry."
   exit 1
 fi
 
-echo "✔ Public-safe check passed ($count markdown/docs files scanned)"
+echo "✔ Public-safe check passed ($count markdown/docs files plus staged changes scanned)"

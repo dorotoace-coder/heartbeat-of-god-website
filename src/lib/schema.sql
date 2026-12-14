@@ -1,4 +1,4 @@
--- Heartbeat of God Ministry - Database Schema
+-- Initial public tables only. See tests/database-baseline/README.md for replay.
 
 -- 1. Sermons/Media Table
 CREATE TABLE IF NOT EXISTS sermons (
@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS events (
   name TEXT NOT NULL,
   description TEXT,
   event_date TIMESTAMPTZ NOT NULL,
+  recurrence TEXT,
+  end_date TIMESTAMPTZ,
   location TEXT DEFAULT 'Online / Main Sanctuary',
   image_url TEXT,
   registration_link TEXT,
@@ -75,7 +77,8 @@ CREATE TABLE IF NOT EXISTS donations (
 
 ALTER TABLE sermons ENABLE ROW LEVEL SECURITY;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public read access for sermons') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'sermons'
+    AND policyname IN ('Public read access for sermons', 'Published sermons read')) THEN
     CREATE POLICY "Public read access for sermons" ON sermons FOR SELECT USING (true);
   END IF;
 END $$;
@@ -112,9 +115,8 @@ END $$;
 INSERT INTO pulse (id, is_live) VALUES (1, false) ON CONFLICT (id) DO NOTHING;
 
 -- ═══════════════════════════════════════════════════════════
--- MIGRATIONS (idempotent) — safe to re-run against any state.
--- This file is the SINGLE canonical schema. Run the whole file
--- in the Supabase SQL editor to bring the database up to date.
+-- Historical bootstrap additions. Apply ordered migrations after this file.
+-- Never use this file to upgrade an existing installation.
 -- ═══════════════════════════════════════════════════════════
 
 -- Sermons: YouTube URL powers the homepage Heartbeat Vlog player.
@@ -171,23 +173,29 @@ END $$;
 
 -- Role check used by RLS. SECURITY DEFINER so it can read profiles even
 -- when profiles has its own RLS; plpgsql so it is only resolved at call time.
-CREATE OR REPLACE FUNCTION public.hbg_has_staff_role(allowed TEXT[])
-RETURNS BOOLEAN
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $$
+-- Leave the versioned definition and its grants alone after installation.
+DO $bootstrap$
 BEGIN
-  IF to_regprocedure('public.staff_workspace()') IS NULL THEN RETURN false; END IF;
-  RETURN coalesce(public.staff_workspace() = 'pastor', false) AND EXISTS (
-    SELECT 1 FROM public.profiles p
-    WHERE p.id = auth.uid() AND p.role::text = ANY (allowed)
-  );
-END;
-$$;
-REVOKE ALL ON FUNCTION public.hbg_has_staff_role(TEXT[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.hbg_has_staff_role(TEXT[]) TO anon, authenticated;
+  IF to_regprocedure('public.hbg_has_staff_role(text[])') IS NULL THEN
+    CREATE FUNCTION public.hbg_has_staff_role(allowed TEXT[])
+    RETURNS BOOLEAN
+    LANGUAGE plpgsql
+    STABLE
+    SECURITY DEFINER
+    SET search_path = ''
+    AS $$
+    BEGIN
+      IF to_regprocedure('public.staff_workspace()') IS NULL THEN RETURN false; END IF;
+      RETURN coalesce(public.staff_workspace() = 'pastor', false) AND EXISTS (
+        SELECT 1 FROM public.profiles p
+        WHERE p.id = auth.uid() AND p.role::text = ANY (allowed)
+      );
+    END;
+    $$;
+    REVOKE ALL ON FUNCTION public.hbg_has_staff_role(TEXT[]) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION public.hbg_has_staff_role(TEXT[]) TO anon, authenticated;
+  END IF;
+END $bootstrap$;
 
 -- Permissive policies combine with OR. Remove the legacy rules by exact name.
 DROP POLICY IF EXISTS "Authenticated write access for sermons" ON public.sermons;

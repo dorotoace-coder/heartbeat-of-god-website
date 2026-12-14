@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 
 const migration = readFileSync(new URL('../../supabase/migrations/20261211134700_newcomer_followup.sql', import.meta.url), 'utf8');
 const enabled = !!process.env.PGLITE_MODULE;
+if (process.env.CI && !enabled) throw new Error('CI requires PGLITE_MODULE for newcomer database checks');
 
 const pastor = '00000000-0000-4000-8000-000000000001';
 const lead = '00000000-0000-4000-8000-000000000002';

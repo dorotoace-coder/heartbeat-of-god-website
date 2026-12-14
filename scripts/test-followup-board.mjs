@@ -26,6 +26,7 @@ assert.equal(filterFollowups(rows,{...filters,search:'  EXAMPLE  '}).length,2);
 console.log('PASS: calendar boundaries, closed precedence, source/search/assignment filters');
 
 if (!process.env.PGLITE_MODULE) {
+  if (process.env.CI) throw new Error('CI requires PGLITE_MODULE for follow-up database checks');
   console.log('Set PGLITE_MODULE to an installed @electric-sql/pglite entrypoint to run database tests.');
   process.exit(0);
 }
