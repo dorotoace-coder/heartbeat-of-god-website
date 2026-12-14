@@ -1,6 +1,7 @@
 "use client";
 
 import MemberAbsenceFollowup from "./MemberAbsenceFollowup";
+import DepartmentServiceReports from "./DepartmentServiceReports";
 import DutyAbsences from "./DutyAbsences";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -173,6 +174,7 @@ export default function DutyPastorReport() {
           </label>
           <button className={button} disabled={busy}>Save duty pastor</button>
         </form>}
+      <DepartmentServiceReports key={service.id} service={service.id} />
       <DutyAbsences serviceId={service.id} />
       {service.status && <MemberAbsenceFollowup key={service.id} service={service.id} />}
       {service.facts && <ServiceFacts facts={service.facts} frozen={service.status === "submitted" || service.status === "reviewed"} />}

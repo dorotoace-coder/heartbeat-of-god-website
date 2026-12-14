@@ -67,6 +67,7 @@ export function pulseMenu({ workspace, workspaces, pastoralAssignment, marriages
     });
   }
   entries.push(
+    { id: "my-department-reports", label: "My department reports", href: "/admin?view=department-reports", keywords: "submit department service report", group: "work" },
     { id: "absences", label: "Absences and cover", href: "/admin?view=absences", keywords: "absence notice cannot make it acknowledge cover", group: "work" },
     { id: "preparation", label: "Service preparation", href: "/admin?view=preparation", keywords: "service preparation duties prepare sunday rota funding receipt", group: "work" },
     { id: "training", label: "Training", href: "/admin?view=training", keywords: "training lessons courses learn foundation", group: "work" },
