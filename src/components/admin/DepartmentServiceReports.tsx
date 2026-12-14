@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import DepartmentReportSchedule from "./DepartmentReportSchedule";
 import { button } from './preparationShared';
 
 type Template = { id: string; name: string; check: string; count?: string; extra?: string; notes: string };
@@ -13,6 +14,7 @@ type Report = {
 };
 type State = { lead: boolean; catalog: Template[]; reports: Report[] };
 const field = 'mt-1 block min-h-11 w-full rounded-xl border border-pulse-200 bg-white p-2';
+const deadline = (date: string, time: string) => Date.parse(`${date}T${time.slice(0,5)}:00+01:00`) + 86_400_000;
 const answer = (value: boolean | undefined) => value === undefined ? '—' : value ? 'Yes' : 'No';
 
 export default function DepartmentServiceReports({ service }: { service?: string }) {
@@ -21,6 +23,11 @@ export default function DepartmentServiceReports({ service }: { service?: string
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [remove, setRemove] = useState<string | null>(null);
   const lock = useRef(false);
   const serviceArgs = service ? { p_service: service } : {};
@@ -82,6 +89,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
 
   const reports = state?.reports ?? [];
   const submitted = reports.filter(report => report.submitted).length;
+  const overdue = reports.filter(report => !report.submitted && deadline(report.date, report.time) < now).length;
   return <section className="min-w-0 space-y-4 rounded-2xl border border-pulse-100 bg-white p-4 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-semibold text-pulse-950">Department reports</h2>
@@ -92,8 +100,9 @@ export default function DepartmentServiceReports({ service }: { service?: string
     {message && <p role="status">{message}</p>}
     {!state && !error && <p role="status">Loading department reports…</p>}
     {state && (service
-      ? <p>{reports.length ? `${submitted} submitted · ${reports.length - submitted} outstanding` : 'No departments are expected to report for this service yet.'}</p>
+      ? <p>{reports.length ? `${submitted} submitted · ${reports.length - submitted} outstanding${overdue ? ` · ${overdue} overdue` : ''}` : 'No departments are expected to report for this service yet.'}</p>
       : !reports.length && <p>No department reports are assigned to you.</p>)}
+    {state?.lead && !service && <DepartmentReportSchedule />}
     {state?.lead && service && <details>
       <summary className="min-h-11 cursor-pointer py-2 font-semibold">Set an expected department and reporter</summary>
       <form onSubmit={assign}>
@@ -108,13 +117,14 @@ export default function DepartmentServiceReports({ service }: { service?: string
         </fieldset>
       </form>
     </details>}
+    {state?.lead && service && <Link className="inline-flex min-h-11 items-center underline" href="/admin?view=department-reports">Manage recurring reporters</Link>}
     {[...reports.filter(report => !report.submitted), ...reports.filter(report => report.submitted)].map(report => {
       const template = state?.catalog.find(item => item.id === report.department);
       if (!template) return null;
       return <article className="space-y-3 rounded-xl border p-4" key={`${report.service}:${report.department}`}>
         <h3 className="font-semibold">{template.name}</h3>
         {!service && <p className="text-sm break-words">{report.title} · {report.date} · {report.time.slice(0, 5)} WAT</p>}
-        <p className="text-sm">{report.submitted ? 'Submitted' : 'Outstanding'}{service && ` · ${report.reporter}`}</p>
+        <p className="text-sm">{report.submitted ? 'Submitted' : deadline(report.date, report.time) < now ? 'Overdue' : 'Outstanding'}{service && ` · ${report.reporter}`}</p>
         {report.answers ? <details>
           <summary className="min-h-11 cursor-pointer py-2 underline">Read report</summary>
           <dl className="space-y-2 text-sm">
