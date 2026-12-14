@@ -1,0 +1,13 @@
+alter table public.profiles add column role text;
+create table public.outreach_contacts(id uuid primary key, assigned_to uuid, followup_date date, completed_at timestamptz);
+create table public.service_attendance_access(user_id uuid,can_schedule boolean,can_submit boolean);
+create table public.training_placements(id int);
+create function training_private.is_pastor() returns boolean language sql as $$select false$$;
+create function training_private.can_read() returns boolean language sql as $$select false$$;
+create function training_private.can_edit(text) returns boolean language sql as $$select false$$;
+create function training_private.assigned_module(text) returns boolean language sql as $$select false$$;
+create function public.training_access() returns jsonb language sql as $$select '{}'::jsonb$$;
+create function public.can_use_media_vault() returns boolean language sql as $$select public.staff_workspace() is not distinct from 'pastor'$$;
+create schema storage;
+create table storage.objects(bucket_id text,name text);
+create table public.media_asset_reviews(asset_path text);

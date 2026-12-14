@@ -108,42 +108,6 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- ─── Write Policies for Authenticated Users ───────────────
-
--- Sermons: authenticated users can insert, update, delete
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated write access for sermons') THEN
-    CREATE POLICY "Authenticated write access for sermons" ON sermons FOR INSERT TO authenticated WITH CHECK (true);
-  END IF;
-END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated update access for sermons') THEN
-    CREATE POLICY "Authenticated update access for sermons" ON sermons FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
-  END IF;
-END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated delete access for sermons') THEN
-    CREATE POLICY "Authenticated delete access for sermons" ON sermons FOR DELETE TO authenticated USING (true);
-  END IF;
-END $$;
-
--- Events: authenticated users can insert, update, delete
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated write access for events') THEN
-    CREATE POLICY "Authenticated write access for events" ON events FOR INSERT TO authenticated WITH CHECK (true);
-  END IF;
-END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated update access for events') THEN
-    CREATE POLICY "Authenticated update access for events" ON events FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
-  END IF;
-END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated delete access for events') THEN
-    CREATE POLICY "Authenticated delete access for events" ON events FOR DELETE TO authenticated USING (true);
-  END IF;
-END $$;
-
 -- Insert Initial Pulse State
 INSERT INTO pulse (id, is_live) VALUES (1, false) ON CONFLICT (id) DO NOTHING;
 
@@ -172,11 +136,6 @@ DO $$ BEGIN
     CREATE POLICY "Public insert access for inquiries" ON inquiries FOR INSERT WITH CHECK (true);
   END IF;
 END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated read access for inquiries') THEN
-    CREATE POLICY "Authenticated read access for inquiries" ON inquiries FOR SELECT TO authenticated USING (true);
-  END IF;
-END $$;
 
 -- Donations: who gave (needed by the Interac / bank-transfer "I've sent it"
 -- notifications and the Paystack callback on /give).
@@ -201,11 +160,6 @@ DO $$ BEGIN
     CREATE POLICY "Public read published feed reports" ON feed_the_future_reports FOR SELECT USING (published = true);
   END IF;
 END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authenticated write feed reports') THEN
-    CREATE POLICY "Authenticated write feed reports" ON feed_the_future_reports FOR ALL TO authenticated USING (true) WITH CHECK (true);
-  END IF;
-END $$;
 
 -- ═══════════════════════════════════════════════════════════
 -- DAILY WORD LIBRARY (/daily-word, home "Word of the Day")
@@ -222,10 +176,11 @@ RETURNS BOOLEAN
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
-  RETURN EXISTS (
+  IF to_regprocedure('public.staff_workspace()') IS NULL THEN RETURN false; END IF;
+  RETURN coalesce(public.staff_workspace() = 'pastor', false) AND EXISTS (
     SELECT 1 FROM public.profiles p
     WHERE p.id = auth.uid() AND p.role::text = ANY (allowed)
   );
@@ -233,6 +188,27 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.hbg_has_staff_role(TEXT[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.hbg_has_staff_role(TEXT[]) TO anon, authenticated;
+
+-- Permissive policies combine with OR. Remove the legacy rules by exact name.
+DROP POLICY IF EXISTS "Authenticated write access for sermons" ON public.sermons;
+DROP POLICY IF EXISTS "Authenticated update access for sermons" ON public.sermons;
+DROP POLICY IF EXISTS "Authenticated delete access for sermons" ON public.sermons;
+DROP POLICY IF EXISTS "Authenticated write access for events" ON public.events;
+DROP POLICY IF EXISTS "Authenticated update access for events" ON public.events;
+DROP POLICY IF EXISTS "Authenticated delete access for events" ON public.events;
+DROP POLICY IF EXISTS "Authenticated read access for inquiries" ON public.inquiries;
+DROP POLICY IF EXISTS "Authenticated write feed reports" ON public.feed_the_future_reports;
+DROP POLICY IF EXISTS "Staff read inquiries" ON public.inquiries;
+CREATE POLICY "Staff read inquiries" ON public.inquiries FOR SELECT TO authenticated
+  USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']));
+DROP POLICY IF EXISTS "Staff write feed reports" ON public.feed_the_future_reports;
+CREATE POLICY "Staff write feed reports" ON public.feed_the_future_reports FOR ALL TO authenticated
+  USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']))
+  WITH CHECK (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']));
+DROP POLICY IF EXISTS "Staff manage events" ON public.events;
+CREATE POLICY "Staff manage events" ON public.events FOR ALL TO authenticated
+  USING (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']))
+  WITH CHECK (public.hbg_has_staff_role(ARRAY['owner','pastor','manager']));
 
 CREATE TABLE IF NOT EXISTS daily_words (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,

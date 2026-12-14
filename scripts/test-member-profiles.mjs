@@ -3,12 +3,24 @@ import {readFileSync} from 'node:fs';
 import{createRequire}from'node:module';import{runInNewContext}from'node:vm';
 import ts from'typescript';import React from'react';import{renderToStaticMarkup}from'react-dom/server';
 const require=createRequire(import.meta.url);
+// Load the same dependency-free TypeScript helpers the pages use in Next.
+function loadHelper(file) {
+ const exports = {};
+ const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS },
+ });
+ runInNewContext(outputText, { exports });
+ return exports;
+}
+const password = loadHelper('src/lib/auth/password.ts');
+const pulse = loadHelper('src/lib/pulseos.ts');
 function load(file,state){let hook=0;const exports={};runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URLSearchParams,require:(id)=>{
  if(id==='react')return {...React,useState:(initial)=>[hook<state.length?state[hook++]:initial,()=>{}],useEffect:()=>{}};
  if(id==='next/navigation')return {useRouter:()=>({push:()=>{}}),useSearchParams:()=>new URLSearchParams()};
  if(id==='@/lib/help/proactive')return {offerHelp:()=>{}};
  if(id==='@/components/admin/AskH')return {__esModule:true,default:()=>null};
- if(id==='@/lib/pulseos'){const pulseExports={};runInNewContext(ts.transpileModule(readFileSync('src/lib/pulseos.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:pulseExports});return pulseExports;}
+ if(id==='@/lib/pulseos')return pulse;
+ if(id==='@/lib/auth/password')return password;
  if(id==='next/link')return {__esModule:true,default:(props)=>React.createElement('a',props)};
  if(id==='next/image')return {__esModule:true,default:(props)=>{const imageProps={...props};for(const key of ['priority','preload','fill'])delete imageProps[key];return React.createElement('img',imageProps);}};
  if(id.endsWith('.module.css'))return new Proxy({},{get:(_,key)=>String(key)});
@@ -24,6 +36,11 @@ for(const mode of ['signin','signup']){
  assert.ok(html.includes('HBG Pulse OS'));assert.ok(html.includes('/hbg-logo-premium.png'));
  assert.ok(!/System Uplink|Terminal Access|Register New Unit|Initialize Subsystem|Beacon Status/.test(html));
  assert.ok(html.includes('Email'));assert.ok(html.includes('Password'));
+ const passwordInput = html.match(/<input\b[^>]*\bid="password"[^>]*>/i)?.[0];
+ assert.ok(passwordInput, 'Password input is present');
+ const minimum = passwordInput.match(/\bminlength="(\d+)"/i)?.[1];
+ assert.equal(minimum, mode === 'signup' ? String(password.PASSWORD_MIN_LENGTH) : undefined);
+ assert.equal(html.includes(password.PASSWORD_RULE), mode === 'signup');
  assert.equal(html.includes('Full name'),mode==='signup',`Full name shown only when creating an account (${mode})`);
 }
 const profile={full_name:'Synthetic Visitor',email:'person@example.invalid',phone:'',address:'',member_type:'exploring',department_id:'',ministry_emails:false,partnership_invitations:false,reviewed_at:null};
