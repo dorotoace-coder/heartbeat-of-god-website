@@ -77,6 +77,19 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
   const [following, setFollowing] = useState<NextStep>(blankNext);
   const [outcomeNote, setOutcomeNote] = useState("");
   const [reason, setReason] = useState<HandoffReason | "">("");
+  const [receivers, setReceivers] = useState<{ account: string; label: string; destination: string }[] | null>(null);
+  const [recipient, setRecipient] = useState("");
+  const [permission, setPermission] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const referring = reason === "foundation_school" || reason === "department";
+  async function loadReceivers() {
+    setLoadFailed(false);
+    try {
+      const result = await supabase.rpc("newcomer_referral_options");
+      if (result.error) throw result.error;
+      setReceivers(result.data ?? []);
+    } catch { setLoadFailed(true); }
+  }
   const pending = useRef<{ id: string; signature: string } | null>(null);
   const ownerName = workers.find(worker => worker.user_id === plan.owner_id)?.full_name ?? (plan.owner_id ? "a team member" : null);
   const noResponse = noResponseReady(plan, now);
@@ -96,7 +109,7 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
         return;
       }
       pending.current = null; setNote(""); setOutcome(""); setHistory(null); setHistoryOpen(false);
-      setLogNext(blankNext()); setSetNext(blankNext()); setFollowing(blankNext()); setOutcomeNote(""); setReason("");
+      setLogNext(blankNext()); setSetNext(blankNext()); setFollowing(blankNext()); setOutcomeNote(""); setReason(""); setRecipient(""); setPermission(false);
       setMessage(done); onSaved(`${plan.full_name}: ${done}`);
     } catch { setMessage("Save unverified. Retry the same details before changing them."); }
     finally { setBusy(false); }
@@ -226,18 +239,35 @@ export default function NewcomerFollowupCard({ plan, workers, userId, lead, onSa
     </details>}
 
     {lead && plan.status === "next_step" && <details className="mt-1">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">Close as handed on</summary>
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-900">Refer or close follow-up</summary>
       <div className="grid gap-2 border-t border-pulse-100 pt-3 text-sm">
         <fieldset disabled={busy} className="grid gap-1">
-          <legend className="font-semibold">Where are they now?</legend>
+          <legend className="font-semibold">Choose the next step</legend>
           {(Object.keys(handoffLabels) as HandoffReason[]).map(value => <label key={value} className="flex min-h-11 items-center gap-2">
-            <input type="radio" name={`handoff-${plan.id}`} value={value} checked={reason === value} onChange={() => setReason(value)} />{handoffLabels[value]}</label>)}
+            <input type="radio" name={`handoff-${plan.id}`} value={value} checked={reason === value} onChange={() => {
+              setReason(value); setRecipient(""); setPermission(false);
+              if (!receivers && (value === "foundation_school" || value === "department")) void loadReceivers();
+            }} />{handoffLabels[value]}</label>)}
+          {referring && <>
+            <label>Receiving teacher or department leader<select className={field} value={recipient}
+              onChange={event => { setRecipient(event.target.value); setPermission(false); }}>
+              <option value="">Choose by name</option>
+              {receivers?.filter(r => r.destination === reason).map(r => <option value={r.account} key={r.account}>{r.label}</option>)}
+            </select></label>
+            {loadFailed && <button type="button" className={button} onClick={() => void loadReceivers()}>Retry loading recipients</button>}
+            {receivers && !receivers.some(r => r.destination === reason) && <p>No eligible recipient yet. Ask the pastor to check assignments.</p>}
+            <label className="flex min-h-11 items-center gap-2"><input type="checkbox" disabled={!recipient} checked={permission}
+              onChange={event => setPermission(event.target.checked)} />They agreed to share their name with this recipient for this referral.</label>
+            <p>Follow-up stays open until the recipient accepts in My next action. This does not enrol anyone.</p>
+          </>}
         </fieldset>
-        <label>Note (optional)<input className={field} value={note} maxLength={500} onChange={event => setNote(event.target.value)} disabled={busy} /></label>
-        <button type="button" className={button} disabled={busy || !reason} onClick={() => {
-          const payload = { p_followup: plan.id, p_reason: reason, p_note: note.trim() || null, p_version: plan.version };
-          void run("handon" + JSON.stringify(payload), id => supabase.rpc("newcomer_hand_on", { p_request: id, ...payload }), "Closed as handed on.");
-        }}>Close as handed on</button>
+        {referring ? <button type="button" className={button} disabled={busy || !permission || !recipient} onClick={() => {
+          const payload = { p_followup: plan.id, p_destination: reason, p_recipient: recipient, p_version: plan.version, p_permission: permission };
+          void run("refer" + JSON.stringify(payload), id => supabase.rpc("newcomer_refer", { p_request: id, ...payload }), "Referral awaiting acceptance.");
+        }}>Send referral</button> : <button type="button" className={button} disabled={busy || !reason} onClick={() => {
+          const payload = { p_followup: plan.id, p_reason: reason, p_note: null, p_version: plan.version };
+          void run("handon" + JSON.stringify(payload), id => supabase.rpc("newcomer_hand_on", { p_request: id, ...payload }), "Follow-up closed.");
+        }}>Close follow-up</button>}
       </div>
     </details>}
 

@@ -125,7 +125,7 @@ export function InquiriesView() {
                     )}
                     {inq.confidential && (
                       <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-800 text-white">
-                        <Lock size={10} /> Confidential
+                        <Lock size={10} /> Confidential · Lead Pastor only
                       </span>
                     )}
                     <span className="text-xs text-slate-400">
