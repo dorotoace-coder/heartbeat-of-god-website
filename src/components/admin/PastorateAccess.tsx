@@ -8,15 +8,18 @@ type Assignment = {
 };
 const input = "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white p-3";
 export default function PastorateAccess() {
+  const [welfare, setWelfare] = useState(false);
   const [lead, setLead] = useState(false);
   const [rows, setRows] = useState<Assignment[]>([]);
   const [message, setMessage] = useState("Loading pastoral roles…");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
-    const [permission, assignments] = await Promise.all([
+    const [permission, assignments, responsibility] = await Promise.all([
       supabase.rpc("pastorate_is_lead"),
       supabase.from("pastorate_assignments").select("*").order("display_name"),
+      supabase.rpc("my_welfare_role"),
     ]);
+    setWelfare(!responsibility.error && responsibility.data === true);
     if (permission.error || assignments.error) {
       setMessage("Pastoral roles could not load. Refresh or ask the Lead Pastor.");
       return;
@@ -63,6 +66,7 @@ export default function PastorateAccess() {
   }
   return <section className="rounded-2xl border border-pulse-100 bg-white p-6">
     <h2 className="text-xl font-semibold">{lead ? "Pastoral roles" : "My pastoral role"}</h2>
+    {welfare && <p className="mt-3 font-semibold text-pulse-900">Your additional responsibility is Welfare Pastor.</p>}
     <p role="status" className="my-3">{message}</p>
     {lead && <form onSubmit={assign} className="grid gap-4">
       <p className="text-sm text-slate-600">Use an existing Pulse OS login email. Saving the same account replaces its pastoral role. The role opens the pastor’s own assignment and the Sunday rehearsal guide. Enrol them in training separately.</p>
