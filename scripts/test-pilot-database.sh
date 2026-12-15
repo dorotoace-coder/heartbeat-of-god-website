@@ -32,3 +32,9 @@ original_hash=$(docker exec "$container" psql -XAt -U postgres -d "$database" -c
 restored_hash=$(docker exec "$container" psql -XAt -U postgres -d "$restored" -c "$fingerprint")
 test "$original_hash" = "$restored_hash"
 echo "PASS restored curriculum matches the original fixture"
+
+# Keep full-chain and independent access checks mandatory in the existing CI job.
+bash scripts/test-database-baseline.sh
+bash scripts/test-staff-guards.sh
+PG_CONTAINER="$container" bash scripts/test-inquiry-status.sh
+PG_CONTAINER="$container" bash scripts/test-program-directory.sh

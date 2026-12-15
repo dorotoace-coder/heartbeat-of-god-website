@@ -79,7 +79,7 @@ CREATE OR REPLACE FUNCTION public.prayer_wall_pray(entry_id UUID)
 RETURNS INTEGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   new_count INTEGER;
