@@ -37,7 +37,8 @@ When the welcome, call and visit are all complete, the plan is **not** closed. I
 
 - If no next step is set yet, *My next action* asks the follow-up person to set one, due by the end of that Lagos day.
 - When a next step is marked done with no new one after it, the follow-up is **complete**.
-- The Follow-Up Lead or Pastor can instead **Close as Handed on**, choosing where the person is now: *Joined Foundation School*, *Joined a department*, *Settled as member*, or *Moved away or not continuing*, with an optional note. Hand on is available only once the three checkpoints are complete, and only to the Lead or Pastor.
+- Under **Refer or close follow-up**, a Follow-Up Lead or Pastor can close a settled or discontinued plan. To refer someone, choose a different person who is a Foundation School teacher or a designated department leader. Check permission to share the name with that person for this referral.
+- The recipient accepts in **My next action**. Acceptance records the handoff without enrolling the newcomer. Until then, the plan remains open. If the recipient changes or permission is withdrawn, use **Check matches and pending referrals** to withdraw the referral.
 
 Closing as No response (below) clears any open next step; that flow is otherwise unchanged.
 
@@ -47,29 +48,31 @@ After **three call attempts**, with at least **72 hours** between the first of t
 
 ## Registered twice
 
-If a newcomer is entered again with the same phone number (last ten digits, so `+234 803…` and `0803…` match) or the same name and first-visit date, the new person record is linked to the existing plan and no second plan is created. The worker is told they were already registered. If the first intake had no permission and the second one does, the existing plan opens.
+A matching phone suffix or the same name and first visit date puts the intake on hold. A lead checks both identities before deciding. Linking leaves the original plan and its permission unchanged. A separate person gets their own plan and only gets tasks if they agreed. If unsure, leave the review pending. The general ministry request form does not start newcomer checkpoints.
 
 ## Privacy
 
-- Plans, checkpoints, next steps and the append-only history are readable only by the Pastor, Follow-Up Leads and the assigned follow-up person. Only they can set or finish a next step; only the Lead or Pastor can hand on. History rows cannot be edited or deleted.
+- The Pastor, Follow-Up Leads and the assigned follow-up person can read the plan and record next steps. The named referral recipient sees the name and destination only. History rows cannot be edited or deleted.
 - Attendance and Evangelism heads see counts only (open, overdue, unassigned, awaiting review).
 - The Pastor's *Needs attention* lists overdue checkpoints, overdue next steps and No response closures by name; the database returns names only to the Pastor and Follow-Up Leads.
 
 ## Database
+
+The identity and consent migration adds private intake receipts, review and referral records. It leaves earlier links intact. Review historical links separately before relying on previously inherited permission.
 
 Migration `supabase/migrations/20261211134700_newcomer_followup.sql` adds new tables (`followup_leads`, `newcomer_followups`, `newcomer_checkpoints`, `newcomer_registrations`, `newcomer_followup_events`), the helper schema `newcomer_private`, the RPCs `newcomer_intake`, `newcomer_assign`, `newcomer_record` (with an optional next step), `newcomer_set_next_step`, `newcomer_next_step_done`, `newcomer_hand_on`, `newcomer_close_no_response`, `newcomer_review`, `followup_lead_set`, `newcomer_followup_board`, `newcomer_attention`, `newcomer_followup_summary`, `newcomer_access`, the open next step and hand-on reason as columns on `newcomer_followups` (statuses `next_step` and `handed_on`), and one more Pulse Help topic (`newcomer-followup`) with every earlier help rule kept as it was. It changes no existing rows.
 
 ## Verification
 
 - `node --test tests/newcomer-followup/model.test.mjs`: due-date maths across the Lagos day, month and year; attempt versus contact; the no-response rule; duplicate matching; next-step due time and limits; My next action ordering of checkpoints and next steps.
-- `PGLITE_MODULE=… node --test tests/newcomer-followup/database.test.mjs`: the migration in an in-memory PostgreSQL with fictional accounts: three checkpoints, permission, duplicates, retries, append-only history, row privacy, No response and Lead review, attention list and anonymous denial; next step set with an attempt and on its own, replace with history, done (with and without a following step), overdue in Needs attention and counts, Handed on by the Lead only after the checkpoints, and denial for anyone who is not the follow-up person, a Lead or the Pastor.
+- The in-memory newcomer tests cover the original migration. Run `bash scripts/test-database-baseline.sh` with a disposable test container to check the current behaviour on both histories.
 - `scripts/test-newcomer-followup-browser.mjs`: fictional local build at 390px and 1280px, including next step in My next action, set with an attempt, change, mark done and Handed on.
 
 ## Rollout (needs Pastor approval)
 
 1. Apply the migration to the database.
 2. Give the Follow-Up Lead role to one or more follow-up team members.
-3. Merge and deploy the app. Until the migration is applied, the new screens stay hidden and intake of newcomers asks the worker to use *Member or returning visitor*.
+3. Release the app only after the migration is verified and approval is given.
 4. Add the Pulse Help guide below to the private help pack and import it.
 
 ## Pulse Help guide entry
@@ -91,6 +94,6 @@ For the private authoring pack (`guides-source.ts`), id `newcomer-followup`:
     "After three call attempts over about 72 hours with no answer, open No response? and close the plan. Your Follow-Up Lead reviews it."
   ],
   "confirmation": "The card shows the checkpoint as Done, or the attempt count goes up. History lists who recorded it and when.",
-  "recovery": "If a save was not confirmed, retry the same details before changing them. If the person was already registered, Pulse OS links them to the existing plan instead of starting another."
+  "recovery": "Retry an unconfirmed save with the same details. If a possible match appears, wait for the follow-up lead to check it."
 }
 ```

@@ -44,7 +44,7 @@ export const nextActionLabels: Record<NextAction, string> = {
   invite_foundation_school: "Invite to Foundation School", invite_department: "Invite to a department or prayer meeting", other: "Other",
 };
 export const handoffLabels: Record<HandoffReason, string> = {
-  foundation_school: "Joined Foundation School", department: "Joined a department", settled_member: "Settled as member",
+  foundation_school: "Foundation School", department: "Department", settled_member: "Settled as member",
   not_continuing: "Moved away or not continuing",
 };
 export const NEXT_DETAIL_MAX = 140;
@@ -214,7 +214,8 @@ export function wat(instant: string | Date) {
 }
 
 /** What the intake worker is told. Operational only: no owner names or notes. */
-export function intakeMessage(result: { outcome: "created" | "no_permission" | "duplicate"; status?: string | null; registered_on?: string | null }) {
+export function intakeMessage(result: { outcome: "created" | "no_permission" | "duplicate" | "review"; status?: string | null; registered_on?: string | null }) {
+  if (result.outcome === "review") return "Possible match. The follow-up lead will check the identity. No permission was transferred.";
   if (result.outcome === "no_permission") return "Person recorded. No contact permission, so no follow-up tasks were created.";
   if (result.outcome === "duplicate") return `Person recorded. They were already registered${result.registered_on ? ` on ${result.registered_on}` : ""}, so they stay on that follow-up plan${result.status === "no_permission" ? " (no contact permission yet)" : ""}. No second plan was created.`;
   return "Person recorded. Newcomer follow-up started: welcome message within 24 hours.";
@@ -229,6 +230,7 @@ const rejections: Record<string, string> = {
   HB056: "No response can be recorded after three call attempts over about 72 hours.",
   HB057: "There is no open next step. Refresh to see it.",
   HB058: "Choose a next step and a due date from today up to 90 days ahead.",
+  HB060: "A referral is pending. Wait for acceptance or ask the lead to withdraw it.",
   HB059: "A follow-up can be handed on once its three checkpoints are complete.",
   "42501": "Your account cannot change this follow-up.",
 };

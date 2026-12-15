@@ -14,17 +14,40 @@ do $$
 declare target uuid:=md5('case')::uuid; person uuid:=md5('person')::uuid; account uuid:=md5('member')::uuid;
 begin
  perform set_config('request.jwt.claim.sub',md5('coordinator')::uuid::text,true);
- begin
-  perform public.hm_review_invite(md5('claim')::uuid,true,null);
-  raise exception 'Missing confirmation accepted';
- exception when raise_exception then
-  if sqlerrm <> 'Identity review and valid claim required' then raise; end if;
- end;
+ for i in 1..3 loop
+  begin
+   if i=1 then perform public.hm_review_invite(md5('claim')::uuid,true);
+   else perform public.hm_review_invite(md5('claim')::uuid,true,case when i=2 then false end);
+   end if;
+   raise exception 'Missing confirmation accepted';
+  exception when raise_exception then
+   if sqlerrm <> 'Identity review and valid claim required' then raise; end if;
+  end;
+ end loop;
  perform public.hm_review_invite(md5('claim')::uuid,true,true);
  perform public.expect_denial(format('select public.hm_person_link_account(%L,%L,%L,null)',target,person,account));
+ perform public.expect_denial(format('select public.hm_person_link_account(%L,%L,%L,false)',target,person,account));
+ begin
+  perform public.hm_person_link_account(target,person,account);
+  raise exception 'Omitted confirmation accepted';
+ exception when undefined_function then null;
+ end;
  perform public.hm_person_link_account(target,person,account,true);
  perform public.expect_denial(format('select public.hm_person_reuse(%L,%L,%L,null)',target,target,person));
+ perform public.expect_denial(format('select public.hm_person_reuse(%L,%L,%L,false)',target,target,person));
+ begin
+  perform public.hm_person_reuse(target,target,person);
+  raise exception 'Omitted confirmation accepted';
+ exception when undefined_function then null;
+ end;
  perform public.expect_denial(format('select public.hm_person_link_member(%L,%L,%L,null)',target,person,account));
+ perform public.expect_denial(format('select public.hm_person_link_member(%L,%L,%L,false)',target,person,account));
+ begin
+  perform public.hm_person_link_member(target,person,account);
+  raise exception 'Omitted confirmation accepted';
+ exception when undefined_function then null;
+ end;
  perform public.hm_person_link_member(target,person,account,true);
+ perform public.hm_person_reuse(target,target,person,true);
 end $$;
 reset role;

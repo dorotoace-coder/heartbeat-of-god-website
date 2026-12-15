@@ -52,7 +52,7 @@ for state in clean legacy; do
       # Exercise the absent-feature path too, then install the optional script.
       cat supabase/migrations-pending/prayer_wall.sql
     fi
-    cat "$fixture/access.sql"
+    cat "$fixture/access.sql" "$fixture/consent.sql"
     # Re-running the bootstrap must not replace the versioned role helper
     # or restore the old read-all recording policy.
     if [[ "$state" == legacy ]]; then

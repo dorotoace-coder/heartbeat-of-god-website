@@ -121,7 +121,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
             <div><dt>{template.check}</dt><dd className="font-medium">{answer(report.answers.check)}</dd></div>
             {template.extra && report.answers.extra !== undefined && <div><dt>{template.extra}</dt><dd className="font-medium">{answer(report.answers.extra)}</dd></div>}
             {template.count && report.answers.count !== undefined && <div><dt>{template.count}</dt><dd className="font-medium">{report.answers.count}</dd></div>}
-            {report.answers.notes && <div><dt>{template.notes}</dt><dd className="whitespace-pre-wrap break-words">{report.answers.notes}</dd></div>}
+            {template.id !== "prayer" && report.answers.notes && <div><dt>{template.notes}</dt><dd className="whitespace-pre-wrap break-words">{report.answers.notes}</dd></div>}
           </dl>
         </details> : !service && (report.available ? <form onSubmit={event => submit(event, report)}>
           <fieldset disabled={busy} className="space-y-3">
@@ -132,7 +132,8 @@ export default function DepartmentServiceReports({ service }: { service?: string
               <option value="">Skip</option><option value="yes">Yes</option><option value="no">No</option>
             </select></label>}
             {template.count && <label className="block">{template.count}<input className={field} name="count" type="number" min="0" max="999999" step="1" /></label>}
-            <label className="block">{template.notes}<textarea className={field} name="notes" maxLength={400} rows={2} /></label>
+            <p className="text-sm">You, the duty pastor and the Lead Pastor can see this report.</p>
+            {template.id !== "prayer" && <label className="block">{template.notes}<textarea className={field} name="notes" maxLength={400} rows={2} /></label>}
             <p className="text-sm text-slate-600">Keep notes operational. Use your restricted workspace for personal, incident or financial details.</p>
             <button className={button}>Submit report</button>
           </fieldset>

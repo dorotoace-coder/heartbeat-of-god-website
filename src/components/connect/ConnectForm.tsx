@@ -203,7 +203,7 @@ export default function ConnectForm({ departments }: { departments: string[] }) 
       {isPrayer && (
         <label className="flex cursor-pointer items-start gap-3 text-sm text-muted">
           <input type="checkbox" checked={f.confidential} onChange={(e) => set({ confidential: e.target.checked })} className="mt-0.5 h-5 w-5 accent-plum" />
-          The team may contact me. Keep this confidential.
+          Keep this request in the Lead Pastor’s inbox. The Lead Pastor may contact me.
         </label>
       )}
 
@@ -211,6 +211,7 @@ export default function ConnectForm({ departments }: { departments: string[] }) 
         <label htmlFor="c-msg" className={lbl}>
           {isFirstTimer ? "Prayer need (optional)" : isDept ? "Tell us about yourself" : "Your message"}
         </label>
+        {isPrayer && <p className="mb-2 text-sm">{f.confidential ? "Only the Lead Pastor can read this in the inbox." : "Inbox staff can read this request."} Please leave out private counselling details.</p>}
         <textarea
           id="c-msg"
           required={!isFirstTimer}

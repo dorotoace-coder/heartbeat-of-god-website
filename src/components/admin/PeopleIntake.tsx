@@ -11,10 +11,10 @@ type PersonInput = {
 };
 type Summary = { open: number; overdue: number; unassigned: number; awaiting_review: number };
 
-export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
+export default function PeopleIntake({ onSaved, newcomerOnly = false }: { onSaved?: () => void; newcomerOnly?: boolean }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  const [newcomer, setNewcomer] = useState<Newcomer>("");
+  const [newcomer, setNewcomer] = useState<Newcomer>(newcomerOnly ? "first_timer" : "");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [revision, setRevision] = useState(0);
   const submission = useRef<{ id: string; signature: string; person: PersonInput } | null>(null);
@@ -56,11 +56,16 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
           p_kind: kind, p_permission: permission,
         });
         if (result.error) {
+          if (result.error.code === "23505") {
+            setRetryRequired(true);
+            setMessage("This registration conflicts with a previous save. Ask the follow-up lead to review it before trying again.");
+            return;
+          }
           if (!retryRequired && ["HB051", "23514", "23502", "22007", "42501", "PGRST301", "PGRST202"].includes(result.error.code)) {
             submission.current = null;
             setRetryRequired(false);
             setMessage(result.error.code === "42501" ? "Your account cannot save this person. Check your Attendance assignment."
-              : result.error.code === "PGRST202" ? "Newcomer follow-up is not switched on yet. Choose Member or regular attender to save this person."
+              : result.error.code === "PGRST202" ? "Newcomer follow-up is not switched on yet. Please try again later."
               : "Check the name, newcomer type and date, then save again.");
             return;
           }
@@ -82,7 +87,7 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
         }
       }
       form.reset();
-      setNewcomer("");
+      setNewcomer(newcomerOnly ? "first_timer" : "");
       submission.current = null;
       setRetryRequired(false);
       setMessage(done);
@@ -100,11 +105,11 @@ export default function PeopleIntake({ onSaved }: { onSaved?: () => void }) {
     <label>Social media contact (optional)<input className="block w-full rounded border p-2" name="social" /></label>
     <label>First visit, if known<input className="block rounded border p-2" name="first_visit" type="date" /></label>
     <label>Who is this?<select className="block min-h-11 w-full rounded border bg-white p-2" name="newcomer" value={newcomer} onChange={event => setNewcomer(event.target.value as Newcomer)}>
-      <option value="">Member or regular attender</option><option value="first_timer">Newcomer (first visit)</option><option value="new_convert">Newcomer (new convert)</option>
+      {!newcomerOnly && <option value="">Member or regular attender</option>}<option value="first_timer">Newcomer (first visit)</option><option value="new_convert">Newcomer (new convert)</option>
     </select></label>
     {newcomer && <div className="grid gap-2 rounded-xl bg-pulse-50 p-3 text-sm">
       <label className="flex min-h-11 items-center gap-2 font-semibold"><input name="permission" type="checkbox" /> They agreed to be contacted for follow-up (message, call and visit).</label>
-      <p className="text-slate-700">With permission, a follow-up worker gets three steps: a welcome message within 24 hours, a phone call within 36 hours and a visit or video call within 7 days. Without it, the person is saved with no follow-up tasks.</p>
+      <p className="text-slate-700">Possible matches wait for review. With permission, a follow-up worker gets three steps: a welcome message within 24 hours, a phone call within 36 hours and a visit or video call within 7 days. Without it, the person is saved with no follow-up tasks.</p>
     </div>}
     <label><input name="school" type="checkbox" /> Interested in Foundation School</label>
     </fieldset>

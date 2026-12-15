@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { workerActions, dutyLink } from '@/lib/preparation/model';
 import { usePreparationSnapshot } from './usePreparationSnapshot';
 import { button, dateLabel } from './preparationShared';
+import NewcomerReview from "./NewcomerReview";
 import NewcomerNextAction from './NewcomerNextAction';
 import { TIME_LABEL } from "@/lib/pulse/labels";
 import { serviceOtherPlaces } from "@/lib/pulse/time";
@@ -19,6 +20,7 @@ export default function MyNextAction() {
     </div>
     <p role="status" className="mt-3 text-sm">{message}</p>
     <NewcomerNextAction refreshKey={newcomerRefresh} />
+    <NewcomerReview refreshKey={newcomerRefresh} />
     {loading ? <p role="status">Loading your tasks…</p> : error ? <p role="alert">{error}</p> : next ? <div className="mt-3 space-y-3">
       <p className="text-sm text-slate-600">{next.plan.title} · {next.plan.service_date} · {next.plan.service_time.slice(0,5)} {TIME_LABEL}
         <span className="block text-xs text-slate-500">{serviceOtherPlaces(next.plan.service_date, next.plan.service_time)}</span></p>

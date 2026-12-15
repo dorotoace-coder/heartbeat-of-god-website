@@ -60,6 +60,9 @@ async function open(user, workspace, path, calls, { isLead = false } = {}, width
     if (endpoint === 'preparation_state') return reply({ actor: user, lead: false, finance: false, churches: [], expense_options: [], services: [], tasks: [] });
     if (endpoint === 'outreach_workers') return reply([{ user_id: lead, full_name: 'Fictional Lead' }, { user_id: owner, full_name: 'Fictional Follow-up Person' }]);
     if (endpoint === 'newcomer_followup_board') return reply(isLead ? plans() : plans().filter(p => p.owner_id === user));
+    if (endpoint === 'newcomer_referral_options') return reply([{ account: id(42), label: 'Teacher', destination: 'foundation_school' }]);
+    if (endpoint === 'newcomer_match_queue') return reply([{ id: id(43), name: 'Example', original: 'Earlier', reason: 'same_phone', permission: true }]);
+    if (endpoint === 'newcomer_referrals') return reply(isLead ? [] : [{ id: id(44), name: 'Example', destination: 'department' }]);
     if (endpoint === 'newcomer_access') return reply({ lead: isLead, pastoral: false });
     if (endpoint === 'newcomer_attention') return isLead ? reply(attention()) : reply({ code: '42501', message: 'denied' }, 403);
     if (endpoint === 'newcomer_followup_summary') return reply({ open: 3, overdue: 1, unassigned: 1, awaiting_review: 1, no_permission: 0 });
@@ -68,9 +71,9 @@ async function open(user, workspace, path, calls, { isLead = false } = {}, width
       { id: id(31), entry: 'attempt', step: 'welcome', outcome: 'message_sent', note: 'Fictional welcome text sent.', owner_id: null, actor_id: owner, occurred_at: hours(-3) },
       { id: id(30), entry: 'assigned', step: null, outcome: null, note: null, owner_id: owner, actor_id: lead, occurred_at: hours(-20) },
     ]);
-    if (['newcomer_record', 'newcomer_intake', 'newcomer_assign', 'newcomer_set_next_step', 'newcomer_next_step_done', 'newcomer_hand_on'].includes(endpoint)) {
+    if (['newcomer_record', 'newcomer_intake', 'newcomer_assign', 'newcomer_set_next_step', 'newcomer_next_step_done', 'newcomer_hand_on', 'newcomer_refer', 'newcomer_resolve_match', 'newcomer_answer_referral'].includes(endpoint)) {
       calls.push({ endpoint, body: req.postDataJSON() });
-      return reply(endpoint === 'newcomer_intake' ? { person_id: id(40), outcome: 'duplicate', status: 'open', registered_on: '2026-12-06' } : null);
+      return reply(endpoint === 'newcomer_intake' ? { person_id: id(40), outcome: 'review' } : null);
     }
     if (req.method() === 'HEAD') return route.fulfill({ status: 200, headers: { 'content-range': '*/0' }, body: '' });
     return reply([]);
@@ -88,6 +91,10 @@ try {
     await view.page.getByRole('heading', { name: 'Invite to Foundation School · Eze Pretend' }).waitFor();
     assert.ok(await view.page.getByText('Overdue · was due').isVisible());
     assert.ok(await view.page.getByText('3 more newcomer actions assigned to you.').isVisible());
+    await view.page.getByText(/Referrals for you/).click();
+    await view.page.getByRole('button', { name: 'Accept referral' }).click();
+    await view.page.getByText(/Referral accepted/).waitFor();
+    assert.equal(calls.at(-1).body.p_action, 'accepted');
     assert.equal(await view.page.getByRole('link', { name: 'Open my follow-ups' }).getAttribute('href'), '/admin?view=followup&assigned=mine');
     await view.page.screenshot({ path: `${out}/my-next-action-nextstep-${width}.png`, fullPage: true });
     await view.close();
@@ -98,7 +105,7 @@ try {
     const own = view.page.getByRole('article', { name: 'Newcomer Eze Pretend' });
     await own.waitFor();
     assert.ok(await own.getByText('Mark next step done').isVisible());
-    assert.equal(await own.getByText('Close as handed on').count(), 0, 'only the Lead or Pastor hands on');
+    assert.equal(await own.getByText('Refer or close follow-up').count(), 0, 'only the Lead or Pastor hands on');
     await own.getByText('Mark next step done').click();
     await own.getByRole('button', { name: 'Mark done' }).click();
     await own.getByText('Write what happened.').waitFor();
@@ -154,16 +161,24 @@ try {
     assert.equal(calls.at(-1).endpoint, 'newcomer_set_next_step');
     assert.equal(calls.at(-1).body.p_action, 'other');
     assert.equal(calls.at(-1).body.p_detail, 'Bring a Bible to the next visit');
-    // The Lead closes a plan past its checkpoints as Handed on.
-    await eze.locator('summary', { hasText: 'Close as handed on' }).click();
-    assert.ok(await eze.getByRole('button', { name: 'Close as handed on' }).isDisabled());
-    await eze.getByLabel('Joined Foundation School').check();
-    await eze.screenshot({ path: `${out}/lead-handon-nextstep-${width}.png` });
-    await eze.getByRole('button', { name: 'Close as handed on' }).click();
-    await page.getByText('Eze Pretend: Closed as handed on.').waitFor();
-    assert.equal(calls.at(-1).endpoint, 'newcomer_hand_on');
-    assert.equal(calls.at(-1).body.p_reason, 'foundation_school');
+    await eze.locator('summary', { hasText: 'Refer or close follow-up' }).click();
+    await eze.getByLabel('Foundation School', { exact: true }).check();
+    await eze.getByLabel(/Receiving teacher/).selectOption(id(42));
+    const send = eze.getByRole('button', { name: 'Send referral' });
+    assert.ok(await send.isDisabled());
+    await eze.getByLabel(/agreed to share their name/).check();
+    await send.click();
+    await page.getByText(/Referral awaiting acceptance/).waitFor();
+    assert.equal(calls.at(-1).endpoint, 'newcomer_refer');
+    assert.equal(calls.at(-1).body.p_destination, 'foundation_school');
+    assert.equal(calls.at(-1).body.p_permission, true);
     assert.equal(calls.at(-1).body.p_version, 9);
+    await page.getByText(/Check matches and pending referrals/).click();
+    await page.getByLabel('Decision').selectOption('different');
+    await page.getByLabel('I verified both identities.').check();
+    await page.getByRole('button', { name: 'Save decision' }).click();
+    await page.getByText(/Kept the new registration separate/).waitFor();
+    assert.equal(calls.at(-1).endpoint, 'newcomer_resolve_match');
     await card.getByText('Log an attempt or contact').click();
     await card.getByRole('combobox', { name: /^Checkpoint/ }).selectOption('call');
     assert.equal(await card.getByLabel('Reply received').count(), 0, 'a reply does not complete the phone call');
@@ -178,7 +193,7 @@ try {
     assert.equal(await page.getByRole('article', { name: 'Newcomer Dami Fiction' }).count(), 0);
     await view.close();
 
-    // Intake: newcomer type and permission appear only when needed; a second registration is linked.
+    // Intake: newcomer type and permission appear only when needed; a possible match waits for review.
     calls = [];
     view = await open(intakeWorker, 'attendance', '/admin?view=attendance', calls, {}, width);
     await view.page.getByText('Add a person', { exact: true }).click();
@@ -187,7 +202,7 @@ try {
     await view.page.getByLabel('Who is this?').selectOption('first_timer');
     await view.page.getByText('They agreed to be contacted for follow-up').click();
     await view.page.getByRole('button', { name: 'Save person', exact: true }).click();
-    await view.page.getByText(/already registered on 2026-12-06/).waitFor();
+    await view.page.getByText(/Possible match\. The follow-up lead/).waitFor();
     assert.equal(calls[0].body.p_kind, 'first_timer');
     assert.equal(calls[0].body.p_permission, true);
     await view.page.screenshot({ path: `${out}/intake-duplicate-nextstep-${width}.png`, fullPage: true });

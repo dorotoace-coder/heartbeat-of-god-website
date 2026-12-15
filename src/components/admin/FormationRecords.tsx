@@ -5,7 +5,7 @@ import type { LearnerRow } from "@/lib/training/content";
 import { displayLabel, reviewOutcomeLabels } from "@/lib/pulse/labels";
 
 type Placement = { id: string; learner_id: string; stage: string; assignment: string; review_on: string; mentor_id: string; supervisor_id: string };
-type Note = { id: string; placement_id: string; feedback?: string; next_step?: string; outcome?: string; created_at: string };
+type Note = { id: string; placement_id: string; feedback?: string; learner_visible?: boolean; next_step?: string; outcome?: string; created_at: string };
 const field = "mt-1 min-h-11 w-full rounded-xl border border-pulse-200 bg-white p-3";
 export default function FormationRecords({ learners, isPastor, canApprove, userId }: { learners: LearnerRow[]; isPastor: boolean; canApprove: boolean; userId: string }) {
   const [placements, setPlacements] = useState<Placement[]>([]);
@@ -64,15 +64,15 @@ export default function FormationRecords({ learners, isPastor, canApprove, userI
     {placements.map(p => <article key={p.id} className="mt-6 border-t pt-5">
       <h3 className="font-semibold">{learners.find(l => l.id === p.learner_id)?.display_name ?? "Assigned learner"} · {p.stage}</h3>
       <p className="mt-2">{p.assignment}</p><p className="text-sm text-slate-600">Review due {p.review_on}</p>
-      {notes.filter(n => n.placement_id === p.id).map(n => <p key={n.id} className="mt-3">{n.feedback}</p>)}
+      {notes.filter(n => n.placement_id === p.id).map(n => <p key={n.id} className="mt-3">{n.learner_visible ? "Shared feedback" : "Restricted observation"} · {n.feedback}</p>)}
       {reviews.filter(r => r.placement_id === p.id).map(r => <p key={r.id} className="mt-3 font-medium">{displayLabel(r.outcome, reviewOutcomeLabels)} · {r.next_step}</p>)}
-      {(isPastor || p.mentor_id === userId || p.supervisor_id === userId) && <form className="mt-4" onSubmit={e => { const f = new FormData(e.currentTarget); void save(e, "training_observations", { placement_id: p.id, feedback: f.get("feedback") }); }}>
-        <label>Observed service and feedback<textarea name="feedback" minLength={5} maxLength={2000} required className={field}/></label>
+      {(isPastor || p.mentor_id === userId || p.supervisor_id === userId) && <form className="mt-4" onSubmit={e => { const f = new FormData(e.currentTarget); void save(e, "training_observations", { placement_id: p.id, feedback: f.get("feedback"), learner_visible: true }); }}>
+        <label>Feedback for the learner, mentor, supervisor and pastoral staff. Keep private care details out.<textarea name="feedback" minLength={5} maxLength={2000} required className={field}/></label>
         <button disabled={busy} className="min-h-11 rounded-xl border p-3">Save observation</button>
       </form>}
       {canApprove && <form className="mt-4" onSubmit={e => { const f = new FormData(e.currentTarget); void save(e, "training_formation_reviews", { placement_id: p.id, outcome: f.get("outcome"), next_step: f.get("next_step") }); }}>
-        <label>Pastoral review<select name="outcome" className={field}><option value="continue">Continue training</option><option value="further_preparation">Further preparation</option><option value="ready_for_consideration">Ready for pastoral consideration</option></select></label>
-        <label>Agreed next step<textarea name="next_step" minLength={5} maxLength={2000} required className={field}/></label>
+        <label>Pastoral review · Lead Pastor only<select name="outcome" className={field}><option value="continue">Continue training</option><option value="further_preparation">Further preparation</option><option value="ready_for_consideration">Ready for pastoral consideration</option></select></label>
+        <label>Private next step. Share learner feedback separately.<textarea name="next_step" minLength={5} maxLength={2000} required className={field}/></label>
         <button disabled={busy} className="min-h-11 rounded-xl border p-3">Record pastoral review</button>
       </form>}
     </article>)}

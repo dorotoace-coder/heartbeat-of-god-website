@@ -7,6 +7,8 @@ import { boardLanes, filterFollowups, followupLane, ministryToday, type Followup
 import { linkRejection } from "@/lib/followup/directory";
 import OutreachFollowupCard, { type OutreachFollowup, type OutreachWorker } from "./OutreachFollowupCard";
 import NewcomerFollowupCard from "./NewcomerFollowupCard";
+import NewcomerReview from "./NewcomerReview";
+import PeopleIntake from "./PeopleIntake";
 import NewcomerAttention from "./NewcomerAttention";
 import FollowupLeadRole from "./FollowupLeadRole";
 import { isActive, ministryDate, planDueAt, type NewcomerPlan } from "@/lib/followup/newcomer";
@@ -84,7 +86,7 @@ export default function FollowupBoard() {
     const data = new FormData(form);
     const payload = {
       p_name: String(data.get("name") ?? "").trim(), p_phone: String(data.get("phone") ?? "").trim() || null,
-      p_kind: String(data.get("kind")), p_due: String(data.get("due")),
+      p_kind: "ministry", p_due: String(data.get("due")),
       p_worker: pastor ? String(data.get("worker") ?? "") || null : userId,
       p_permission: data.has("permission"),
       ...(selected?.contact.importKey ? { p_directory_key: selected.contact.importKey } : {}),
@@ -131,18 +133,23 @@ export default function FollowupBoard() {
       <h1 className="font-serif text-3xl">Follow-up</h1>
       <p className="mt-2 text-sm text-pulse-100">See who needs a conversation, who is responsible, and the next contact date.</p>
     </header>
+    {lead && !error && <NewcomerReview outgoing refreshKey={revision} onSaved={refresh} />}
+    {pastor ? <details className="rounded-2xl border bg-white p-4">
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold">Register a newcomer</summary>
+      <PeopleIntake newcomerOnly onSaved={refresh} />
+    </details> : <p>For a new visitor, ask Attendance to register a newcomer.</p>}
     {lead && <NewcomerAttention compact refreshKey={revision} />}
     {pastor && <FollowupLeadRole workers={workers} />}
     {pastor && <ProgramDirectory onChoose={chooseContact} refreshKey={revision} />}
     <form id="followup-create" key={selected ? `selection-${selected.selection}` : "blank"} onSubmit={create} className="rounded-2xl border border-pulse-100 bg-white p-5">
       <fieldset disabled={saving || loading || !!error} className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">Add a follow-up</legend>
+        <legend className="mb-3 text-lg font-semibold">General ministry follow-up</legend>
         {selected?.contact.importKey && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pulse-50 p-3 text-sm sm:col-span-2">
           <p>Linked to a program directory contact. Remove the link to change the name.</p>
           <button type="button" onClick={() => chooseContact({ ...selected.contact, importKey: null })} className="min-h-11 rounded-lg border border-pulse-200 bg-white px-4">Remove link</button>
         </div>}
         <label>Full name<input name="name" defaultValue={selected?.contact.name ?? ""} readOnly={!!selected?.contact.importKey} className={`${field} read-only:bg-slate-100`} required maxLength={160} /></label>
-        <label>Reason<select name="kind" className={field}><option value="visitor">Newcomer</option><option value="ministry">Ministry interest</option></select></label>
+        <p className="self-center text-sm">For a ministry request only. New visitors need newcomer registration.</p>
         <label>Phone (optional)<input name="phone" defaultValue={selected?.contact.phone ?? ""} type="tel" maxLength={80} className={field} /></label>
         <label>Next contact date<input name="due" type="date" min={today} required className={field} /></label>
         {pastor && <label>Follow-up worker<select name="worker" className={field}><option value="">Unassigned</option>{workers.map(worker => <option key={worker.user_id} value={worker.user_id}>{worker.full_name}</option>)}</select></label>}
@@ -153,7 +160,7 @@ export default function FollowupBoard() {
     </form>
     <div className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-3">
       <label>Find a person<input type="search" value={search} onChange={event => setSearch(event.target.value)} className={field} /></label>
-      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Newcomers (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option><option value="absentee">Member absences</option></select></label>
+      <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Visitors (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option><option value="absentee">Member absences</option></select></label>
       <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
       <p className="text-sm text-slate-600 sm:col-span-3">Dates are {TIME_LABEL}. You see only records you can access: up to 500 open and 100 recently closed per source. Search and counts cover these only.</p>
       <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
