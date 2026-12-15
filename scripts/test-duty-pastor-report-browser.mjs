@@ -14,6 +14,7 @@ try {
     let absence = null;
     const departmentCatalog = [{ id: "media", name: "Media & Creative", check: "Did the stream run successfully?", count: "Live views", notes: "Equipment notes" }];
     let departmentReport = null;
+    let recurringReporter = null;
     async function open(lead, path, reporter = false) {
       const context = await browser.newContext({ viewport: { width, height: 950 }, reducedMotion: "reduce" });
       const user = { id: lead ? "fictional-lead" : reporter ? "fictional-reporter" : "fictional-pastor", email: "fictional@example.test", role: "authenticated" };
@@ -48,6 +49,14 @@ try {
             return reply(null);
           }
           case "department_service_reports": return reply({ lead, catalog: departmentCatalog, reports: departmentReport ? [departmentReport] : [] });
+          case "department_report_schedule": return reply(lead ? { events: [{ id: "weekly", name: "Fictional weekly service" }],
+            catalog: departmentCatalog, rules: recurringReporter ? [recurringReporter] : [] } : null);
+          case "save_department_report_rule": {
+            const args = route.request().postDataJSON();
+            assert.deepEqual([args.p_event, args.p_department, args.p_email], ["weekly", "media", "reporter@example.test"]);
+            recurringReporter = { event: "weekly", name: "Fictional weekly service", department: "media", reporter: "Fictional reporter", active: true };
+            return reply(null);
+          }
           case "save_department_service_report": {
             const args = route.request().postDataJSON();
             if (args.p_action === "assign") {
@@ -131,6 +140,15 @@ try {
     await expect(session.page.getByText("Report marked reviewed.")).toBeVisible();
     assert.equal(await session.page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await session.context.close();
+    session = await open(true, "/admin?view=department-reports");
+    await session.page.getByText("Set up recurring department reports", { exact: true }).click();
+    await session.page.locator('select[name="event"]').selectOption("weekly");
+    await session.page.locator('select[name="department"]').selectOption("media");
+    await session.page.getByLabel("Reporter’s Pulse OS login email").fill("reporter@example.test");
+    await session.page.getByRole("button", { name: "Save recurring reporter" }).click();
+    await expect(session.page.getByText("Fictional weekly service · Media & Creative · Fictional reporter")).toBeVisible();
+    await session.context.close();
+
     session = await open(true, "/admin?view=pastor");
     await expect(session.page.getByText("Two missed Sundays in a row")).toBeVisible();
     await expect(session.page.getByRole("link", { name: "Open absentee follow-up" })).toHaveAttribute("href", "/admin?view=followup&source=absentee");

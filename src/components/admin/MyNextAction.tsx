@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 import { workerActions, dutyLink } from '@/lib/preparation/model';
 import { usePreparationSnapshot } from './usePreparationSnapshot';
 import { button, dateLabel } from './preparationShared';
@@ -12,6 +13,19 @@ import { serviceOtherPlaces } from "@/lib/pulse/time";
 export default function MyNextAction() {
   const {state,loading,busy,error,message,refresh,respond} = usePreparationSnapshot();
   const [newcomerRefresh, setNewcomerRefresh] = useState(0);
+  const [reportsDue, setReportsDue] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    async function loadReports() {
+      const { data, error } = await supabase.rpc('department_service_reports');
+      if (active && !error && Array.isArray(data?.reports)) {
+        setReportsDue(data.reports.filter((report: { available: boolean; submitted: string | null }) => report.available && !report.submitted).length);
+      }
+    }
+    void loadReports();
+    const timer = window.setInterval(() => void loadReports(), 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [newcomerRefresh]);
   const actions = state ? workerActions(state) : [], next = actions[0];
   return <section aria-labelledby="my-action-heading" className="min-w-0 rounded-3xl border border-pulse-100 bg-white p-5 text-slate-950 shadow-sm sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -35,7 +49,7 @@ export default function MyNextAction() {
       {actions.length > 1 && <p className="text-sm text-slate-600">{actions.length - 1} more {actions.length === 2 ? 'duty' : 'duties'}. See Service preparation.</p>}
     </div> : !error && !loading ? <p className="mt-3">No service tasks need action from you right now.</p> : null}
     <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-pulse-900">
-      <Link href="/admin?view=department-reports" className="inline-flex min-h-11 items-center underline">My department reports</Link>
+      <Link href="/admin?view=department-reports" className="inline-flex min-h-11 items-center underline">{reportsDue ? `My department reports (${reportsDue} to submit)` : 'My department reports'}</Link>
       <Link href="/admin?view=absences" className="inline-flex min-h-11 items-center underline">I can’t make it</Link>
       <Link href="/admin?view=preparation" className="inline-flex min-h-11 items-center underline">All my service duties</Link>
       <Link href="/admin?view=training" className="inline-flex min-h-11 items-center underline">My assigned training</Link>

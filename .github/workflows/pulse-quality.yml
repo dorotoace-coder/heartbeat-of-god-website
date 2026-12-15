@@ -73,3 +73,6 @@ jobs:
       - run: bash scripts/test-department-service-reports.sh
         env:
           PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+      - run: bash scripts/test-recurring-department-reports.sh
+        env:
+          PULSE_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
