@@ -333,9 +333,9 @@ export default function PrivateMediaVault() {
 
   if (allowed === null) return <p role="status">Opening private files…</p>;
   if (!allowed) return <p>Private files are for the media team only.</p>;
-  const tabs = <nav aria-label="Media sections" className="flex flex-wrap gap-3"><button type="button" aria-pressed={section === "files"} onClick={() => setSection("files")} className="min-h-11 rounded-lg border px-4">Private files</button><button type="button" aria-pressed={section === "recordings"} onClick={() => setSection("recordings")} className="min-h-11 rounded-lg border px-4">Sermons</button></nav>;
-  if (section === "recordings") return <div className="space-y-5">{tabs}<AdminContext.Provider value={{role: role === "pastor" ? "pastor" : "manager"}}><MediaView /></AdminContext.Provider></div>;
-  return <section className="space-y-5 rounded-2xl bg-white p-6 text-slate-900">{tabs}
+  const tabs = <nav aria-label="Media sections" className="flex flex-wrap gap-3"><button data-h-step="Private files stay with the team. After uploading, use Caption and review beside the file to prepare it for review." type="button" aria-pressed={section === "files"} onClick={() => setSection("files")} className="min-h-11 rounded-lg border px-4">Private files</button><button data-h-step="For a website video, open Sermons and choose Add recording. Enter a title and video link, then save a draft for pastoral review." type="button" aria-pressed={section === "recordings"} onClick={() => setSection("recordings")} className="min-h-11 rounded-lg border px-4">Sermons</button></nav>;
+  if (section === "recordings") return <div data-h-tutorial="Media" className="space-y-5">{tabs}<AdminContext.Provider value={{role: role === "pastor" ? "pastor" : "manager"}}><MediaView /></AdminContext.Provider></div>;
+  return <section data-h-tutorial="Media" className="space-y-5 rounded-2xl bg-white p-6 text-slate-900">{tabs}
     <div className="flex min-w-0 items-center gap-1">
       <h2 className="text-2xl font-semibold">Private files</h2>
       <PulseHint label="Private files">Upload a file here for the team. Uploading it does not put it on the public website.</PulseHint>
@@ -345,7 +345,7 @@ export default function PrivateMediaVault() {
       <label className="grid min-w-0 gap-2">Image, video or audio
         <input data-h-task="upload" data-h-step="Choose an image, audio file or video up to 50 MB. Use Large videos for bigger files." className="max-w-full" name="asset" type="file" accept="image/*,video/*,audio/*" required />
       </label>
-      <button data-h-step="Check your file, then upload it. Wait for confirmation before leaving." disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-2 text-white">{busy ? "Uploading…" : status.startsWith("Upload paused") ? "Retry upload" : "Upload file"}</button>
+      <button data-h-step="Check your file, then upload it. Wait for confirmation. If interrupted, check the list before retrying with the same file." disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-2 text-white">{busy ? "Uploading…" : status.startsWith("Upload paused") ? "Retry upload" : "Upload file"}</button>
     </form>
     {uploadProgress !== null && <progress className="w-full accent-pulse-900" max={100} value={uploadProgress} aria-label="Media upload progress">{uploadProgress}%</progress>}
     <p role="status">{status}</p>
@@ -364,7 +364,7 @@ export default function PrivateMediaVault() {
     </div>
 
     <details className="space-y-4 border-t pt-5">
-      <summary className="min-h-11 cursor-pointer font-semibold">Large videos · over 50 MB</summary>
+      <summary data-h-step="For videos over 50 MB, upload to the shared Drive folder first. Paste the link here, add a title and choose its intended use." className="min-h-11 cursor-pointer font-semibold">Large videos · over 50 MB</summary>
       <p className="text-sm text-slate-600">For raw videos over 50 MB. Upload the video to the shared Google Drive folder, then use Share, Copy link and paste it here. Only people the folder is shared with can open it. Move originals to the archive drive once edited.</p>
       <form onSubmit={addLink} className="grid gap-3 rounded-xl bg-pulse-50 p-3">
         <label className="grid gap-1">Google Drive link<input className="w-full rounded-lg border bg-white p-2" name="url" type="url" inputMode="url" maxLength={500} placeholder="https://drive.google.com/file/d/…" required /></label>

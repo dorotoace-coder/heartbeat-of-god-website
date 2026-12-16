@@ -2,13 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { pageHelp } from "@/lib/help/context";
-import HWalkthrough, { visibleSteps } from "./HWalkthrough";
+import HWalkthrough, { departmentFor, visibleSteps } from "./HWalkthrough";
 import HBible from "./HBible";
 import { assistance, type HelpReason } from "@/lib/help/proactive";
 import { helpAnswer, signInGuide } from "@/lib/help/self-service";
 import { useGuides } from "@/lib/help/useGuides";
 
-function HelpPanel({ topic, publicOnly, close, walk, point, initial = "" }: { topic?: string; publicOnly: boolean; close: () => void; walk?: () => void; point?: (target: HTMLElement) => void; initial?: string }) {
+function HelpPanel({ topic, publicOnly, close, walk, resume, point, initial = "" }: { topic?: string; publicOnly: boolean; close: () => void; walk?: () => void; resume: HTMLElement | null; point?: (target: HTMLElement) => void; initial?: string }) {
   const { guides, state, retry } = useGuides(!publicOnly);
   const [question, setQuestion] = useState(initial);
   const [asked, setAsked] = useState(initial);
@@ -33,6 +33,9 @@ function HelpPanel({ topic, publicOnly, close, walk, point, initial = "" }: { to
       window.removeEventListener("resize", refresh);
     };
   }, [point]);
+  const first = steps.find(step => departmentFor(step));
+  const department = departmentFor(first);
+  const paused = first && resume && steps.includes(resume) && departmentFor(resume) === department;
   const { suggestions, match } = pageHelp(steps.map(el => el.dataset.hTask ?? ""), asked);
   const target = match && steps.find(el => el.dataset.hTask === match.key);
   function ask(value: string) {
@@ -53,7 +56,12 @@ function HelpPanel({ topic, publicOnly, close, walk, point, initial = "" }: { to
     className="mb-2 max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto rounded-2xl border border-pulse-100 bg-white/95 p-5 backdrop-blur-xl text-left text-slate-950 shadow-xl">
     <header className="flex items-center justify-between"><h2 className="text-xl font-semibold">Ask H</h2>
       <button type="button" onClick={close} className="min-h-11 px-2 underline">Close</button></header>
-    {walk && <button type="button" onClick={walk} className="mb-3 min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold">Show me around this page</button>}
+    {first && point ? <div className="mb-3">
+      <button type="button" className="min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold" onClick={() => point(paused ? resume : first)}>
+        {paused ? "Resume" : "Start"} {department} tutorial
+      </button>
+      <p className="mt-1 text-sm">Use Next to look around. You don’t need to enter or save anything.</p>
+    </div> : walk && <button type="button" onClick={walk} className="mb-3 min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold">Show me around this page</button>}
     <p className="text-sm">What do you want to do? Leave out names and phone numbers.</p>
     <form onSubmit={e => { e.preventDefault(); ask(question); }} className="my-3 flex gap-2">
       <input ref={input} aria-label="Your question for H" required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-base" />
@@ -70,8 +78,8 @@ function HelpPanel({ topic, publicOnly, close, walk, point, initial = "" }: { to
 
 const tourPrompts: Record<string,string> = {
   treasury: "Would you like a tour of collections and deposits?",
-  attendance: "Would you like help recording a headcount?",
-  media: "Would you like help finding your upload tools?",
+  attendance: "Would you like a tour of service attendance?",
+  media: "Would you like a tour of Media?",
   school: "Would you like a Foundation School tour?",
   training: "Would you like help finding your lessons?",
   leadership: "Would you like help assigning a role?",
@@ -103,11 +111,15 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
     return () => window.removeEventListener("pulse-help", offer);
   }, [topic, publicOnly]);
   const [tour,setTour] = useState<HTMLElement | null>(null);
+  const [resume,setResume] = useState<HTMLElement | null>(null);
   const [available,setAvailable] = useState(false);
   useEffect(() => {
     if (publicOnly || !launcher) return;
     const timer = window.setTimeout(() => {
-      if (visibleSteps().length < 2) return;
+      const steps = visibleSteps();
+      if (steps.length < 2) return;
+      if (["media", "attendance", "treasury"].includes(topic ?? "") &&
+          !steps.some(step => departmentFor(step)?.toLowerCase() === topic)) return;
       const key = "pulse-welcome-tour:" + topic;
       try {
         if (sessionStorage.getItem(key)) return;
@@ -128,9 +140,12 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
     setNudge(null);
     setOfferTour(false);
     setOpen(false);
-    setTour(target ?? visibleSteps()[0] ?? null);
+    const steps = visibleSteps();
+    const first = steps.find(step => departmentFor(step)) ?? steps[0];
+    setTour(target && !steps.includes(target) ? null : target ?? first ?? null);
   }
-  function stop() {
+  function stop(step?: HTMLElement) {
+    setResume(departmentFor(step) && step ? step : null);
     setTour(null);
     requestAnimationFrame(() => button.current?.focus({preventScroll:true}));
   }
@@ -147,7 +162,7 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
       <button type="button" onClick={()=>setOfferTour(false)} className="min-h-11 px-3 underline">Maybe later</button>
     </div>}
     {slot ? createPortal(invitation, slot) : invitation}
-    {open && <HelpPanel point={publicOnly ? undefined : begin} walk={available ? () => begin() : undefined} initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
+    {open && <HelpPanel resume={resume} point={publicOnly ? undefined : begin} walk={available ? () => begin() : undefined} initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
     {launcher && <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
       onClick={() => {setInitial("");setNudge(null);setAvailable(!publicOnly && visibleSteps().length > 1);setOfferTour(false);setOpen(!open);}} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
   </aside>;

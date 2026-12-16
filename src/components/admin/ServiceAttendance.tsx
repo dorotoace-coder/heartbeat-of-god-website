@@ -92,14 +92,16 @@ export default function ServiceAttendance() {
   const input = "w-full rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-slate-950";
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6 text-slate-950">
+    <section data-h-tutorial={access ? "Attendance" : undefined} className="mx-auto max-w-3xl space-y-6 text-slate-950">
       <header className="rounded-2xl bg-pulse-900 p-6 text-white sm:p-8">
         <p className="text-sm font-semibold text-pulse-gold">{workspaceBrand.location} · {TIME_LABEL}</p>
         <div className="flex min-w-0 items-center gap-1">
           <h1 className="mt-2 text-3xl font-bold">Service attendance</h1>
-          <PulseHint label="Service attendance">Choose the service and count each person once. Check the total before saving.</PulseHint>
+          <PulseHint label="Service attendance">{canSubmit
+            ? "Choose the service and count each person once. Check the total before saving."
+            : "Review saved counts under Recent headcounts. First timers are already included in the total."}</PulseHint>
         </div>
-        <p className="mt-2 text-white/90">Record one headcount per service.</p>
+        <p className="mt-2 text-white/90">{canSubmit ? "Record one headcount per service." : "Review attendance by service."}</p>
       </header>
       {access === false && error && <p role="alert">{error} <button type="button" className="underline" onClick={() => { setError(""); setAccess(null); setAccessAttempt(n => n + 1); }}>Try again</button></p>}
       {access === null && <p role="status">Checking attendance access…</p>}
@@ -107,14 +109,14 @@ export default function ServiceAttendance() {
       {canSubmit && (
         <form onSubmit={save} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
           <fieldset disabled={saving} className="grid grid-cols-2 gap-4">
-            <legend className="mb-4 text-lg font-bold">Service details and headcount</legend>
+            <legend data-h-step="Start by finding the service. A saved headcount belongs to one service only." className="mb-4 text-lg font-bold">Service details and headcount</legend>
             <ServiceSelector key={calendarVersion} headcount label="Which service are you recording?" value={service} onChange={next => {
               if (message) setCounts({ men: 0, women: 0, children: 0, first_timers: 0 });
               setService(next); setMessage(""); setError("");
             }} />
             {fields.map(([key, label]) => (
               <label key={key} className="text-sm font-semibold">{label}
-                <input data-h-task="count" data-h-step="Enter men, women and children. Include newcomers in those counts and record first timers separately." className={input} type="number" inputMode="numeric" min="0" max="100000" required
+                <input data-h-task="count" data-h-step="Enter men, women and children. Include newcomers in those counts and record first timers separately. Compare the total, then use Save headcount once." className={input} type="number" inputMode="numeric" min="0" max="100000" required
                   disabled={!service || service.recorded} placeholder={service?.recorded ? "See recent headcounts below" : undefined}
                   value={service?.recorded ? "" : counts[key]} onChange={(event) => setCounts({ ...counts, [key]: Number(event.target.value) })} />
               </label>
@@ -131,7 +133,9 @@ export default function ServiceAttendance() {
           <p role="status" aria-live="polite">{message}</p>
         </form>
       )}
-      {access && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Recent headcounts</summary><AttendanceReports version={reportsVersion} canCorrect={canCorrect} /></details>}
+      {access && <details className="rounded-xl border bg-white p-4"><summary data-h-step={canCorrect
+        ? "Open Recent headcounts to check the saved total. Correct a counting error or use Move to another service if the date was wrong."
+        : "Open Recent headcounts to check the date and total. Ask your leader for a correction if needed. Never enter the same count twice."} className="min-h-11 cursor-pointer font-semibold">Recent headcounts</summary><AttendanceReports version={reportsVersion} canCorrect={canCorrect} /></details>}
     </section>
   );
 }
