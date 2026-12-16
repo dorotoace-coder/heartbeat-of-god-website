@@ -59,10 +59,10 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
   ['reportReview','media','report-'+plan.id+'-media'],['reply',task.id,'duty-'+task.id],['acknowledge',id(8),'notice-'+id(8)],['report','media','report-'+plan.id+'-media']]){
   suggestion={kind,target,due:task.due_at,service:plan.id,date:plan.service_date,time:'09:00'};
   const home=await open('worker','/admin');
-  const card=home.page.getByRole('region',{name:'H’s next suggestion'});
+  const card=home.page.getByRole('region',{name:'Wordie’s next suggestion'});
   await expect(card).toBeVisible();
-  const hint=card.getByRole('button',{name:'Help with H’s suggestion'});
-  const explanation=home.page.getByText(/H checks for cover/);
+  const hint=card.getByRole('button',{name:'Help with Wordie’s suggestion'});
+  const explanation=home.page.getByText(/Wordie checks for cover/);
   if(kind==='prepare'){
    const initial=suggestion;
    suggestion=null;
@@ -105,15 +105,15 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
  let session=await open('worker'),p=session.page;
  await expect(p.getByRole('heading',{name:'My next action'})).toBeVisible();
  await p.getByRole('button',{name:'Maybe later'}).click();
- await p.getByRole('button',{name:'Ask H'}).click();
+ await p.getByRole('button',{name:'Ask Wordie'}).click();
  await p.getByRole('button',{name:'Show me around this page'}).click();
- const tour=p.getByRole('region',{name:'Walkthrough with H'});
+ const tour=p.getByRole('region',{name:'Walkthrough with Wordie'});
  await tour.getByRole('button',{name:'Next'}).click();
  await tour.getByRole('button',{name:'Next'}).click();
  await expect(p.locator('[data-h-current]')).toHaveText('I can serve');
  await p.keyboard.press('Escape');
  await expect(tour).toHaveCount(0);
- await expect(p.getByRole('button',{name:'Ask H'})).toBeFocused();
+ await expect(p.getByRole('button',{name:'Ask Wordie'})).toBeFocused();
  assert.equal(commands.length,0);
  await p.getByRole('button',{name:'I can’t serve',exact:true}).click();
  await expect(p.getByText(/fetch|save could not|failed/i)).toBeVisible();

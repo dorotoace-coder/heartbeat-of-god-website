@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import { pageHelp } from "@/lib/help/context";
 import HWalkthrough, { departmentFor, visibleSteps } from "./HWalkthrough";
 import Practice from "./Practice";
-import HBible from "./HBible";
 import { assistance, type HelpReason } from "@/lib/help/proactive";
 import { helpAnswer, signInGuide } from "@/lib/help/self-service";
 import { useGuides } from "@/lib/help/useGuides";
@@ -14,7 +13,10 @@ function HelpPanel({ topic, publicOnly, close, walk, resume, point, initial = ""
   const [question, setQuestion] = useState(initial);
   const [asked, setAsked] = useState(initial);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { input.current?.focus(); }, []);
+  useEffect(() => {
+    // Keep the virtual keyboard out of the way of tutorials until a worker taps the field.
+    if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
+  }, []);
   const available = publicOnly ? [signInGuide] : guides;
   const current = available.find(g => g.id === topic);
   const [steps, setSteps] = useState(() => point ? visibleSteps() : []);
@@ -53,9 +55,9 @@ function HelpPanel({ topic, publicOnly, close, walk, resume, point, initial = ""
     : topic==="care" && /care|counsel|request|invitation/i.test(asked)
     ? {guide:null,answer:"To request a conversation, choose your care lane and a safe reply method. Keep private details out of the initial request. If you already received an invitation, use Have an invitation? on this page."}
     : helpAnswer(asked, available, topic);
-  return <section id="ask-h-panel" aria-label="Ask H" onKeyDown={e => { if(e.key==="Escape" && !(e.target as Element).closest("dialog")) close(); }}
+  return <section id="ask-h-panel" aria-label="Ask Wordie" onKeyDown={e => { if(e.key==="Escape" && !(e.target as Element).closest("dialog")) close(); }}
     className="mb-2 max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto rounded-2xl border border-pulse-100 bg-white/95 p-5 backdrop-blur-xl text-left text-slate-950 shadow-xl">
-    <header className="flex items-center justify-between"><h2 className="text-xl font-semibold">Ask H</h2>
+    <header className="flex items-center justify-between"><h2 className="flex items-center gap-2 text-xl font-semibold"><span aria-hidden className="wordie-avatar wordie-welcome" />Ask Wordie</h2>
       <button type="button" onClick={close} className="min-h-11 px-2 underline">Close</button></header>
     {first && point ? <div className="mb-3">
       <button type="button" className="min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold" onClick={() => point(paused ? resume : first)}>
@@ -66,7 +68,7 @@ function HelpPanel({ topic, publicOnly, close, walk, resume, point, initial = ""
     </div> : walk && <button type="button" onClick={walk} className="mb-3 min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold">Show me around this page</button>}
     <p className="text-sm">What do you want to do? Leave out names and phone numbers.</p>
     <form onSubmit={e => { e.preventDefault(); ask(question); }} className="my-3 flex gap-2">
-      <input ref={input} aria-label="Your question for H" required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-base" />
+      <input ref={input} aria-label="Your question for Wordie" required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-base" />
       <button className="rounded-lg bg-pulse-950 px-3 text-white">Ask</button>
     </form>
     <div className="flex flex-wrap gap-2 text-sm">{(publicOnly ? ["Reset my password"] : suggestions.length ? suggestions : ["My save didn’t work",topic==="care" ? "How do I request care?" : current ? "How do I use "+current.title+"?" : "Reset my password"]).map(q =>
@@ -152,7 +154,7 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
         if (sessionStorage.getItem(key)) return;
         sessionStorage.setItem(key,"1");
         setOfferTour(true);
-      } catch { /* Ask H remains available without storage. */ }
+      } catch { /* Ask Wordie remains available without storage. */ }
     }, 900);
     const cancel = () => window.clearTimeout(timer);
     window.addEventListener("pointerdown",cancel,{once:true});
@@ -177,13 +179,14 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
     requestAnimationFrame(() => button.current?.focus({preventScroll:true}));
   }
   if (tour) return <HWalkthrough start={tour} close={stop} />;
-  const invitation = nudge && !open ? <div role="status" className="mb-2 w-full max-w-[22rem] rounded-2xl border border-pulse-200 bg-white p-4 text-sm text-slate-950 shadow-lg">
+  const invitation = nudge && !open ? <div role="status" className="mb-2 w-full max-w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-pulse-200 bg-white p-4 text-sm text-slate-950 shadow-lg">
       <p>{assistance[nudge].prompt}</p>
       <div className="mt-2 flex gap-4"><button type="button" className="min-h-11 font-semibold underline" onClick={() => { setInitial(assistance[nudge].question); setOpen(true); setNudge(null); }}>Guide me</button>
       <button type="button" className="min-h-11 underline" onClick={() => setNudge(null)}>Not now</button></div>
     </div> : null;
   return <aside className="fixed bottom-3 right-3 z-40 flex flex-col items-end print:hidden">
     {offerTour && !open && !nudge && <div className="mb-2 max-w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-pulse-200 bg-white p-3 text-sm text-pulse-950 shadow-lg">
+      <p className="mb-1 font-semibold">Welcome! I’m Wordie.</p>
       <p>{tourPrompts[topic ?? ""] ?? "Would you like a quick tour?"} You decide what to save.</p>
       <button type="button" onClick={() => begin()} className="min-h-11 px-3 font-semibold">Show me</button>
       <button type="button" onClick={()=>setOfferTour(false)} className="min-h-11 px-3 underline">Maybe later</button>
@@ -191,6 +194,6 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
     {slot ? createPortal(invitation, slot) : invitation}
     {open && <HelpPanel resume={resume} point={publicOnly ? undefined : begin} walk={available ? () => begin() : undefined} initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
     {launcher && <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
-      onClick={() => {setInitial("");setNudge(null);setAvailable(!publicOnly && visibleSteps().length > 1);setOfferTour(false);setOpen(!open);}} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
+      onClick={() => {setInitial("");setNudge(null);setAvailable(!publicOnly && visibleSteps().length > 1);setOfferTour(false);setOpen(!open);}} className="h-helper min-h-11 rounded-full pl-1 pr-4 text-sm font-semibold text-white"><span aria-hidden className="wordie-avatar" /><span>Ask Wordie</span></button>}
   </aside>;
 }

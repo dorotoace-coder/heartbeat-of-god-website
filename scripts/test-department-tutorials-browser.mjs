@@ -66,19 +66,20 @@ async function exercise(width, department, mode="worker") {
   if(["treasury","attendance"].includes(workspace) && !viewOnly) await page.locator('[data-h-task="service"]').first().waitFor();
   await page.waitForLoadState("networkidle");
   checking=true;
-  await press("Ask H");
+  await press("Ask Wordie");
   assert.equal(await page.getByRole("button",{name:/Start .* tutorial/}).count(),1);
   await press("Start "+department+" tutorial");
   const marker=page.locator("[data-h-current]");
-  const tour=page.getByRole("region",{name:"Walkthrough with H"});
+  const tour=page.getByRole("region",{name:"Walkthrough with Wordie"});
   await tour.waitFor();
+  assert.ok(await tour.locator(".wordie-guide").isVisible());
   if(!viewOnly){
     await press("Next");
     const step=await marker.getAttribute("data-h-step");
     await press("Back");
     await press("Next");
     await press("Exit");
-    await press("Ask H");
+    await press("Ask Wordie");
     await press("Resume "+department+" tutorial");
     assert.equal(await marker.getAttribute("data-h-step"),step);
     await press("Back");
@@ -111,7 +112,7 @@ async function exercise(width, department, mode="worker") {
   await choices.nth(correct).click();
   await tour.getByText(/Well done/).waitFor();
   await press("Finish");
-  await press("Ask H");
+  await press("Ask Wordie");
   await press("Start "+department+" tutorial");
   await page.keyboard.press("Escape");
   await tour.waitFor({state:"hidden"});
@@ -122,7 +123,7 @@ async function exercise(width, department, mode="worker") {
   for(const other of Object.values(routes).filter(key=>!lead && !permitted.has(key))){
     await page.goto(base+"/admin?view="+other);
     await page.getByText(other==="pastorate"?/needs an active pastoral role/:/belongs to another department/).waitFor();
-    await press("Ask H");
+    await press("Ask Wordie");
     assert.equal(await page.locator("[data-h-tutorial]").count(),0);
     assert.equal(await page.getByRole("button",{name:/tutorial/i}).count(),0);
   }

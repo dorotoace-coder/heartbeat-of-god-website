@@ -36,10 +36,10 @@ export default function HomeAction({ action, onSkip }: { action: Suggestion; onS
     : kind === "reportReview" ? "/admin?view=service-reports&service=" + encodeURIComponent(service) + "#report-" + encodeURIComponent(service + "-" + target)
     : kind === "report" ? "/admin?view=department-reports#report-" + encodeURIComponent(service + "-" + target)
     : "/admin?view=absences#notice-" + encodeURIComponent(target);
-  return <section aria-label="H’s next suggestion" className="mt-5 rounded-2xl border border-pulse-100 bg-pulse-50/60 p-4">
+  return <section aria-label="Wordie’s next suggestion" className="mt-5 rounded-2xl border border-pulse-100 bg-pulse-50/60 p-4">
     <div className="flex items-center gap-2">
       <h2 className="font-semibold">{title}</h2>
-      <PulseHint label="H’s suggestion">H checks for cover, duties and reports while Home is open. Opening a task saves nothing. Later hides this reminder for this visit.</PulseHint>
+      <PulseHint label="Wordie’s suggestion">Wordie checks for cover, duties and reports while Home is open. Opening a task saves nothing. Later hides this reminder for this visit.</PulseHint>
     </div>
     <p className="mb-3 text-sm">Service · {date} · {time} WAT</p>
     {action.due && ["prepare","blocked","overdue"].includes(kind) &&

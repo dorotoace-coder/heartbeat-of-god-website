@@ -82,12 +82,12 @@ export default function WorkerGuidance() {
     setItem(null);
     setState("I’ll remind you next time you visit Home after 24 hours.");
   }
-  return <section aria-label="A note from H" className="mt-5 rounded-2xl border border-pulse-100 bg-pulse-50/60 p-4">
+  return <section aria-label="A note from Wordie" className="mt-5 rounded-2xl border border-pulse-100 bg-pulse-50/60 p-4">
     <div className="flex items-center gap-2">
       <h2 className="font-semibold">{tour && item.revision === 1 ? "Welcome to " + item.department : item.department + (tour ? " tour updated" : " training · Revision " + item.revision)}</h2>
-      <PulseHint label="Training reminders">H shows one suggestion at a time. You can return to Help or Training from the menu.</PulseHint>
+      <PulseHint label="Training reminders">Wordie shows one suggestion at a time. You can return to Help or Training from the menu.</PulseHint>
     </div>
-    <p className="my-2 text-sm">{tour ? "I’m H. Let me show you around. You won’t need to save any work." : "H here. Your latest lessons are ready. Mark them reviewed when you’re done."}</p>
+    <p className="my-2 text-sm">{tour ? "I’ll show you each step. You can look around without saving anything." : "Your latest lessons are ready. Mark them reviewed when you’re done."}</p>
     <div className="flex flex-wrap items-center gap-x-4">
       <a href={"/admin?" + query} className="inline-flex min-h-11 items-center rounded-xl bg-pulse-950 px-4 font-semibold text-white">{tour ? "Start my tour" : "Review training"}</a>
       <button type="button" className="min-h-11 underline" disabled={state === "Saving…"} onClick={() => later(item)}>Remind me tomorrow</button>

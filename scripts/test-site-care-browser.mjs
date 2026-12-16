@@ -21,13 +21,13 @@ try{for(const width of [390,1280]){
  await expect(page.getByLabel('Email address',{exact:true})).toHaveValue('fictional@example.test');
  const prompt=await page.getByText('Having trouble signing in? I can guide you.',{exact:true}).boundingBox();
  const submit=await page.getByRole('button',{name:'Sign in',exact:true}).boundingBox();
- assert(prompt.y+prompt.height<submit.y,'H prompt flows before submit, without overlap');
+ assert(prompt.y+prompt.height<submit.y,'Wordie prompt flows before submit, without overlap');
  await page.screenshot({path:'/tmp/hbg-proactive-h-'+width+'.png'});
  await page.getByRole('button',{name:'Guide me',exact:true}).click();
- await expect(page.getByRole('region',{name:'Ask H'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Ask Wordie'})).toBeVisible();
  await expect(page.getByText(/Use the email connected/)).toHaveCount(0); // Answers come from the sign-in steps.
- await expect(page.getByRole('region',{name:'Ask H'})).toContainText('Forgot password');
- assert.equal(await page.locator('.h-bible-pages').evaluate(e=>getComputedStyle(e).animationName),'none');
+ await expect(page.getByRole('region',{name:'Ask Wordie'})).toContainText('Forgot password');
+ assert.equal(await page.locator('#ask-h-panel .wordie-avatar').evaluate(e=>getComputedStyle(e).animationName),'none');
  await page.getByRole('button',{name:'Close',exact:true}).click();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await expect(page.getByRole('button',{name:'Guide me',exact:true})).toHaveCount(0);
@@ -51,7 +51,7 @@ await timedPage.route('**/*',route=>{
  if(url.pathname==='/api/public-events')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{id:'clock-fixture',name:'Fictional timed gathering',description:'Fictional event',event_date:'2030-01-01T00:02:00Z',event_ends_at:'2030-01-01T00:03:00Z',registration_closes_at:'2030-01-01T00:02:30Z',registration_link:'https://example.test/register',is_highlighted:true}])});
  return url.origin===base?route.continue():route.abort();
 });
-await timedPage.goto(base+'/programs');
+await timedPage.goto(base+'/programs',{waitUntil:'networkidle'});
 await timedPage.clock.fastForward(60000);
 await expect(timedPage.getByRole('heading',{name:'Fictional timed gathering',exact:true}).first()).toBeVisible();
 await timedPage.clock.fastForward(60000);

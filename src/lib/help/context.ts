@@ -1,6 +1,6 @@
 // Match authored task keys only. Questions stay in memory and never trigger actions.
 const tasks = [
-  ["concern", "How do I raise a concern?", /concern|misconduct|private conversation/i, "Choose a reviewer without a conflict. Confirm that your login email is safe before sending. Do not share details with H."],
+  ["concern", "How do I raise a concern?", /concern|misconduct|private conversation/i, "Choose a reviewer without a conflict. Confirm that your login email is safe before sending. Do not share details with Wordie."],
   ["repeat", "How do I repeat duties?", /repeat|recurring|checklist|copy duties/i,
     "Open Repeat a service checklist. Review the previous service, workers and deadlines, then assign the selected duties. Each worker confirms again."],
   ["prepare", "How do I prepare for service?", /prepar|rehears|coordinator|backup/i],

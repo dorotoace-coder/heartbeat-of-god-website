@@ -57,12 +57,12 @@ async function exercise(width,fixture) {
   }
   const home=()=>page.goto(base+"/admin");
   const tour=page.getByRole("link",{name:"Start my tour"});
-  const panel=page.getByLabel("Walkthrough with H");
+  const panel=page.getByLabel("Walkthrough with Wordie");
   await home();
   await tour.waitFor();
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   const hint=page.getByRole("button",{name:"Help with Training reminders"});
-  const explanation=page.getByText(/H shows one suggestion/);
+  const explanation=page.getByText(/Wordie shows one suggestion/);
   if(width===360) await hint.tap();
   else await hint.hover();
   await explanation.waitFor();

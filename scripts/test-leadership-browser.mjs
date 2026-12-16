@@ -73,8 +73,8 @@ async function exercise(width, role) {
   const click = s=>page.getByRole("button",{name:s,exact:true}).click();
   const fits = async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   async function askTeacher(){
-    await click("Ask H");
-    await page.getByLabel("Your question for H").fill("I can't find my teacher");
+    await click("Ask Wordie");
+    await page.getByLabel("Your question for Wordie").fill("I can't find my teacher");
     await click("Ask");
   }
   if(!lead){
@@ -96,19 +96,19 @@ async function exercise(width, role) {
     await text("Record a trained teacher").waitFor();
     const marker = page.locator("[data-h-current]");
     await click("Show me");
-    await text("H · Step 1 of 3").waitFor();
+    await text("Wordie · Step 1 of 3").waitFor();
     await click("Next");
     assert.equal(await marker.evaluate(el=>el.tagName),"SELECT");
     await click("Back");
     await click("Exit");
     assert.equal(await marker.count(),0);
-    await click("Ask H");
+    await click("Ask Wordie");
     await click("Show me around this page");
     await click("Next");
     await click("Next");
     assert.equal(await marker.evaluate(el=>el.tagName),"SUMMARY");
     await text("Record a trained teacher").click();
-    await text("H · Step 3 of 7").waitFor();
+    await text("Wordie · Step 3 of 7").waitFor();
     for(let i=0;i<4;i++) await click("Next");
     await click("Finish");
     await askTeacher();
