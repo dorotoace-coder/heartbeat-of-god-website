@@ -129,7 +129,7 @@ export default function FollowupBoard() {
   });
   const plans = new Map(newcomers.map(plan => [plan.id, plan]));
   const visible = filterFollowups([...items, ...newcomerItems], { search, source, assignment, userId });
-  return <section className="space-y-6 text-slate-950">
+  return <section data-h-tutorial={!loading && !error && userId ? "Follow-up" : undefined} className="space-y-6 text-slate-950">
     <header className="rounded-2xl bg-pulse-900 p-6 text-white">
       <div className="flex min-w-0 items-center gap-1">
         <h1 className="font-serif text-3xl">Follow-up</h1>
@@ -163,11 +163,11 @@ export default function FollowupBoard() {
       <p role="status" className="mt-3 text-sm">{message}</p>
     </form>
     <div className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-3">
-      <label>Find a person<input type="search" value={search} onChange={event => setSearch(event.target.value)} className={field} /></label>
+      <label>Find a person<input data-h-step="Search by name first. Check the source so you open the right record." type="search" value={search} onChange={event => setSearch(event.target.value)} className={field} /></label>
       <label>Source<select value={source} onChange={event => setSource(event.target.value as typeof source)} className={field}><option value="all">All sources</option><option value="newcomer">Newcomers</option><option value="visitor">Visitors (older form)</option><option value="ministry">Ministry interest</option><option value="outreach">Outreach</option><option value="absentee">Member absences</option></select></label>
-      <label>Assignment<select value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
+      <label>Assignment<select data-h-task="assigned" data-h-step="Choose Assigned to me to see your follow-ups. Check which conversations are due first." value={assignment} onChange={event => setAssignment(event.target.value as typeof assignment)} className={field}><option value="all">All visible</option><option value="mine">Assigned to me</option>{(pastor || lead) && <option value="unassigned">Unassigned</option>}</select></label>
       <p className="text-sm text-slate-600 sm:col-span-3">Dates are {TIME_LABEL}. You see only records you can access: up to 500 open and 100 recently closed per source. Search and counts cover these only.</p>
-      <button type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
+      <button data-h-step="After saving, refresh to check the new status and next contact date. Check before saving again." type="button" disabled={loading} onClick={refresh} className="min-h-11 rounded-lg border border-pulse-200 px-4 disabled:opacity-50">{loading ? "Loading…" : "Refresh board"}</button>
     </div>
     {notice && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{notice}</p>}
     {newcomerProblem && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">{newcomerProblem}</p>}
@@ -175,7 +175,7 @@ export default function FollowupBoard() {
       <div className="grid items-start gap-4 xl:grid-cols-2">{boardLanes.map(lane => {
         const contacts = visible.filter(item => followupLane(item, today, now) === lane.id);
         return <section key={lane.id} aria-label={lane.label} className="rounded-2xl border border-pulse-100 bg-pulse-50/60 p-3 sm:p-4">
-          <h2 className="mb-4 text-lg font-semibold">{lane.label} <span className="rounded-full bg-white px-2 py-1 text-sm">{contacts.length}</span></h2>
+          <h2 data-h-step="Open the matching record. Log what happened. If nobody answered, record an attempt and arrange the next step." className="mb-4 text-lg font-semibold">{lane.label} <span className="rounded-full bg-white px-2 py-1 text-sm">{contacts.length}</span></h2>
           {!contacts.length && <p className="p-3 text-sm text-slate-600">No matching follow-ups.</p>}
           <div className="space-y-3">{contacts.map(contact => <div key={`${contact.source}:${contact.id}`}>
             <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-pulse-800">{contact.source === "newcomer" ? "Newcomer" : contact.source === "visitor" ? "Visitor" : contact.source === "ministry" ? "Ministry interest" : contact.source === "absentee" ? "Member absence" : "Outreach"}</p>

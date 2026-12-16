@@ -106,7 +106,7 @@ console.log('PASS own-profile entry is available across roles only after identit
 
 const contextual = {};
 runInNewContext(output('src/lib/help/context.ts'), {exports:contextual,require});
-for (const key of ['teacher','class','enrol','service','duty','absence','count','collection','report','upload','newcomer','course']) {
+for (const key of ['prepare','assigned','visit','teacher','class','enrol','service','duty','absence','count','collection','report','upload','newcomer','course']) {
  const [question] = contextual.pageHelp([key], '').suggestions;
  assert.equal(contextual.pageHelp([key],question).match.key,key);
  assert.equal(contextual.pageHelp([],question).match,null);

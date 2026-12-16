@@ -22,6 +22,10 @@ export function visibleSteps(scope?: HTMLElement | null) {
 const action = "min-h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2";
 
 const checks = {
+  Pastorate: [0, "What should you check before rehearsal?", "My assignment and who is covering", "Only the start time", "Confirm responsibilities and a backup before the service."],
+  "Foundation School": [1, "When does an attendance mark save?", "At the end of the class", "When I choose Present or Absent", "Check the class, week and learner first. Each mark saves immediately."],
+  "Follow-up": [0, "A call went unanswered. What should you record?", "An attempt and the next step", "A completed conversation", "Record what happened. An unanswered call is an attempt."],
+  Evangelism: [1, "When can I record contact details?", "Whenever someone attends", "After they agree to follow-up", "Ask permission before recording contact details."],
   Attendance: [0, "Do first timers count towards the total?", "Yes, count each person once", "No, leave them out", "Include them in men, women or children. Mark first timers separately without adding them twice."],
   Treasury: [1, "Who confirms a collection?", "The person who entered it", "A second authorised person", "Another authorised person checks and confirms the entry."],
   Media: [1, "Does a private upload appear on the website?", "Yes, immediately", "No, it stays private", "Use Sermons to prepare a website draft for review."],
