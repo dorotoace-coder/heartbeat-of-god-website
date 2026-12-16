@@ -24,6 +24,7 @@ try {
       if(endpoint==='staff_workspaces') return reply(['attendance']);
       if(endpoint==='staff_workspace') return reply('attendance');
       if(endpoint==='service_attendance_access') return reply({can_submit:true,can_schedule:false,can_correct:false});
+      if(endpoint==='can_add_pulse_service') return reply(true);
       if(endpoint==='shared_service_choices') return reply([{...service,recorded:!!stored}]);
       if(endpoint==='pulse_help_guides') return reply([{guide}]);
       if(endpoint==='service_attendance') {
@@ -40,7 +41,7 @@ try {
     await page.goto(base+'/admin?view=attendance');
     const picker=page.getByLabel('Which service are you recording?');
     await expect(picker).toBeVisible();
-    await expect(page.getByLabel('Men',{exact:true})).toHaveCount(0);
+    await expect(page.getByLabel('Men',{exact:true})).toBeDisabled();
     await picker.selectOption('example');
     await page.getByLabel('Men',{exact:true}).fill('2');
     await page.getByLabel('Women',{exact:true}).fill('3');
@@ -53,26 +54,26 @@ try {
     await page.getByRole('button',{name:'Save headcount'}).click();
     await expect(page.locator('form').getByRole('alert')).toContainText('counts are still here');
     await expect(page.getByLabel('Women',{exact:true})).toHaveValue('3');
-    await page.getByRole('button',{name:'Ask H',exact:true}).click();
-    await page.getByRole('button',{name:'My save didn’t work'}).click();
-    await expect(page.getByRole('region',{name:'Ask H'})).toContainText(guide.recovery);
+    await page.getByRole('button',{name:'Guide me',exact:true}).click();
+    await expect(page.getByRole('region',{name:'Ask Wordie'})).toContainText(guide.recovery);
     await page.getByRole('button',{name:'Close',exact:true}).click();
     await page.getByRole('button',{name:'Save headcount'}).click();
     await expect(page.getByText(/Saved · .*6 attendees/)).toBeVisible();
     assert.equal(posts,2);
     await page.reload();
     await picker.selectOption('example');
-    await expect(page.getByText(/Already saved\. You can check/)).toBeVisible();
+    await expect(page.getByText(/already has a saved headcount/)).toBeVisible();
     await expect(page.getByRole('button',{name:'Save headcount'})).toHaveCount(0);
     await page.goto(base+'/admin?view=help&guide=treasury');
     await expect(page.getByText('That guide is unavailable', {exact:false})).toBeVisible();
     await expect(page.locator('option',{hasText:'Treasury'})).toHaveCount(0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.goto(base+'/login');
-    await page.getByRole('button',{name:'Ask H',exact:true}).click();
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pulse-help',{detail:'signin'})));
+    await page.getByRole('button',{name:'Guide me',exact:true}).click();
     await page.getByRole('button',{name:'Reset my password'}).click();
-    await expect(page.getByRole('region',{name:'Ask H'})).toContainText('newest reset email');
+    await expect(page.getByRole('region',{name:'Ask Wordie'})).toContainText('newest reset email');
     await ctx.close();
-    console.log('PASS validation, interrupted save, retained counts, H recovery, duplicate-safe retry, scoped help and sign-in at '+width+'px');
+    console.log('PASS validation, interrupted save, retained counts, Wordie recovery, duplicate-safe retry, scoped help and sign-in at '+width+'px');
   }
 }finally{await browser.close();}

@@ -55,7 +55,13 @@ export default function PulseHome({ name, entries, onAction, status }: {
           <PulseHint label="Menu">Open your workspaces and Help here. You can also search below for a task or guide.</PulseHint>
         </div>
       </header>
-      <h1 className="mt-[18dvh] text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}{first ? ", " + first : ""}</h1>
+      <div className="mt-[12dvh] flex items-center gap-3">
+        <span aria-hidden className="wordie-avatar wordie-greeting" />
+        <div className="min-w-0">
+          <h1 className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}{first ? ", " + first : ""}</h1>
+          <p className="mt-2 text-sm leading-6 text-pulse-900">I’m Wordie. Find a task below or open Menu to choose your workspace. Once there, tap Ask Wordie for help.</p>
+        </div>
+      </div>
       <form role="search" className="mt-8" onSubmit={event => { event.preventDefault(); if (results[0]) choose(results[0]); }}>
         <label htmlFor={ids + "-ask"} className="sr-only">What do you need?</label>
         <input id={ids + "-ask"} type="search" value={query} onChange={event => setQuery(event.target.value)}

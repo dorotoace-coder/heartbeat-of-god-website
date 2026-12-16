@@ -88,7 +88,7 @@ async function exercise(width, department, fixture) {
       await page.locator('[data-h-tutorial="'+department+'"]').waitFor();
       await page.waitForLoadState("networkidle");
       checking=true;
-      await press("Ask H");
+      await press("Ask Wordie");
       await press("Practise safely");
       await dialog.waitFor();
       const box=await dialog.boundingBox();

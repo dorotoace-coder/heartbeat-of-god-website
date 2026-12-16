@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReviewButton } from "./WorkerGuidance";
-import HBible from "./HBible";
 
 // Only authored instructions on rendered controls. Never read field values or click on behalf of a worker.
 export function visibleSteps(scope?: HTMLElement | null) {
@@ -51,7 +50,7 @@ function QuickCheck({ department, finish }: { department: keyof typeof checks; f
       <button key={answer} type="button" className={action+" mt-1 block w-full border text-left"}
         onClick={() => setCorrect(index === answerIndex)}>{answer}</button>)}
     <p role="status" className="my-2 text-sm">{correct !== null && (correct ? "Well done! " : "Try again. ") + explanation}</p>
-    <p className="mb-2 text-sm">This check is for review only. For a recorded assessment, choose Practise safely in Ask H.</p>
+    <p className="mb-2 text-sm">This check is for review only. For a recorded assessment, choose Practise safely in Ask Wordie.</p>
     {revision > 0 && <ReviewButton item={{ department, kind: "tour", revision }} label="Finish tour" />}
     <button ref={done} type="button" className={action+" bg-pulse-950 text-white"} onClick={finish}>{revision > 0 ? "Exit without saving" : correct ? "Finish" : "Skip check"}</button>
   </>;
@@ -117,11 +116,11 @@ export default function HWalkthrough({ start, close }: { start: HTMLElement; clo
     else if (department) setChecking(true);
     else close();
   }
-  return <section ref={panel} aria-label="Walkthrough with H"
+  return <section ref={panel} aria-label="Walkthrough with Wordie"
     className="fixed right-3 z-50 max-h-[45dvh] w-[min(23rem,calc(100vw-1.5rem))] overflow-auto rounded-2xl border border-pulse-200 bg-white p-4 text-pulse-950 shadow-xl print:hidden">
     {checking && department ? <QuickCheck department={department} finish={() => close()} /> : <>
     <div aria-live="polite" aria-atomic="true">
-      <p className="flex items-center gap-2 text-sm font-semibold"><HBible /> {department ? department+" · " : "H · "}Step {index+1} of {steps.length}</p>
+      <p className="flex items-center gap-2 text-sm font-semibold"><span aria-hidden className="wordie-avatar wordie-guide" /> {department ? department+" · " : "Wordie · "}Step {index+1} of {steps.length}</p>
       <p className="my-2 text-sm leading-6">{target.dataset.hStep}</p>
     </div>
     <div className="flex justify-between gap-1">

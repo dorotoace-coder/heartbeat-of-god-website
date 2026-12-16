@@ -14,7 +14,12 @@ function loadHelper(file) {
 }
 const password = loadHelper('src/lib/auth/password.ts');
 const pulse = loadHelper('src/lib/pulseos.ts');
+const hints = {};
+runInNewContext(ts.transpileModule(readFileSync('src/components/admin/PulseHint.tsx','utf8'), {
+ compilerOptions: {module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX},
+}).outputText, {exports:hints,require});
 function load(file,state){let hook=0;const exports={};runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URLSearchParams,require:(id)=>{
+ if(id==='./PulseHint')return hints;
  if(id==='react')return {...React,useState:(initial)=>[hook<state.length?state[hook++]:initial,()=>{}],useEffect:()=>{}};
  if(id==='next/navigation')return {useRouter:()=>({push:()=>{}}),useSearchParams:()=>new URLSearchParams()};
  if(id==='@/lib/help/proactive')return {offerHelp:()=>{}};
