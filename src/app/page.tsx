@@ -1,3 +1,4 @@
+import Wordie from "@/components/home/Wordie";
 import Image from "next/image";
 import { memberSignupUrl } from "@/lib/pulseos";
 import Link from "next/link";
@@ -84,8 +85,8 @@ export default async function Home() {
         {/* Word of the Day — today's published Daily Word, else the local KJV rotation */}
         <Section tone="ivory" aria-labelledby="word-title">
           <div className="mx-auto max-w-3xl">
-            <Reveal>
-              <figure className="relative">
+            <Reveal className="motion-reduce:opacity-100! motion-reduce:transform-none!">
+              <figure id="daily-reading" className="relative">
                 <Eyebrow>Word of the Day</Eyebrow>
                 <h2 id="word-title" className="sr-only">Word of the Day — {verse.reference}</h2>
                 <blockquote className="font-headline text-balance text-3xl font-light leading-[1.25] text-text md:text-[2.6rem]">
@@ -111,6 +112,7 @@ export default async function Home() {
                 )}
               </figure>
             </Reveal>
+            <Wordie reading={daily ? `/daily-word/${daily.slug}` : null} />
           </div>
         </Section>
 
@@ -119,7 +121,7 @@ export default async function Home() {
           <SectionHeader id="pathways-title" eyebrow="Find Your Place" title={<>Worship. Serve. <em className="text-gold-deep">Give.</em></>} />
           <ul className="grid gap-5 md:grid-cols-3">
             {pathways.map(({ href, Icon, title, body }, i) => (
-              <Reveal as="li" key={href} delay={i * 0.08}>
+              <Reveal className="motion-reduce:opacity-100! motion-reduce:transform-none!" as="li" key={href} delay={i * 0.08}>
                 <Link
                   href={href}
                   className="group flex h-full flex-col rounded-3xl border border-line bg-white p-8 transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-[0_14px_30px_-20px_rgba(27,20,36,0.3)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold motion-reduce:transform-none"
