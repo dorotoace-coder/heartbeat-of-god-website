@@ -1,5 +1,6 @@
 // Match authored task keys only. Questions stay in memory and never trigger actions.
 const tasks = [
+  ["arrival", "What if I’m running late?", /running late|punctual|arrival time/i, "Open Arrivals. Select your service and enter the time you expect to arrive in WAT. This does not check you in."],
   ["repeat", "How do I repeat duties?", /repeat|recurring|checklist|copy duties/i,
     "Open Repeat a service checklist. Review the previous service, workers and deadlines, then assign the selected duties. Each worker confirms again."],
   ["prepare", "How do I prepare for service?", /prepar|rehears|coordinator|backup/i],

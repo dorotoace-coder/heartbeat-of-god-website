@@ -27,6 +27,9 @@ jobs:
       - run: node --test tests/newcomer-followup/model.test.mjs
       # In-memory PostgreSQL for the newcomer follow-up migration; installed outside the app's dependencies.
       - run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pglite" @electric-sql/pglite@0.6.3
+      - run: node --test tests/preparation/punctuality.test.mjs
+        env:
+          PGLITE_MODULE: ${{ runner.temp }}/pglite/node_modules/@electric-sql/pglite/dist/index.js
       - run: node --test tests/newcomer-followup/database.test.mjs
         env:
           PGLITE_MODULE: ${{ runner.temp }}/pglite/node_modules/@electric-sql/pglite/dist/index.js
