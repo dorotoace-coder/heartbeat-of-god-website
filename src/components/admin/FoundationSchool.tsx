@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -68,7 +69,10 @@ export default function FoundationSchool() {
     return () => { active = false; };
   }, []);
   return <section className="grid gap-4 rounded-2xl bg-white p-6 text-slate-900">
-    <h2 className="text-2xl font-semibold">Foundation School</h2>
+    <div className="flex min-w-0 items-center gap-1">
+      <h2 className="text-2xl font-semibold">Foundation School</h2>
+      <PulseHint label="Foundation School">Select the class and week. Each attendance mark saves as you choose it.</PulseHint>
+    </div>
     {status && <p role="status">{status}</p>}
     {classId && <><label>Class<select className="block w-full rounded border p-2" value={classId} onChange={e => {setClassId(e.target.value); setWeek(1);}}>
       {classes.map(c => <option value={c.id} key={c.id}>{c.title} · {c.starts_on}</option>)}</select></label>

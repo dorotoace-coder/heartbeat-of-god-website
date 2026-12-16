@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { LearnerRow } from "@/lib/training/content";
@@ -59,7 +60,10 @@ export default function FormationRecords({ learners, isPastor, canApprove, userI
       {["mentor_id", "supervisor_id"].map(name => <label key={name}>{name === "mentor_id" ? "Mentor" : "Service supervisor"}<select name={name} required className={field}><option value="">Choose staff member</option>{staff.map(s => <option key={s.user_id} value={s.user_id}>{s.full_name}</option>)}</select></label>)}
       <label>Service assignment<textarea name="assignment" minLength={5} maxLength={1000} required className={field}/></label>
       <label>Review date<input name="review_on" type="date" required className={field}/></label>
-      <button disabled={busy} className="min-h-11 rounded-xl bg-pulse-950 p-3 text-white">Assign supervised service</button>
+      <div className="flex min-w-0 items-center gap-1">
+        <button disabled={busy} className="min-h-11 rounded-xl bg-pulse-950 p-3 text-white">Assign supervised service</button>
+        <PulseHint label="Supervised service">Choose the learner’s stage, mentor and supervisor. Give one practical task and a date to review it.</PulseHint>
+      </div>
     </form>}
     {placements.map(p => <article key={p.id} className="mt-6 border-t pt-5">
       <h3 className="font-semibold">{learners.find(l => l.id === p.learner_id)?.display_name ?? "Assigned learner"} · {p.stage}</h3>

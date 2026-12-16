@@ -1,4 +1,5 @@
 'use client';
+import PulseHint from "./PulseHint";
 import { useState } from 'react';
 import Link from 'next/link';
 import { workerActions, dutyLink } from '@/lib/preparation/model';
@@ -15,7 +16,10 @@ export default function MyNextAction() {
   const actions = state ? workerActions(state) : [], next = actions[0];
   return <section aria-labelledby="my-action-heading" className="min-w-0 rounded-3xl border border-pulse-100 bg-white p-5 text-slate-950 shadow-sm sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="my-action-heading" className="text-2xl font-semibold text-pulse-950">My next action</h2>
+      <div className="flex min-w-0 items-center gap-1">
+        <h2 id="my-action-heading" className="text-2xl font-semibold text-pulse-950">My next action</h2>
+        <PulseHint label="My next action">Open the task to see what needs your response. Return here afterwards to check what is next.</PulseHint>
+      </div>
       <button type="button" disabled={busy || loading} onClick={() => { void refresh(); setNewcomerRefresh(n => n + 1); }} className={button}>Refresh</button>
     </div>
     <p role="status" className="mt-3 text-sm">{message}</p>

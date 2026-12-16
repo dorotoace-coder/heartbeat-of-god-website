@@ -1,5 +1,6 @@
 'use client';
 
+import PulseHint from "./PulseHint";
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -84,7 +85,10 @@ export default function DepartmentServiceReports({ service }: { service?: string
   const submitted = reports.filter(report => report.submitted).length;
   return <section className="min-w-0 space-y-4 rounded-2xl border border-pulse-100 bg-white p-4 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-xl font-semibold text-pulse-950">Department reports</h2>
+      <div className="flex min-w-0 items-center gap-1">
+        <h2 className="text-xl font-semibold text-pulse-950">Department reports</h2>
+        <PulseHint label="Department reports">Check the service and department before submitting. Use the figures for that service only.</PulseHint>
+      </div>
       {service ? <button type="button" className={button} disabled={busy} onClick={() => { setError(''); setRevision(value => value + 1); }}>Refresh reports</button>
         : <Link href="/admin?view=next-action" className="underline">My next action</Link>}
     </div>

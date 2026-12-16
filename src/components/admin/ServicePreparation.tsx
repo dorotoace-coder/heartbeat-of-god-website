@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AddService from "./AddService";
@@ -102,12 +103,15 @@ export default function ServicePreparation() {
       aria-labelledby="preparation-title"
     >
       <header>
-        <h1
-          id="preparation-title"
-          className="text-3xl font-semibold text-pulse-950"
-        >
-          Service preparation
-        </h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1
+            id="preparation-title"
+            className="text-3xl font-semibold text-pulse-950"
+          >
+            Service preparation
+          </h1>
+          <PulseHint label="Service preparation">Choose a service first. Check your duties and confirm whether you can serve.</PulseHint>
+        </div>
         <p className="mt-2 text-slate-600">
           Your duties, deadlines and funding requests for the next service. All
           times are {TIME_LABEL}.
@@ -234,9 +238,12 @@ export default function ServicePreparation() {
                     >
                       <PersonPicker name="email" label="Service coordinator" people={staffPeople} fieldClass={field} />
                       <p className="text-sm text-slate-600">The coordinator needs a confirmed Pulse OS login.</p>
-                      <button disabled={busy} className={button}>
-                        {busy ? "Saving coordinator…" : "Save coordinator"}
-                      </button>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <button disabled={busy} className={button}>
+                          {busy ? "Saving coordinator…" : "Save coordinator"}
+                        </button>
+                        <PulseHint label="Save coordinator">This person coordinates preparation for the selected service. Add each worker’s duty separately.</PulseHint>
+                      </div>
                       {message && <p role="status" className="rounded-xl bg-pulse-50 p-3 text-sm">{message}</p>}
                     </form>
                   </details>

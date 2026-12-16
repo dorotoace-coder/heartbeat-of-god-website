@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { watInput, watInstant } from "@/lib/liveSchedule";
@@ -38,7 +39,10 @@ export default function LiveMeetings() {
     } catch { setMessage("Could not confirm the save. Your details are still here; check your connection and retry."); }
     finally { setSaving(false); }
   }
-  return <section className="space-y-6"><h1 className="text-2xl font-semibold">Live service links</h1>
+  return <section className="space-y-6"><div className="flex min-w-0 items-center gap-1">
+  <h1 className="text-2xl font-semibold">Live service links</h1>
+  <PulseHint label="Live service links">Check the service time and when joining opens. Share the public welcome page to keep meeting details private.</PulseHint>
+</div>
     <p>Only Sunday service shows on the public Live Church page. Other programs stay private. You set the status by hand; it does not detect Zoom.</p>
     <p>Use the complete official invitation URL. Keep private meetings in separate rooms with their own access.</p>
     <p role="status">{message}</p>

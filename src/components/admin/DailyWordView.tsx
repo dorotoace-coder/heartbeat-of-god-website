@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, Plus, Edit3, Trash2, Eye, EyeOff, ExternalLink, Loader2, Upload, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -215,9 +216,12 @@ export function DailyWordView() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-800 dark:text-slate-100">
-            <BookOpen className="text-pulse-700" size={24} /> Daily Word
-          </h2>
+          <div className="flex min-w-0 items-center gap-1">
+            <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-800 dark:text-slate-100">
+              <BookOpen className="text-pulse-700" size={24} /> Daily Word
+            </h2>
+            <PulseHint label="Daily Word">Check the reading date and scripture reference before publishing.</PulseHint>
+          </div>
           <p className="mt-1 text-sm text-slate-500">
             Published posts appear at /daily-word. Today’s published post replaces the home page Word of the Day (refreshes within the hour).
           </p>

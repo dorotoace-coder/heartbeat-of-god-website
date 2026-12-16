@@ -1,5 +1,6 @@
 'use client';
 
+import PulseHint from "./PulseHint";
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -68,7 +69,10 @@ export default function DutyAbsences({ serviceId }: { serviceId?: string }) {
   const attention = notices.filter(notice => !notice.acknowledged || notice.duties.some(duty => !['covered', 'cancelled'].includes(duty.status)));
   return <section className="min-w-0 space-y-4 rounded-2xl border border-pulse-100 bg-white p-4 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-xl font-semibold text-pulse-950">Absences and cover</h2>
+      <div className="flex min-w-0 items-center gap-1">
+        <h2 className="text-xl font-semibold text-pulse-950">Absences and cover</h2>
+        <PulseHint label="Absences and cover">Send your notice as soon as you know. Check back to see whether someone has confirmed cover.</PulseHint>
+      </div>
       {!serviceId && <Link href="/admin?view=next-action" className="underline">My next action</Link>}
     </div>
     {error && <p role="alert" className="text-red-800">{error}</p>}

@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useState, useEffect, useCallback } from "react";
 import { Inbox, Phone, Mail, Lock, ChevronDown } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -67,10 +68,13 @@ export function InquiriesView() {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-          <Inbox className="text-pulse-700" size={24} />
-          Inbox
-        </h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
+            <Inbox className="text-pulse-700" size={24} />
+            Inbox
+          </h1>
+          <PulseHint label="Inbox">Review the request and its status before following up. Keep private details out of public replies.</PulseHint>
+        </div>
         <p className="text-sm text-slate-500">Website messages: prayer requests, newcomer cards and connect forms.</p>
       </div>
 

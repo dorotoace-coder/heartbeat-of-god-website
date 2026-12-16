@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Video, Play, Upload, MoreVertical, Share2, Trash2, X, Edit3, Link2, CheckCircle, Loader2 } from "lucide-react";
 import { useAdminRole, canPerformAction } from "@/lib/permissions";
@@ -277,10 +278,13 @@ export function MediaView() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-            <Video className="text-pulse-700" size={24} />
-            Recordings
-          </h1>
+          <div className="flex min-w-0 items-center gap-1">
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
+              <Video className="text-pulse-700" size={24} />
+              Recordings
+            </h1>
+            <PulseHint label="Recordings">Save a draft for review. Remove from website returns a published recording to drafts and keeps the original video.</PulseHint>
+          </div>
           <p className="text-sm text-slate-500">Sermons on the website.</p>
         </div>
         {canUpload && (

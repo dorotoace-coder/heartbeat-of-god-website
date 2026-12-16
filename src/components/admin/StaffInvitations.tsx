@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { invitationRoles, invitationStatus, invitationStatusLabels, inviteProblem, roleAccess, roleDetails, roleLabel, type InvitationRow } from "@/lib/people/invitations";
@@ -69,7 +70,10 @@ export default function StaffInvitations() {
   }
 
   return <section className="space-y-4 rounded-2xl border border-pulse-100 bg-white p-6 text-slate-950">
-    <h2 className="text-xl font-semibold">Staff invitations</h2>
+    <div className="flex min-w-0 items-center gap-1">
+      <h2 className="text-xl font-semibold">Staff invitations</h2>
+      <PulseHint label="Staff invitations">Check the email address and role. Access starts when the recipient accepts the invitation.</PulseHint>
+    </div>
     <p className="text-sm text-slate-600">Invite someone by email to one staff role. Access goes to whoever owns that email; the name is only a label. The link works once, for that address, for 7 days. Treasury and administrator access can’t be given by invitation.</p>
     <form onSubmit={invite} className="grid gap-3 sm:grid-cols-2">
       <fieldset disabled={busy} className="contents">

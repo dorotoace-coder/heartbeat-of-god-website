@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { offerHelp } from "@/lib/help/proactive";
 
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -295,10 +296,13 @@ export function EventsView() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-            <Calendar className="text-pulse-700" size={24} />
-            Events
-          </h1>
+          <div className="flex min-w-0 items-center gap-1">
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
+              <Calendar className="text-pulse-700" size={24} />
+              Events
+            </h1>
+            <PulseHint label="Events">Check the start and end dates before saving so visitors see the event at the right time.</PulseHint>
+          </div>
           <p className="text-sm text-slate-500">Services and special events.</p>
         </div>
         {canCreate && (

@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useEffect, useState } from "react";
 import { PASSWORD_MIN_LENGTH, PASSWORD_RULE, passwordTooShort } from "@/lib/auth/password";
 import { supabase } from "@/lib/supabase";
@@ -45,7 +46,10 @@ export default function InvitationAccept({ token }: { token: string }) {
 
   const when = (value: string) => new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   return <main id="main-content" className="mx-auto max-w-xl space-y-5 p-4 text-slate-950 sm:p-8">
-    <h1 className="font-serif text-3xl text-pulse-900">Staff invitation</h1>
+    <div className="flex min-w-0 items-center gap-1">
+      <h1 className="font-serif text-3xl text-pulse-900">Staff invitation</h1>
+      <PulseHint label="Staff invitation">Sign in with the email that received the invitation. Check the role before accepting.</PulseHint>
+    </div>
     {!offer && !problem && <p role="status">Opening your invitation…</p>}
     {offer && <section className="space-y-3 rounded-2xl border border-pulse-100 bg-white p-5">
       <p>You have been invited to serve as <span className="font-semibold">{roleLabel(offer.role)}</span>.</p>

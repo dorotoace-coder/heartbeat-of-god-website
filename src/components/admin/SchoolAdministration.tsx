@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import FoundationSchool from "./FoundationSchool";
@@ -76,7 +77,10 @@ export default function SchoolAdministration() {
   const awaitingGraduation = enrolled.filter(row => !row.graduated_on);
   return <section className="grid gap-5">
     <div className="grid gap-4 rounded-2xl bg-white p-6 text-slate-900">
-      <h2 className="text-2xl font-semibold">School administration</h2><p role="status">{status}</p>
+      <div className="flex min-w-0 items-center gap-1">
+        <h2 className="text-2xl font-semibold">School administration</h2>
+        <PulseHint label="School administration">Choose the class before enrolling a student. Manage teachers in Leadership &amp; Assignments.</PulseHint>
+      </div><p role="status">{status}</p>
       <fieldset disabled={!ready || busy} className="grid gap-5">
         <details><summary>Record a trained teacher</summary><form name="teacher" onSubmit={save} className="grid gap-2 py-3">
           <label>Teacher name<input className={field} name="name" required /></label>

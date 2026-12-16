@@ -1,3 +1,4 @@
+import '../tests/pulse-home/help.test.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -75,8 +76,11 @@ for (const workspace of [null, 'media', 'pastor']) {
  assert.ok(render(workspace,true,'next-action').includes('data-component="MyNextAction"'));
  assert.ok(!render(workspace,false,'next-action').includes('data-component="MyNextAction"'));
 }
+const hints = {};
+runInNewContext(output('src/components/admin/PulseHint.tsx'), {exports:hints,require});
 const home = {};
 runInNewContext(output('src/components/admin/MemberHome.tsx'), {exports:home,require:(name)=>{
+ if(name==='./PulseHint')return hints;
  if(name==='./MyNextAction')return {__esModule:true,default:()=>React.createElement('div',{'data-component':'MyNextAction'})};
  if(name==='@/lib/workspace-brand')return {workspaceBrand:{name:'HBG Pulse OS'}};
  if(name==='next/link')return {__esModule:true,default:(props)=>React.createElement('a',props)};

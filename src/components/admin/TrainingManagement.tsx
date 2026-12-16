@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -110,7 +111,10 @@ export default function TrainingManagement({
   }
   return (
     <section className="mt-6 space-y-5 rounded-2xl border border-pulse-200 p-5">
-      <h3 className="text-xl font-semibold">Training administration</h3>
+      <div className="flex min-w-0 items-center gap-1">
+        <h3 className="text-xl font-semibold">Training administration</h3>
+        <PulseHint label="Training administration">Select the learner’s confirmed account for online study. Sharing a link alone does not enrol them.</PulseHint>
+      </div>
       {isPastor && (
         <>
           <label className="block text-sm font-medium">
@@ -191,28 +195,31 @@ export default function TrainingManagement({
                     ))}
                   </select>
                 </label>
-                <button
-                  disabled={!person && !account}
-                  onClick={() =>
-                    run(
-                      "training_enrol",
-                      {
-                        p_person: person || null,
-                        p_user: account || null,
-                        p_name:
-                          people.find((p) => p.id === person)?.full_name ??
-                          staff.find((s) => s.user_id === account)?.full_name,
-                        p_module: course.id,
-                        p_reviewer: reviewer || null,
-                        p_class: classId || null,
-                      },
-                      "Enrolment saved.",
-                    )
-                  }
-                  className="min-h-11 rounded-xl bg-pulse-900 px-4 text-white disabled:opacity-50"
-                >
-                  Save enrolment
-                </button>
+                <div className="flex min-w-0 items-center gap-1">
+                  <button
+                    disabled={!person && !account}
+                    onClick={() =>
+                      run(
+                        "training_enrol",
+                        {
+                          p_person: person || null,
+                          p_user: account || null,
+                          p_name:
+                            people.find((p) => p.id === person)?.full_name ??
+                            staff.find((s) => s.user_id === account)?.full_name,
+                          p_module: course.id,
+                          p_reviewer: reviewer || null,
+                          p_class: classId || null,
+                        },
+                        "Enrolment saved.",
+                      )
+                    }
+                    className="min-h-11 rounded-xl bg-pulse-900 px-4 text-white disabled:opacity-50"
+                  >
+                    Save enrolment
+                  </button>
+                  <PulseHint label="Save enrolment">This assigns the selected course. The learner can study online once their account is linked and the course is published.</PulseHint>
+                </div>
                 <label className="block text-sm">
                   Curriculum editor
                   <select

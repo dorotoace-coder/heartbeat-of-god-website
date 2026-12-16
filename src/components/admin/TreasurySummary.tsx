@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { offerHelp } from "@/lib/help/proactive";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
@@ -336,7 +337,10 @@ export default function TreasurySummary() {
   return (
     <section className="mx-auto max-w-4xl space-y-6">
       <header className="rounded-2xl bg-pulse-900 p-6 text-white sm:p-8">
-        <h1 className="text-3xl font-bold">Treasury</h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 className="text-3xl font-bold">Treasury</h1>
+          <PulseHint label="Treasury">Choose the service before recording a collection. Review pending entries before adding another one.</PulseHint>
+        </div>
       <a href="/admin?view=preparation" className="inline-flex min-h-11 items-center text-pulse-900 underline">Open service funding requests</a>
         <p className="mt-2 text-white/90">Collections, confirmation, bank deposits and monthly totals</p>
       </header>
