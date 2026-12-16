@@ -74,7 +74,7 @@ export default function FoundationSchool() {
       <PulseHint label="Foundation School">Select the class and week. Each attendance mark saves as you choose it.</PulseHint>
     </div>
     {status && <p role="status">{status}</p>}
-    {classId && <><label>Class<select data-h-step="Choose your assigned class. Check the start date if names are similar." className="block w-full rounded border p-2" value={classId} onChange={e => {setClassId(e.target.value); setWeek(1);}}>
+    {classId && <><label>Class<select data-h-task="class" data-h-step="Choose your assigned class. Check the start date if names are similar." className="block w-full rounded border p-2" value={classId} onChange={e => {setClassId(e.target.value); setWeek(1);}}>
       {classes.map(c => <option value={c.id} key={c.id}>{c.title} · {c.starts_on}</option>)}</select></label>
       <label>Week<select data-h-step="Choose the teaching week before marking the register." className="block rounded border p-2" value={week} onChange={e => setWeek(Number(e.target.value))}>
         {[1,2,3,4].map(n => <option key={n} value={n}>Week {n}</option>)}</select></label>

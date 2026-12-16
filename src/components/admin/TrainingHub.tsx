@@ -172,7 +172,7 @@ export default function TrainingHub() {
       {activeModule && <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <label className="block rounded-2xl border border-pulse-100 bg-white p-4 text-sm font-semibold lg:hidden">
           Choose your training
-          <select data-h-step="Choose the course you want to study. Only courses available to you appear."
+          <select data-h-task="course" data-h-step="Choose the course you want to study. Only courses available to you appear."
             value={selected}
             onChange={(e) => {
               setSelected(e.target.value);
@@ -192,7 +192,7 @@ export default function TrainingHub() {
           <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
             <Search size={18} aria-hidden="true" />
             <span className="sr-only">Search training</span>
-            <input data-h-step="Search by course title and choose a result from the list below."
+            <input data-h-task="course" data-h-step="Search by course title and choose a result from the list below."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search courses"

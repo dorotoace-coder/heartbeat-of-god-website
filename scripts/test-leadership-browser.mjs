@@ -6,7 +6,7 @@ assert.equal(new URL(base).hostname, "127.0.0.1");
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 
 async function exercise(width, role) {
-  const lead = role === "lead";
+  const lead = role === "lead" || role === "empty";
   const workspace = role === "worker" ? "media" : "pastor";
   const context = await browser.newContext({viewport:{width,height:840},hasTouch:width===360,reducedMotion:"reduce"});
   const user = {id:role,role:"authenticated"};
@@ -25,7 +25,7 @@ async function exercise(width, role) {
     revision:"start", welfare:null, classes:[], routes:[],
     departments:[{id:"team",name:"Fixture team",head:null}],
     people:["teacher","worker","leader","pastor","follow"].map(id=>({
-      id, name:"Fixture "+id, named:true, available:id==="teacher" || id==="follow", pastor:id==="pastor",
+      id, name:"Fixture "+id, named:true, available:role!=="empty" && (id==="teacher" || id==="follow"), pastor:id==="pastor",
     })),
   };
   page.on("pageerror", err=>errors.push(err.message));
@@ -72,12 +72,25 @@ async function exercise(width, role) {
     ? page.getByLabel(s,{exact:true}) : page.getByRole("combobox",{name:s,exact:true});
   const click = s=>page.getByRole("button",{name:s,exact:true}).click();
   const fits = async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  async function askTeacher(){
+    await click("Ask H");
+    await page.getByLabel("Your question for H").fill("I can't find my teacher");
+    await click("Ask");
+  }
   if(!lead){
     await page.getByText(role==="worker"?/belongs to another department/:/Only the Lead Pastor/).waitFor();
     assert.equal(await page.getByRole("button",{name:"Help with Leadership and assignments"}).count(),0);
-    await click("Ask H");
+    await askTeacher();
+    assert.equal(await text("Show me where").count(),0);
     assert.equal(await text("Show me around this page").count(),0);
     assert.equal(reads,0);
+    assert.deepEqual(writes,[]);
+  }else if(role==="empty"){
+    await text("Record a trained teacher").click();
+    await click("Guide me");
+    await page.getByText(/Check Assigned teacher first/).waitFor();
+    await click("Close");
+    await fits();
     assert.deepEqual(writes,[]);
   }else{
     await text("Record a trained teacher").waitFor();
@@ -98,6 +111,11 @@ async function exercise(width, role) {
     await text("H · Step 3 of 7").waitFor();
     for(let i=0;i<4;i++) await click("Next");
     await click("Finish");
+    await askTeacher();
+    await page.getByText(/Check Assigned teacher first/).waitFor();
+    await click("Show me where");
+    await page.locator('[data-h-current][data-h-task="teacher"]').waitFor();
+    await click("Exit");
     assert.equal(await marker.count(),0);
     assert.deepEqual(writes,[]);
     await text("Record a trained teacher").click();
@@ -168,5 +186,5 @@ async function exercise(width, role) {
   console.log("PASS",role,width);
 }
 try{
-  for(const width of [360,1280]) for(const role of ["worker","admin","lead"]) await exercise(width,role);
+  for(const width of [360,1280]) for(const role of ["worker","admin","lead","empty"]) await exercise(width,role);
 }finally{await browser.close();}

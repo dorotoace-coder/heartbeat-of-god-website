@@ -1,0 +1,27 @@
+// Match authored task keys only. Questions stay in memory and never trigger actions.
+const tasks = [
+  ["teacher", "I can’t find a teacher", /teacher|missing name|name.*missing|not.*list/i,
+    "Check Assigned teacher first. For a new teacher, check that their login is confirmed and their profile has a name. Media, Attendance, Treasury and outreach workers cannot be added here."],
+  ["enrol", "How do I enrol a student?", /enrol|student|learner/i],
+  ["class", "How do I choose a class?", /class|register/i],
+  ["upload", "How do I upload a file?", /upload|large video/i],
+  ["count", "How do I record attendance?", /head ?count|attendance|children|women/i],
+  ["collection", "How do I record a collection?", /collection|offering|giving/i],
+  ["service", "My service is missing", /service|calendar/i,
+    "Check the date and time first. If the service is missing, use Add service to save its name, date and Lagos start time. Future services appear for reporting on the day."],
+  ["duty", "How do I reply to a duty?", /duty|duties|serve|accept|decline|availability/i],
+  ["absence", "I can’t make it", /absen|miss|make it|cover/i],
+  ["report", "How do I submit my report?", /report|submit/i],
+  ["course", "Where is my course?", /course|lesson|training/i],
+  ["newcomer", "How do I add a newcomer?", /newcomer|visitor/i],
+] as const;
+
+export function pageHelp(keys: string[], question: string) {
+  const available = tasks.filter(([key]) => keys.includes(key));
+  const suggestions = available.slice(0, 2).map(([, prompt]) => prompt);
+  // Preserve sign-in and interrupted-save recovery instructions.
+  if (/password|log[ -]?in|sign[ -]?in|fail|error|retry|interrupted|didn.t work|(?:won.t|can.t|cannot|couldn.t|didn.t|unable to) (?:save|submit|upload)/i.test(question))
+    return { suggestions, match: null };
+  const entry = available.find(([, , terms]) => terms.test(question));
+  return { suggestions, match: entry ? { key: entry[0], answer: entry[3] } : null };
+}

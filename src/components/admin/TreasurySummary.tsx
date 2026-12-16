@@ -198,7 +198,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
       <fieldset disabled={saving} aria-describedby={retryRequired ? "collection-notice" : undefined} className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-4 text-lg font-bold">Record a collection</legend>
         <ServiceSelector value={service} onChange={setService} />
-        <label>Giving category<select data-h-step="Choose the giving category and payment method. Use separate entries for different methods." className={field} name="category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((value) =>
+        <label>Giving category<select data-h-task="collection" data-h-step="Choose the giving category and payment method. Use separate entries for different methods." className={field} name="category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((value) =>
           <option key={value} value={value}>{label(value)}</option>)}</select></label>
         <label>Payment method<select className={field} value={method} onChange={(event) => setMethod(event.target.value)}>{methods.map((value) =>
           <option key={value} value={value}>{label(value)}</option>)}</select></label>

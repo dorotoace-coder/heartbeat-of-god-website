@@ -139,7 +139,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
             <p className="text-sm">You, the duty pastor and the Lead Pastor can see this report.</p>
             {template.id !== "prayer" && <label className="block">{template.notes}<textarea className={field} name="notes" maxLength={400} rows={2} /></label>}
             <p className="text-sm text-slate-600">Keep notes operational. Use your restricted workspace for personal, incident or financial details.</p>
-            <button data-h-step="Review your answers first. After submission, check that the report is marked submitted." className={button}>Submit report</button>
+            <button data-h-task="report" data-h-step="Review your answers first. After submission, check that the report is marked submitted." className={button}>Submit report</button>
           </fieldset>
         </form> : <p className="text-sm">You can submit once this service starts.</p>)}
         {service && state?.lead && !report.submitted && (remove === report.department ? <div className="flex flex-wrap gap-2">

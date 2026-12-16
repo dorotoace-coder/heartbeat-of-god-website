@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { pageHelp } from "@/lib/help/context";
 import HWalkthrough, { visibleSteps } from "./HWalkthrough";
 import HBible from "./HBible";
 import { assistance, type HelpReason } from "@/lib/help/proactive";
 import { helpAnswer, signInGuide } from "@/lib/help/self-service";
 import { useGuides } from "@/lib/help/useGuides";
 
-function HelpPanel({ topic, publicOnly, close, walk, initial = "" }: { topic?: string; publicOnly: boolean; close: () => void; walk?: () => void; initial?: string }) {
+function HelpPanel({ topic, publicOnly, close, walk, point, initial = "" }: { topic?: string; publicOnly: boolean; close: () => void; walk?: () => void; point?: (target: HTMLElement) => void; initial?: string }) {
   const { guides, state, retry } = useGuides(!publicOnly);
   const [question, setQuestion] = useState(initial);
   const [asked, setAsked] = useState(initial);
@@ -15,7 +16,37 @@ function HelpPanel({ topic, publicOnly, close, walk, initial = "" }: { topic?: s
   useEffect(() => { input.current?.focus(); }, []);
   const available = publicOnly ? [signInGuide] : guides;
   const current = available.find(g => g.id === topic);
-  const result = topic==="care" && /care|counsel|request|invitation/i.test(asked)
+  const [steps, setSteps] = useState(() => point ? visibleSteps() : []);
+  useEffect(() => {
+    const root = point && document.querySelector(".pulse-workspace");
+    if (!root) return;
+    function refresh() {
+      const next = visibleSteps();
+      setSteps(previous => previous.length === next.length && previous.every((el, i) => el === next[i]) ? previous : next);
+    }
+    const observer = new MutationObserver(refresh);
+    observer.observe(root, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ["open", "hidden", "inert", "aria-hidden", "class", "data-h-task"] });
+    window.addEventListener("resize", refresh);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", refresh);
+    };
+  }, [point]);
+  const { suggestions, match } = pageHelp(steps.map(el => el.dataset.hTask ?? ""), asked);
+  const target = match && steps.find(el => el.dataset.hTask === match.key);
+  function ask(value: string) {
+    setSteps(point ? visibleSteps() : []);
+    setQuestion(value);
+    setAsked(value);
+  }
+  function showTarget() {
+    if (!target || !point) return;
+    if (visibleSteps().includes(target) && target.dataset.hTask === match?.key) point(target);
+    else ask(asked);
+  }
+  const result = target ? { guide: null, answer: match?.answer ?? target.dataset.hStep }
+    : topic==="care" && /care|counsel|request|invitation/i.test(asked)
     ? {guide:null,answer:"To request a conversation, choose your care lane and a safe reply method. Keep private details out of the initial request. If you already received an invitation, use Have an invitation? on this page."}
     : helpAnswer(asked, available, topic);
   return <section id="ask-h-panel" aria-label="Ask H" onKeyDown={e => { if(e.key==="Escape") close(); }}
@@ -24,14 +55,15 @@ function HelpPanel({ topic, publicOnly, close, walk, initial = "" }: { topic?: s
       <button type="button" onClick={close} className="min-h-11 px-2 underline">Close</button></header>
     {walk && <button type="button" onClick={walk} className="mb-3 min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold">Show me around this page</button>}
     <p className="text-sm">What do you want to do? Leave out names and phone numbers.</p>
-    <form onSubmit={e => { e.preventDefault(); setAsked(question); }} className="my-3 flex gap-2">
+    <form onSubmit={e => { e.preventDefault(); ask(question); }} className="my-3 flex gap-2">
       <input ref={input} aria-label="Your question for H" required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-base" />
       <button className="rounded-lg bg-pulse-950 px-3 text-white">Ask</button>
     </form>
-    <div className="flex flex-wrap gap-2 text-sm">{(publicOnly ? ["Reset my password"] : ["My save didn’t work",topic==="care" ? "How do I request care?" : current ? "How do I use "+current.title+"?" : "Reset my password"]).map(q =>
-      <button type="button" key={q} className="min-h-11 rounded-lg bg-pulse-50 px-3" onClick={() => {setQuestion(q);setAsked(q);}}>{q}</button>)}</div>
+    <div className="flex flex-wrap gap-2 text-sm">{(publicOnly ? ["Reset my password"] : suggestions.length ? suggestions : ["My save didn’t work",topic==="care" ? "How do I request care?" : current ? "How do I use "+current.title+"?" : "Reset my password"]).map(q =>
+      <button type="button" key={q} className="min-h-11 rounded-lg bg-pulse-50 px-3" onClick={() => {ask(q);}}>{q}</button>)}</div>
     {!publicOnly && state==="error" && <p role="status">Your guides could not load. <button type="button" onClick={retry} className="underline">Try again</button></p>}
     <div role="status" className="mt-3 text-sm leading-6">{result && <><p>{result.answer}</p>
+      {target && <button type="button" onClick={showTarget} className="min-h-11 font-semibold text-pulse-900 underline">Show me where</button>}
       {result.guide && !publicOnly && <a className="underline" href={"/admin?view=help&guide="+encodeURIComponent(result.guide.id)}>Open {result.guide.title}</a>}</>}</div>
   </section>;
 }
@@ -54,6 +86,7 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
   useEffect(() => { const timer = window.setTimeout(() => setSlot(publicOnly ? document.getElementById("h-signin-assistance") : null), 0); return () => clearTimeout(timer); }, [publicOnly]);
   const [nudge, setNudge] = useState<HelpReason | null>(null);
   const [initial, setInitial] = useState("");
+  const [offerTour,setOfferTour] = useState(false);
   const offered = useRef(new Set<string>());
   useEffect(() => {
     const offer = (event: Event) => {
@@ -63,13 +96,13 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
       if (offered.current.has(key)) return;
       try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* Still work when storage is unavailable. */ }
       offered.current.add(key);
+      setOfferTour(false);
       setNudge(reason as HelpReason);
     };
     window.addEventListener("pulse-help", offer);
     return () => window.removeEventListener("pulse-help", offer);
   }, [topic, publicOnly]);
   const [tour,setTour] = useState<HTMLElement | null>(null);
-  const [offerTour,setOfferTour] = useState(false);
   const [available,setAvailable] = useState(false);
   useEffect(() => {
     if (publicOnly || !launcher) return;
@@ -91,10 +124,11 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
       window.removeEventListener("keydown",cancel);
     };
   }, [topic, publicOnly, launcher]);
-  function begin() {
+  function begin(target?: HTMLElement) {
+    setNudge(null);
     setOfferTour(false);
     setOpen(false);
-    setTour(visibleSteps()[0] ?? null);
+    setTour(target ?? visibleSteps()[0] ?? null);
   }
   function stop() {
     setTour(null);
@@ -109,12 +143,12 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
   return <aside className="fixed bottom-3 right-3 z-40 flex flex-col items-end print:hidden">
     {offerTour && !open && !nudge && <div className="mb-2 max-w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-pulse-200 bg-white p-3 text-sm text-pulse-950 shadow-lg">
       <p>{tourPrompts[topic ?? ""] ?? "Would you like a quick tour?"} You decide what to save.</p>
-      <button type="button" onClick={begin} className="min-h-11 px-3 font-semibold">Show me</button>
+      <button type="button" onClick={() => begin()} className="min-h-11 px-3 font-semibold">Show me</button>
       <button type="button" onClick={()=>setOfferTour(false)} className="min-h-11 px-3 underline">Maybe later</button>
     </div>}
     {slot ? createPortal(invitation, slot) : invitation}
-    {open && <HelpPanel walk={available ? begin : undefined} initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
+    {open && <HelpPanel point={publicOnly ? undefined : begin} walk={available ? () => begin() : undefined} initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
     {launcher && <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
-      onClick={() => {setAvailable(!publicOnly && visibleSteps().length > 1);setOfferTour(false);setOpen(!open);}} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
+      onClick={() => {setInitial("");setNudge(null);setAvailable(!publicOnly && visibleSteps().length > 1);setOfferTour(false);setOpen(!open);}} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
   </aside>;
 }

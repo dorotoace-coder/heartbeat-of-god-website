@@ -139,7 +139,7 @@ export default function FollowupBoard() {
     </header>
     {lead && !error && <NewcomerReview outgoing refreshKey={revision} onSaved={refresh} />}
     {pastor ? <details className="rounded-2xl border bg-white p-4">
-      <summary data-h-step="Open to register a newcomer. Check for an existing entry first." className="min-h-11 cursor-pointer py-2 font-semibold">Register a newcomer</summary>
+      <summary data-h-task="newcomer" data-h-step="Open to register a newcomer. Check for an existing entry first." className="min-h-11 cursor-pointer py-2 font-semibold">Register a newcomer</summary>
       <PeopleIntake newcomerOnly onSaved={refresh} />
     </details> : <p>For a new visitor, ask Attendance to register a newcomer.</p>}
     {lead && <NewcomerAttention compact refreshKey={revision} />}

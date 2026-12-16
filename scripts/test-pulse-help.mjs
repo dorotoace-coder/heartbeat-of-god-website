@@ -103,3 +103,13 @@ for (const workspace of [null,'media','pastor']) {
  assert.ok(!render(workspace,false,'profile').includes('data-component="MemberProfile"'));
 }
 console.log('PASS own-profile entry is available across roles only after identity readiness.');
+
+const contextual = {};
+runInNewContext(output('src/lib/help/context.ts'), {exports:contextual,require});
+for (const key of ['teacher','class','enrol','service','duty','absence','count','collection','report','upload','newcomer','course']) {
+ const [question] = contextual.pageHelp([key], '').suggestions;
+ assert.equal(contextual.pageHelp([key],question).match.key,key);
+ assert.equal(contextual.pageHelp([],question).match,null);
+ assert.equal(contextual.pageHelp([key],question+' failed').match,null);
+}
+assert.equal(library.helpAnswer('service calendar',[], 'media').answer.includes('Add service'),false);

@@ -1,5 +1,6 @@
 "use client";
 
+import { offerHelp } from "@/lib/help/proactive";
 import PulseHint from "./PulseHint";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -54,8 +55,10 @@ function Register({ data, save, teacher }: { data: Snapshot; save: Save; teacher
     save(teacher ? { p_action: "teacher", p_person: person, p_date: date } : { p_action: "outreach", p_person: person },
       "Give " + nameOf(data, person) + (teacher ? " Foundation School teacher access? Training completed on " + date + "." : " follow-up worker access?"));
   }
-  return <details className="border-t border-pulse-100">
-    <summary data-h-step="Open this section to register an eligible person. Choose their confirmed account." className="min-h-11 cursor-pointer py-3 font-semibold">{teacher ? "Record a trained teacher" : "Add a follow-up worker"}</summary>
+  return <details className="border-t border-pulse-100" onToggle={event => {
+    if (teacher && event.currentTarget.open && !data.people.some(p => p.available)) offerHelp("teacher");
+  }}>
+    <summary data-h-task={teacher ? "teacher" : undefined} data-h-step="Open this section to register an eligible person. Choose their confirmed account." className="min-h-11 cursor-pointer py-3 font-semibold">{teacher ? "Record a trained teacher" : "Add a follow-up worker"}</summary>
     <form onSubmit={submit} className="space-y-3">
       <div className="flex min-w-0 items-center gap-1">
         <p className={note}>Only people eligible for a new assignment appear here. Existing department access stays in place.</p>
