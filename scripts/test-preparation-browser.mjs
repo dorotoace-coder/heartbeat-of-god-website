@@ -8,6 +8,7 @@ const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,roles={lead:
 await mkdir('/tmp/hbg-preparation-screenshots',{recursive:true});
 try{for(const width of [390,1280])for(const reducedMotion of ['reduce','no-preference']){
  let plan={id:id(9),title:'Fictional Sunday service',service_date:'2027-01-10',service_time:'09:00:00',coordinator:null,version:0,cancelled:false,needs_review:false},tasks=[],receipts=new Map(),lost=false,requests=[],expenseRequester;
+ let upcoming=[], repeatRequests=[];
  async function open(role){
   const context=await browser.newContext({viewport:{width,height:1000},reducedMotion});const user={id:roles[role],email:`${role}@example.test`,aud:'authenticated',role:'authenticated'};
   const token=['eyJhbGciOiJIUzI1NiJ9',Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:Date.now()/1000+3600})).toString('base64url'),'fixture'].join('.');
@@ -16,8 +17,18 @@ try{for(const width of [390,1280])for(const reducedMotion of ['reduce','no-prefe
   const finance=['treasurer','reviewer'].includes(role),manage=['lead','coordinator'].includes(role);
   await page.route('**/*',async route=>{const r=route.request(),url=new URL(r.url()),endpoint=url.pathname.split('/').at(-1);if(url.origin===base)return route.continue();if(url.hostname!=='placeholder.supabase.co')return route.abort();const reply=data=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)}),deny=message=>route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message,code:'42501'})});
    if(url.pathname==='/auth/v1/user')return reply(user);if(endpoint==='staff_workspace')return reply(role==='lead'?'pastor':finance?'treasury':'media');if(endpoint==='staff_workspaces')return reply([role==='lead'?'pastor':finance?'treasury':'media']);if(endpoint==='learning_journey_state')return reply({welcomed_at:'2026-12-03',courses:[]});if(endpoint==='profiles')return reply({full_name:'Fictional '+role,role:role==='lead'?'owner':'leader'});
-   if(endpoint==='preparation_state')return reply({actor:user.id,lead:role==='lead',finance,churches:finance?[id(8)]:[],expense_options:[],services:[{...plan,can_manage:manage}],tasks:tasks.filter(t=>manage||t.owner_id===user.id||t.backup_id===user.id||finance&&t.funding)});
+   if(endpoint==='preparation_state')return reply({actor:user.id,lead:role==='lead',finance,churches:finance?[id(8)]:[],expense_options:[],services:[{...plan,can_manage:manage},...upcoming.map(s=>({...s,can_manage:manage}))],tasks:tasks.filter(t=>manage||t.owner_id===user.id||t.backup_id===user.id||finance&&t.funding)});
    const args=r.postDataJSON()||{},body=args.p_body||{},task=tasks.find(t=>t.id===args.p_target||t.id===args.p_task);
+   if(endpoint==='repeat_service_duties'){
+    assert.equal(role,'lead');
+    repeatRequests.push(args);
+    assert.deepEqual(args.p_duties,[{id:tasks[0].id,version:tasks[0].version}]);
+    assert.deepEqual(args.p_dates.map(d=>d.id),upcoming.map(s=>s.id));
+    if(repeatRequests.length===1)return route.abort('failed');
+    assert.equal(args.p_request,repeatRequests[0].p_request);
+    upcoming=upcoming.map(s=>({...s,version:1,coordinator:plan.coordinator}));
+    return reply(2);
+   }
    if(endpoint==='preparation_command'){
     requests.push(args);if(receipts.has(args.p_request))return reply(receipts.get(args.p_request));
     if(args.p_action==='plan'){plan={...plan,version:1,coordinator:'Fictional coordinator'};const result={id:plan.id,version:1};receipts.set(args.p_request,result);return reply(result);}
@@ -60,5 +71,25 @@ try{for(const width of [390,1280])for(const reducedMotion of ['reduce','no-prefe
  session=await open('worker');page=session.page;await page.getByText('Submit purchase receipt',{exact:true}).click();await page.getByLabel('Receipt reference',{exact:true}).fill('Fictional receipt');await page.getByLabel('Actual cost (NGN)',{exact:true}).fill('10000');await page.getByRole('button',{name:'Submit receipt for review',exact:true}).click();await expect(page.getByText('Receipt submitted · Treasury review needed',{exact:true})).toBeVisible();
  await page.getByText('Update progress',{exact:true}).click();await page.getByRole('combobox',{name:/^Progress/}).selectOption('done');await page.getByRole('button',{name:'Save progress',exact:true}).click();await expect(page.locator('article span').filter({hasText:/^Done$/})).toBeVisible();await expect(page.getByText('Receipt submitted · Treasury review needed',{exact:true})).toBeVisible();await page.screenshot({path:`/tmp/hbg-preparation-screenshots/worker-${width}-${reducedMotion}.png`,fullPage:true});await session.close();
  session=await open('treasurer');page=session.page;await page.getByText('Treasury handling',{exact:true}).click();await page.getByRole('button',{name:'Confirm paid expense after receipt review',exact:true}).click();await expect(page.getByText('Expense settled',{exact:true})).toBeVisible();await page.screenshot({path:`/tmp/hbg-preparation-screenshots/treasury-${width}-${reducedMotion}.png`,fullPage:true});await session.close();
+ upcoming=['2099-01-11','2099-01-18'].map((service_date,i)=>({...plan,id:id(51+i),service_date,service_time:'10:00:00',coordinator:null,version:0}));
+ session=await open('worker');page=session.page;
+ await page.getByRole('combobox',{name:'Service',exact:true}).selectOption(upcoming[0].id);
+ await expect(page.getByText('Repeat a service checklist')).toHaveCount(0);
+ await session.close();
+ session=await open('lead');page=session.page;
+ await page.getByRole('combobox',{name:'Service',exact:true}).selectOption(upcoming[0].id);
+ await page.getByText('Repeat a service checklist',{exact:true}).click();
+ await expect(page.getByText(/Appoint coordinator/)).toHaveCount(1);
+ await page.getByText(/Include more dates/).click();
+ await page.getByRole('checkbox',{name:/2099-01-18/}).check();
+ await expect(page.getByText(/Appoint coordinator/)).toHaveCount(2);
+ const hint=page.getByRole('button',{name:'Help with Repeat duties'});
+ await hint.focus();await page.keyboard.press('Enter');
+ await expect(page.getByRole('dialog',{name:'Repeat duties'})).toBeVisible();
+ await page.keyboard.press('Escape');assert.equal(repeatRequests.length,0);
+ const assign=page.getByRole('button',{name:'Assign 2 duties',exact:true});
+ await assign.click();await expect(page.getByRole('alert').filter({hasText:'Save unconfirmed'})).toBeVisible();
+ await assign.click();await expect(page.getByText('2 duties assigned. Workers can now confirm.',{exact:true}).first()).toBeVisible();
+ assert.equal(repeatRequests.length,2);await session.close();
  console.log(`PASS preparation setup, uncertain-save retry, scoped worker response, independent expense approval, advance, receipt and settlement ${width}px ${reducedMotion}`);
 }}catch(error){for(const context of browser.contexts())for(const page of context.pages()){console.error((await page.locator('body').innerText()).slice(0,5000));await page.screenshot({path:'/tmp/hbg-preparation-error.png',fullPage:true});}throw error;}finally{await browser.close();}

@@ -1,5 +1,7 @@
 // Match authored task keys only. Questions stay in memory and never trigger actions.
 const tasks = [
+  ["repeat", "How do I repeat duties?", /repeat|recurring|checklist|copy duties/i,
+    "Open Repeat a service checklist. Review the previous service, workers and deadlines, then assign the selected duties. Each worker confirms again."],
   ["prepare", "How do I prepare for service?", /prepar|rehears|coordinator|backup/i],
   ["assigned", "Who should I follow up with?", /assigned|follow[ -]?up|due today/i],
   ["visit", "How do I record a visit?", /visit|outreach|people reached/i],

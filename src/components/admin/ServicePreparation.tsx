@@ -2,6 +2,7 @@
 import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import RepeatDuties from "./RepeatDuties";
 import AddService from "./AddService";
 import { PersonPicker, useStaffPeople } from "./PersonPicker";
 import DutyCard from "./PreparationDutyCard";
@@ -20,6 +21,7 @@ export default function ServicePreparation() {
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true);
   const retry = useRef<{ signature: string; request: string } | null>(null);
+  const [checkedAt,setCheckedAt] = useState(0);
   const mounted = useRef(true);
   const saving = useRef(false);
   const [feedback, setFeedback] = useState<{service: string; target: string; action: string} | null>(null);
@@ -30,6 +32,7 @@ export default function ServicePreparation() {
     try {
       const next = await loadPreparation();
       if (mounted.current) {
+        setCheckedAt(Date.now());
         setState(next);
         setSelected((old) =>
           next.services.some((s) => s.id === old)
@@ -216,6 +219,12 @@ export default function ServicePreparation() {
                     Counts cover the duties you can see.
                   </p>
                 </div>
+                <RepeatDuties key={plan.id} state={state} plan={plan} now={checkedAt}
+                  lock={value => { saving.current = value; setBusy(value); }}
+                  saved={async count => {
+                    setMessage(count === 1 ? "Duty assigned. The worker can now confirm." : count + " duties assigned. Workers can now confirm.");
+                    await refresh();
+                  }} />
                 {state.lead && (
                   <details
                     open={!plan.version}
@@ -242,7 +251,7 @@ export default function ServicePreparation() {
                         <button disabled={busy} className={button}>
                           {busy ? "Saving coordinator…" : "Save coordinator"}
                         </button>
-                        <PulseHint label="Save coordinator">This person coordinates preparation for the selected service. Add each worker’s duty separately.</PulseHint>
+                        <PulseHint label="Save coordinator">This person coordinates preparation for the selected service. Add duties individually or use a matching checklist.</PulseHint>
                       </div>
                       {message && <p role="status" className="rounded-xl bg-pulse-50 p-3 text-sm">{message}</p>}
                     </form>
