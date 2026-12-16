@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {setup} from "./fixture.mjs";
 
-test("Home returns one actionable destination for the assigned worker or routed leader", {skip:!process.env.PGLITE_MODULE}, async t=>{
+async function homeFixture(t){
   const {db,login,ids}=await setup();
   t.after(()=>db.close());
   const migration=name=>readFileSync(new URL("../../supabase/migrations/"+name+".sql",import.meta.url),"utf8");
@@ -27,6 +27,11 @@ test("Home returns one actionable destination for the assigned worker or routed 
     await login(name);
     return (await db.query("select public.home_action() as item")).rows[0].item;
   };
+  return {db,ids,login,migration,service,task,notice,past,worker,leader,backup,next};
+}
+
+test("Home returns one actionable destination for the assigned worker or routed leader", {skip:!process.env.PGLITE_MODULE}, async t=>{
+  const {db,next,service,task,notice,worker,leader,backup}=await homeFixture(t);
   await db.exec("set role anon");
   await assert.rejects(db.query("select public.home_action()"),/permission denied/);
   await assert.rejects(next("unknown"),/Sign in required/);
@@ -59,4 +64,60 @@ test("Home returns one actionable destination for the assigned worker or routed 
   assert.equal(await next("second"),null);
   await db.exec("reset role;update preparation_private.plans set service_at=service_at-interval '1 hour';delete from duty_absence_private.routes");
   assert.equal(await next("second"),null);
+});
+
+test("H escalates only unresolved work to current supervisors", {skip:!process.env.PGLITE_MODULE}, async t=>{
+  const {db,ids,login,migration,service,task,notice,past,worker,leader,backup}=await homeFixture(t);
+  await db.exec("create schema training_private; create function training_private.is_lead_pastor() returns boolean language sql as $$select preparation_private.lead()$$;");
+  await db.exec(migration("20261213185313_duty_pastor_report").split("create function duty_report_private.snapshot")[0]+"commit;");
+  const absence=migration("20261213200316_duty_absence");
+  await db.exec(absence.slice(absence.indexOf("create function duty_absence_private.is_duty_pastor"),absence.indexOf("create function duty_absence_private.state")));
+  await db.exec(migration("20261216040000_home_reminders"));
+  const next=async name=>{
+    await login(name);
+    return (await db.query("select public.home_reminder() as item")).rows[0].item;
+  };
+  const change=async sql=>db.exec("reset role;"+sql);
+  await db.exec("set role anon");
+  await assert.rejects(db.query("select public.home_reminder()"),/permission denied/);
+  await assert.rejects(next("unknown"),/Sign in required/);
+  assert.equal(await next("member"),null);
+  assert.equal((await next("Media")).kind,"reply");
+  assert.equal((await next("second")).kind,"overdue");
+  await change("update preparation_private.tasks set response='accepted',due_at=now()+interval '25 hours'");
+  assert.equal(await next("Media"),null);
+  await change("update preparation_private.tasks set due_at=now()+interval '23 hours'");
+  assert.equal((await next("Media")).kind,"prepare");
+  assert.equal((await next("second")).kind,"report");
+  await change("update preparation_private.tasks set status='blocked'");
+  assert.equal((await next("second")).kind,"blocked");
+  assert.equal(await next("Media"),null);
+  await change("update preparation_private.tasks set status='done'");
+  assert.equal((await next("second")).kind,"report");
+  assert.equal(await next("lead"),null);
+  await change("update department_report_private.reports set assigned_at=now()-interval '26 hours'");
+  assert.equal((await next("lead")).kind,"reportReview");
+  await change("");
+  await db.query("insert into duty_report_private.reports(service_id,pastor_id) values($1,$3),($2,$3)",[service,past,ids.Pastorate]);
+  assert.equal(await next("lead"),null);
+  assert.equal((await next("Pastorate")).kind,"reportReview");
+  await change("update department_report_private.reports set submitted_at=now(),answers='{}';update preparation_private.tasks set status='todo',response='declined'");
+  await db.query("insert into duty_absence_private.routes values($1,$2)",[worker,leader]);
+  await db.query("insert into duty_absence_private.notices(id,service_id,worker_id,reason) values($1,$2,$3,'other')",[notice,service,worker]);
+  await db.query("insert into duty_absence_private.duties values($1,$2)",[notice,task]);
+  assert.equal(await next("Pastorate"),null);
+  await change("update duty_absence_private.notices set created_at=now()-interval '12 hours'");
+  assert.equal((await next("Pastorate")).kind,"noticeReview");
+  assert.equal((await next("second")).kind,"acknowledge");
+  assert.equal(await next("admin"),null);
+  await change("update duty_absence_private.notices set acknowledged_at=now()");
+  assert.equal((await next("Pastorate")).kind,"coverReview");
+  await change("update pastorate_assignments set active=false");
+  assert.equal(await next("Pastorate"),null);
+  assert.equal((await next("lead")).kind,"coverReview");
+  await change("update preparation_private.plans set cancelled=true");
+  assert.equal(await next("lead"),null);
+  await change("update preparation_private.plans set cancelled=false");
+  await db.query("update preparation_private.tasks set owner_id=$1,response='accepted'",[backup]);
+  assert.equal(await next("lead"),null);
 });
