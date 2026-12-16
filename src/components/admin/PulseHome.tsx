@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import MinistryLogo from "@/components/ui/MinistryLogo";
 import { useGuides } from "@/lib/help/useGuides";
 import { firstNameOf, greetingFor, searchEntries, type MenuEntry } from "@/lib/pulse/menu";
+import WorkerGuidance from "./WorkerGuidance";
 import PulseMenu from "./PulseMenu";
 
 type Result = { id: string; label: string; keywords: string; hint?: string; entry?: MenuEntry; href?: string };
@@ -62,6 +63,7 @@ export default function PulseHome({ name, entries, onAction, status }: {
           aria-describedby={ids + "-status"} aria-controls={ids + "-results"}
           className="min-h-14 w-full rounded-2xl border border-pulse-200 bg-white px-5 text-lg text-pulse-950 placeholder:text-pulse-950/60 focus:border-pulse-950 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pulse-950" />
       </form>
+      <div hidden={menuOpen || !!query.trim()}><WorkerGuidance /></div>
       {status && !menuOpen && <p role="alert" className="mt-4 rounded-xl bg-pulse-50 p-3 text-sm">{status}</p>}
       <p id={ids + "-status"} role="status" className="sr-only">{query.trim() ? results.length ? results.length + (results.length === 1 ? " match" : " matches") : "No matches" : ""}</p>
       <ul id={ids + "-results"} aria-label="Matches" className="mt-3 space-y-1">

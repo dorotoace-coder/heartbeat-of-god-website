@@ -134,7 +134,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
         workspace === "attendance" ? <><ServiceAttendance /><details className="rounded-xl border bg-white p-4"><summary className="min-h-11 cursor-pointer font-semibold">Add a person</summary><PeopleIntake /></details></> : <TreasurySummary />}
     </main>;
   }
-  // Home stays calm: no welcome popup, banner or helper. Getting started in the menu opens the journey.
+  // Home stays calm: one inline worker prompt, no automatic popup. Getting started in the menu opens the journey.
   if (home) return <><WelcomeJourney name={memberName} automatic={false} showTrigger={false} openRequest={journeyRequest} />{screen()}</>;
   return <>{requested !== "invitation" && <HomeLink />}{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-pulse-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-pulse-50 px-5 text-sm font-semibold text-pulse-950">Marriage &amp; Counselling</a></nav>}<WelcomeJourney name={memberName} automatic={requested === "overview"} />{screen()}<AskH key={requested ?? workspace} topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
 }

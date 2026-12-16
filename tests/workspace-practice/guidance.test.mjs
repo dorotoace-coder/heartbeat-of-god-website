@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {guidanceFixture} from "./guidance.mjs";
+
+test("H scopes, defers and retires guidance per worker and published revision", {skip:!process.env.PGLITE_MODULE}, async t=>{
+  const {db,login,worker,guide,ids}=await guidanceFixture();
+  t.after(()=>db.close());
+  await db.exec("insert into training_modules values ('media',1,'published'),('media',2,'draft'),('treasury',1,'published');set role anon");
+  await assert.rejects(guide(),/permission denied/);
+  await login("member");
+  assert.equal(await guide(),null);
+  await assert.rejects(guide("reviewed","Media","tour",1),/no longer/);
+  for(const dept of ["Attendance","Foundation School","Media","Treasury","Pastorate","Evangelism"]){
+    await login(dept);
+    assert.equal((await guide()).department,dept);
+  }
+  await guide("reviewed","Evangelism","tour",1);
+  assert.equal((await guide()).department,"Follow-up");
+  await login("Media");
+  await assert.rejects(guide("later","Treasury","course",1),/no longer/);
+  await assert.rejects(db.query("select * from workspace_private.guidance_receipts"),/permission denied/);
+  await guide("reviewed","Media","tour",1);
+  assert.equal((await guide()).revision,1);
+  await guide("later","Media","course",1);
+  assert.equal(await guide(),null);
+  await db.exec("reset role;update workspace_private.guidance_receipts set remind_after=now()-interval '1 hour' where kind='course'");
+  await login("Media");
+  assert.equal((await guide()).course,"media");
+  await guide("reviewed","Media","course",1);
+  await guide("later","Media","course",1);
+  assert.equal(await guide(),null);
+  await db.exec("reset role");
+  await db.query("insert into service_attendance_access values($1,true)",[ids.second]);
+  await login("second");
+  assert.equal((await guide()).department,"Attendance");
+  await assert.rejects(guide("reviewed","Media","tour",1),/no longer/);
+  await db.exec("reset role");
+  await db.query("insert into workspace_private.selection values($1,'media')",[ids.second]);
+  await login("second");
+  assert.equal((await guide()).kind,"tour");
+  await worker("Media","start");
+  assert.equal((await guide()).kind,"course");
+  await db.exec("reset role;update training_modules set status=case revision when 1 then 'archived' else 'published' end where id='media'");
+  await login("Media");
+  assert.equal((await guide()).revision,2);
+  await assert.rejects(guide("reviewed","Media","course",1),/no longer/);
+  await db.exec("reset role");
+  await db.query("insert into training_learners values($1,$1)",[ids.Media]);
+  await db.query("insert into training_progress values($1,'media',2,true,null)",[ids.Media]);
+  await login("Media");
+  assert.equal(await guide(),null);
+  await db.exec("reset role;delete from media_vault_staff;delete from service_attendance_access");
+  await login("second");
+  assert.equal(await guide(),null);
+  await assert.rejects(guide("reviewed","Media","course",2),/no longer/);
+});
