@@ -80,6 +80,9 @@ const tourPrompts: Record<string,string> = {
   treasury: "Would you like a tour of collections and deposits?",
   attendance: "Would you like a tour of service attendance?",
   media: "Would you like a tour of Media?",
+  pastorate: "Would you like help preparing for service?",
+  followup: "Would you like a tour of Follow-up?",
+  evangelism: "Would you like help recording an outreach visit?",
   school: "Would you like a Foundation School tour?",
   training: "Would you like help finding your lessons?",
   leadership: "Would you like help assigning a role?",
@@ -118,8 +121,11 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
     const timer = window.setTimeout(() => {
       const steps = visibleSteps();
       if (steps.length < 2) return;
-      if (["media", "attendance", "treasury"].includes(topic ?? "") &&
-          !steps.some(step => departmentFor(step)?.toLowerCase() === topic)) return;
+      const departments: Record<string, string> = {
+        media: "Media", attendance: "Attendance", treasury: "Treasury", school: "Foundation School",
+        pastorate: "Pastorate", followup: "Follow-up", evangelism: "Evangelism",
+      };
+      if (topic && departments[topic] && !steps.some(step => departmentFor(step) === departments[topic])) return;
       const key = "pulse-welcome-tour:" + topic;
       try {
         if (sessionStorage.getItem(key)) return;

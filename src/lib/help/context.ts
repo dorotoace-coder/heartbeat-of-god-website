@@ -1,5 +1,8 @@
 // Match authored task keys only. Questions stay in memory and never trigger actions.
 const tasks = [
+  ["prepare", "How do I prepare for service?", /prepar|rehears|coordinator|backup/i],
+  ["assigned", "Who should I follow up with?", /assigned|follow[ -]?up|due today/i],
+  ["visit", "How do I record a visit?", /visit|outreach|people reached/i],
   ["teacher", "I can’t find a teacher", /teacher|missing name|name.*missing|not.*list/i,
     "Check Assigned teacher first. For a new teacher, check that their login is confirmed and their profile has a name. Media, Attendance, Treasury and outreach workers cannot be added here."],
   ["enrol", "How do I enrol a student?", /enrol|student|learner/i],

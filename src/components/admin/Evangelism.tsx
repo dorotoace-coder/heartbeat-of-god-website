@@ -17,6 +17,7 @@ export default function Evangelism() {
   const [visits,setVisits] = useState<{id:string;location:string;visit_date:string;people_reached:number}[]>([]);
   const [status,setStatus] = useState("");
   const [busy,setBusy] = useState(false);
+  const [canGuide,setCanGuide] = useState(false);
   const [pastor,setPastor] = useState(false);
   const [revision,refresh] = useState(0);
   const visitId = useRef<string|null>(null);
@@ -31,6 +32,7 @@ export default function Evangelism() {
         supabase.rpc("staff_workspace")
       ]);
       if(!active) return;
+      setCanGuide(!access.error && (access.data === "pastor" || access.data === "evangelism"));
       if(team.error || tasks.error || done.error || history.error || access.error) {setStatus("Outreach records could not load. Refresh to retry."); return;}
       setPastor(access.data==="pastor");
       setWorkers(team.data); setQueue(tasks.data); setClosed(done.data); setVisits(history.data);
@@ -70,7 +72,7 @@ export default function Evangelism() {
     setStatus(result.error?"Worker could not be added. Check that the sign-in is confirmed and has no other department.":"Follow-up worker added.");
     if(!result.error) {form.reset();refresh(n=>n+1);}
   }
-  return <section className="grid gap-5 rounded-3xl bg-pulse-50 p-4 text-slate-950 sm:p-7">
+  return <section data-h-tutorial={canGuide ? "Evangelism" : undefined} className="grid gap-5 rounded-3xl bg-pulse-50 p-4 text-slate-950 sm:p-7">
     <header className="rounded-2xl bg-pulse-900 p-6 text-white">
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-pulse-gold">Win · Build · Send</p>
       <div className="flex min-w-0 items-center gap-1">
@@ -79,7 +81,7 @@ export default function Evangelism() {
       </div><Link href="/partnership?area=salvation-challenge" className="mt-3 inline-flex min-h-11 items-center text-sm text-white underline">Salvation Challenge partnership</Link>
       <p className="mt-2 max-w-xl text-sm text-pulse-100">Prepare, record a visit, and make sure each promised follow-up reaches a person.</p>
     </header>
-    <details className="rounded-2xl border border-pulse-100 bg-white p-5"><summary className="cursor-pointer font-semibold">A simple guide to sharing Christ</summary>
+    <details className="rounded-2xl border border-pulse-100 bg-white p-5"><summary data-h-step="Ask if the person would like to talk. Listen first and respect their answer." className="cursor-pointer font-semibold">A simple guide to sharing Christ</summary>
       <ol className="list-decimal space-y-2 py-3 pl-6"><li>Ask permission: “Could I share briefly what my faith in Jesus means to me?” Listen to their answer.</li>
       <li>Read John 3:16 together. Ask, “What stands out to you about how God loves the world?”</li>
       <li>Use 1 Corinthians 15:3–4 to explain Christ’s death and resurrection. Share a short example from your own life.</li>
@@ -91,7 +93,7 @@ export default function Evangelism() {
       <button disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-3 text-white disabled:opacity-50">Add worker</button>
     </form>}
     <form onSubmit={save} className="rounded-2xl border border-pulse-100 bg-white p-5"><fieldset disabled={busy} className="grid gap-3"><legend className="text-lg font-semibold">Record an outreach visit</legend>
-      <label>Date<input data-h-step="Record the visit date, location and total number of people reached." className={field} type="date" name="date" required/></label>
+      <label>Date<input data-h-task="visit" data-h-step="Record the visit date, location and total number of people reached." className={field} type="date" name="date" required/></label>
       <label>Where you went<input className={field} name="location" maxLength={200} required/></label>
       <label>People you spoke with, including unnamed visitors<input className={field} type="number" name="reached" min={rows.length} required/></label>
       <details><summary>Import paper records from a spreadsheet</summary><p>Use three columns named name, phone, address. Export as tab-separated text, then review each row below.</p>
@@ -106,9 +108,9 @@ export default function Evangelism() {
         {r.due && <label>Follow-up worker<select className={field} value={r.worker} required onChange={e=>edit(i,{worker:e.target.value})}><option value="">Choose a worker</option>{workers.map(w=><option key={w.user_id} value={w.user_id}>{w.full_name}</option>)}</select></label>}
         <button type="button" onClick={()=>setRows(list=>list.filter((_,j)=>i!==j))}>Remove from draft</button>
       </fieldset>)}
-      <button data-h-step="Add people who need follow-up. Confirm permission before recording contact details." className="rounded-lg border border-pulse-800 px-4 py-3 text-pulse-900" type="button" onClick={()=>setRows(list=>[...list,empty()])}>Add a person</button><button data-h-step="Check the details and save once. Look for the visit under Recent visits." className="rounded-lg bg-pulse-900 p-3 font-semibold text-white">Save visit</button>
+      <button data-h-step="Ask permission before recording contact details. For a promised follow-up, choose a date and a worker." className="rounded-lg border border-pulse-800 px-4 py-3 text-pulse-900" type="button" onClick={()=>setRows(list=>[...list,empty()])}>Add a person</button><button data-h-step="Check the details and save once. Look for the visit under Recent visits." className="rounded-lg bg-pulse-900 p-3 font-semibold text-white">Save visit</button>
     </fieldset></form><p role="status">{status}</p>
-    <h3 className="text-lg font-semibold">Follow-up list</h3>
+    <h3 data-h-step="Check the follow-up list for promised conversations. Record each outcome after the visit." className="text-lg font-semibold">Follow-up list</h3>
     {!queue.length && <p>No open follow-ups visible.</p>}
     {queue.map(t=><OutreachFollowupCard key={t.id} contact={t} workers={workers} onSaved={()=>refresh(n=>n+1)} />)}
     <h3 className="text-lg font-semibold">Recently closed follow-ups</h3>

@@ -5,8 +5,16 @@ const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3287";
 assert.equal(new URL(base).hostname, "127.0.0.1");
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 
-async function exercise(width, department, viewOnly=false) {
-  const workspace=department.toLowerCase();
+const routes = {
+  Media:"media", Treasury:"treasury", Attendance:"attendance", Pastorate:"pastorate",
+  "Foundation School":"school", "Follow-up":"followup", Evangelism:"evangelism",
+};
+async function exercise(width, department, mode="worker") {
+  const viewOnly=mode==="view only";
+  const lead=mode==="lead";
+  const routeName=routes[department];
+  // An assigned pastor can have another primary workspace. Both outreach screens share one role.
+  const workspace=lead ? "pastor" : routeName==="pastorate" ? "media" : routeName==="followup" ? "evangelism" : routeName;
 
   const context = await browser.newContext({viewport:{width,height:840},hasTouch:width===360,reducedMotion:width===360?"reduce":"no-preference"});
   const user = {id:workspace,role:"authenticated"};
@@ -33,6 +41,12 @@ async function exercise(width, department, viewOnly=false) {
       case "user": return reply(user);
       case "staff_workspace": return reply(workspace);
       case "staff_workspaces": return reply([workspace]);
+      case "profiles": return reply({full_name:"Fixture",role:lead?"owner":"staff"});
+      case "pastorate_is_lead": return reply(lead);
+      case "pastorate_assignments": return reply(routeName==="pastorate"?[{user_id:user.id,active:true}]:[]);
+      case "foundation_classes": return reply(mode==="empty"?[]:[{id:"class",title:"Sample",starts_on:"2026-01-04"}]);
+      case "foundation_roster": return reply([{person_id:"learner",full_name:"Sample learner"}]);
+      case "newcomer_access": return reply({lead});
       case "can_use_media_vault": return reply(workspace==="media");
       case "can_add_pulse_service": return reply(!viewOnly);
       case "service_attendance_access": return reply([{can_submit:!viewOnly,can_correct:false}]);
@@ -47,9 +61,9 @@ async function exercise(width, department, viewOnly=false) {
     if(width===360) await el.tap();
     else { await el.focus(); await page.keyboard.press("Enter"); }
   }
-  await page.goto(base+"/admin?view="+workspace);
+  await page.goto(base+"/admin?view="+routeName);
   await page.locator('[data-h-tutorial="'+department+'"]').waitFor();
-  if(workspace!=="media" && !viewOnly) await page.locator('[data-h-task="service"]').first().waitFor();
+  if(["treasury","attendance"].includes(workspace) && !viewOnly) await page.locator('[data-h-task="service"]').first().waitFor();
   await page.waitForLoadState("networkidle");
   checking=true;
   await press("Ask H");
@@ -80,10 +94,18 @@ async function exercise(width, department, viewOnly=false) {
   }
   const instructions=notes.join(" ");
   if(viewOnly) assert.doesNotMatch(instructions,/Save headcount|add a missing|before saving/i);
-  else assert.match(instructions, {Media:/Drive folder/,Attendance:/first timers/,Treasury:/bank reference/}[department]);
+  else if(mode==="empty") assert.match(instructions,/assign you a class/);
+  else assert.match(instructions, {
+    Media:/Drive folder/, Attendance:/first timers/, Treasury:/bank reference/, Pastorate:/backup/,
+    "Foundation School":/Present or Absent/, "Follow-up":/Assigned to me/, Evangelism:/permission/,
+  }[department]);
+  if(routeName==="school") assert.equal(instructions.includes("class name, first Sunday"),lead);
+  if(routeName==="pastorate") assert.equal(instructions.includes("Describe the area"),lead);
+  if(routeName==="followup") assert.doesNotMatch(instructions,/visit date, location/);
+  if(routeName==="evangelism") assert.doesNotMatch(instructions,/Assigned to me/);
   await press("Quick check");
   const choices=tour.getByRole("button");
-  const correct=workspace==="attendance"?0:1;
+  const correct=["attendance","pastorate","followup"].includes(routeName)?0:1;
   await choices.nth(1-correct).click();
   await tour.getByText(/Try again/).waitFor();
   await choices.nth(correct).click();
@@ -95,20 +117,24 @@ async function exercise(width, department, viewOnly=false) {
   await tour.waitFor({state:"hidden"});
   assert.deepEqual(writes,[]);
   checking=false;
-  for(const other of ["media","attendance","treasury"].filter(key=>key!==workspace)){
+  const permitted = new Set([workspace,routeName]);
+  if(workspace==="evangelism") permitted.add("followup");
+  for(const other of Object.values(routes).filter(key=>!lead && !permitted.has(key))){
     await page.goto(base+"/admin?view="+other);
-    await page.getByText(/belongs to another department/).waitFor();
+    await page.getByText(other==="pastorate"?/needs an active pastoral role/:/belongs to another department/).waitFor();
     await press("Ask H");
     assert.equal(await page.locator("[data-h-tutorial]").count(),0);
     assert.equal(await page.getByRole("button",{name:/tutorial/i}).count(),0);
   }
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log("PASS",department,width,viewOnly?"view only":"worker",notes.length);
+  console.log("PASS",department,width,mode,notes.length);
 }
 try {
   for(const width of [360,1280]){
-    for(const department of ["Media","Treasury","Attendance"]) await exercise(width,department);
-    await exercise(width,"Attendance",true);
+    for(const department of Object.keys(routes)) await exercise(width,department);
+    await exercise(width,"Attendance","view only");
+    await exercise(width,"Foundation School","empty");
+    for(const department of ["Foundation School","Pastorate"]) await exercise(width,department,"lead");
   }
 } finally {await browser.close();}
