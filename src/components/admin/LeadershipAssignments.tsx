@@ -38,7 +38,7 @@ function Names({ people, label, value, onChange }: {
   people: Person[]; label: string; value: string; onChange: (id: string) => void;
 }) {
   return <div>
-    <label>{label}<select required className={field} value={value} onChange={e => onChange(e.target.value)}>
+    <label>{label}<select data-h-step={`Choose the correct person for “${label}”. Check for similar names before saving.`} required className={field} value={value} onChange={e => onChange(e.target.value)}>
       <option value="">Choose a person</option>
       {people.map(p => <option key={p.id} value={p.id} disabled={p.ambiguous}>{p.name}{p.ambiguous && " · duplicate name"}</option>)}
     </select></label>
@@ -55,7 +55,7 @@ function Register({ data, save, teacher }: { data: Snapshot; save: Save; teacher
       "Give " + nameOf(data, person) + (teacher ? " Foundation School teacher access? Training completed on " + date + "." : " follow-up worker access?"));
   }
   return <details className="border-t border-pulse-100">
-    <summary className="min-h-11 cursor-pointer py-3 font-semibold">{teacher ? "Record a trained teacher" : "Add a follow-up worker"}</summary>
+    <summary data-h-step="Open this section to register an eligible person. Choose their confirmed account." className="min-h-11 cursor-pointer py-3 font-semibold">{teacher ? "Record a trained teacher" : "Add a follow-up worker"}</summary>
     <form onSubmit={submit} className="space-y-3">
       <div className="flex min-w-0 items-center gap-1">
         <p className={note}>Only people eligible for a new assignment appear here. Existing department access stays in place.</p>
@@ -64,8 +64,8 @@ function Register({ data, save, teacher }: { data: Snapshot; save: Save; teacher
           : "Check the confirmed login and profile name. Look for existing workers under Follow-up worker before adding anyone."}</PulseHint>
       </div>
       <Names label={teacher ? "Trained teacher" : "New worker"} value={person} onChange={setPerson} people={data.people.filter(p => p.available)} />
-      {teacher && <label className="block">Training completed<input type="date" required name="trained" className={field} /></label>}
-      <button className={button}>{teacher ? "Save teacher" : "Add worker"}</button>
+      {teacher && <label className="block">Training completed<input data-h-step="Enter the date the teacher actually completed training." type="date" required name="trained" className={field} /></label>}
+      <button data-h-step="Review the name before saving. Confirm only if you intend to grant access." className={button}>{teacher ? "Save teacher" : "Add worker"}</button>
     </form>
   </details>;
 }
@@ -90,7 +90,7 @@ function School({ data, save }: { data: Snapshot; save: Save }) {
   }
   return <>
     {teachers.length ? <form onSubmit={submit} className="space-y-4">
-      <label className="block">Class<select className={field} required value={target} onChange={e => setTarget(e.target.value)}>
+      <label className="block">Class<select data-h-step="Choose an existing class or Create a class. For a new class enter its name and first Sunday." className={field} required value={target} onChange={e => setTarget(e.target.value)}>
         <option value="">Choose a class</option>
         {data.classes.map(c => <option key={c.id} value={c.id}>{c.title} · {c.date} · {nameOf(data, c.teacher)}</option>)}
         <option value="new">Create a class</option>
@@ -100,7 +100,7 @@ function School({ data, save }: { data: Snapshot; save: Save }) {
         <label className="block">First Sunday<input className={field} required name="date" type="date" /></label>
       </>}
       <Names label="Assigned teacher" people={teachers} value={teacher} onChange={setTeacher} />
-      <button className={button} disabled={course?.teacher === teacher}>{target === "new" ? "Save class and teacher" : "Assign teacher"}</button>
+      <button data-h-step="Check the assigned teacher. Confirming a new teacher replaces the previous assignment." className={button} disabled={course?.teacher === teacher}>{target === "new" ? "Save class and teacher" : "Assign teacher"}</button>
     </form> : <p>Record a trained teacher first. Then you can create a class or assign an existing one.</p>}
     <Register teacher data={data} save={save} />
     <Link className={link} href="?view=school">Open school administration</Link>
@@ -250,7 +250,7 @@ export default function LeadershipAssignments() {
       <h1 className="text-2xl font-semibold">Leadership &amp; Assignments</h1>
       <PulseHint label="Leadership and assignments">Choose the responsibility under Manage. For Foundation School, record a trained teacher before assigning a class.</PulseHint>
     </div>
-    <label className="block">Manage<select className={field} value={task} disabled={busy}
+    <label className="block">Manage<select data-h-step="Choose the responsibility you want to assign. The form changes with your selection." className={field} value={task} disabled={busy}
       onChange={e => { setTask(e.target.value as Task); setMessage(""); }}>
       {Object.entries(tasks).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
     </select></label>

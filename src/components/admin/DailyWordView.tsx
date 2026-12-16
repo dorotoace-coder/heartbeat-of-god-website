@@ -227,7 +227,7 @@ export function DailyWordView() {
           </p>
         </div>
         {canEdit && !form && (
-          <button
+          <button data-h-step="Start a new reading. Check the date before publishing."
             onClick={() => { setFormError(null); setForm(empty()); }}
             className="inline-flex items-center gap-2 rounded-xl bg-pulse-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-pulse-800"
           >

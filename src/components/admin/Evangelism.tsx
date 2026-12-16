@@ -91,7 +91,7 @@ export default function Evangelism() {
       <button disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-3 text-white disabled:opacity-50">Add worker</button>
     </form>}
     <form onSubmit={save} className="rounded-2xl border border-pulse-100 bg-white p-5"><fieldset disabled={busy} className="grid gap-3"><legend className="text-lg font-semibold">Record an outreach visit</legend>
-      <label>Date<input className={field} type="date" name="date" required/></label>
+      <label>Date<input data-h-step="Record the visit date, location and total number of people reached." className={field} type="date" name="date" required/></label>
       <label>Where you went<input className={field} name="location" maxLength={200} required/></label>
       <label>People you spoke with, including unnamed visitors<input className={field} type="number" name="reached" min={rows.length} required/></label>
       <details><summary>Import paper records from a spreadsheet</summary><p>Use three columns named name, phone, address. Export as tab-separated text, then review each row below.</p>
@@ -106,7 +106,7 @@ export default function Evangelism() {
         {r.due && <label>Follow-up worker<select className={field} value={r.worker} required onChange={e=>edit(i,{worker:e.target.value})}><option value="">Choose a worker</option>{workers.map(w=><option key={w.user_id} value={w.user_id}>{w.full_name}</option>)}</select></label>}
         <button type="button" onClick={()=>setRows(list=>list.filter((_,j)=>i!==j))}>Remove from draft</button>
       </fieldset>)}
-      <button className="rounded-lg border border-pulse-800 px-4 py-3 text-pulse-900" type="button" onClick={()=>setRows(list=>[...list,empty()])}>Add a person</button><button className="rounded-lg bg-pulse-900 p-3 font-semibold text-white">Save visit</button>
+      <button data-h-step="Add people who need follow-up. Confirm permission before recording contact details." className="rounded-lg border border-pulse-800 px-4 py-3 text-pulse-900" type="button" onClick={()=>setRows(list=>[...list,empty()])}>Add a person</button><button data-h-step="Check the details and save once. Look for the visit under Recent visits." className="rounded-lg bg-pulse-900 p-3 font-semibold text-white">Save visit</button>
     </fieldset></form><p role="status">{status}</p>
     <h3 className="text-lg font-semibold">Follow-up list</h3>
     {!queue.length && <p>No open follow-ups visible.</p>}

@@ -450,3 +450,10 @@
     transition: none !important;
   }
 }
+
+/* H points out the real control without intercepting taps or changing layout. */
+.pulse-workspace [data-h-current] {
+  outline: 3px solid var(--color-pulse-700);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px white;
+}

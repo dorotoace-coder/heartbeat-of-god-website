@@ -52,7 +52,7 @@ export default function TaskForm({
     <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
       <label className="sm:col-span-2">
         Duty
-        <input
+        <input data-h-step="Describe one clear task. Choose the responsible worker and a backup if needed."
           name="title"
           required
           minLength={3}
@@ -107,7 +107,7 @@ export default function TaskForm({
         Use operational details only. Editing a duty asks its workers to confirm
         again.
       </p>
-      <button disabled={busy} className={button}>
+      <button data-h-step="Check the deadline and worker before saving. Watch for their reply." disabled={busy} className={button}>
         {task ? "Save duty changes" : "Add duty"}
       </button>
       <p role="status" className="text-sm">{feedback}</p>

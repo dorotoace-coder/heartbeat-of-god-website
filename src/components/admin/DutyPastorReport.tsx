@@ -193,7 +193,7 @@ export default function DutyPastorReport() {
                 : <input className={field} name={name} type={type} min={type === "number" ? 0 : undefined} max={type === "number" ? 99999 : undefined} maxLength={180} defaultValue={service.content?.[name] ?? ""} />}
             </label>)}
             <div className="flex flex-wrap gap-3 sm:col-span-2">
-              <button className={button} value="save">Save draft</button>
+              <button data-h-step="Save a draft to finish later. Submit only after reviewing the service details." className={button} value="save">Save draft</button>
               <button className="min-h-11 rounded-xl bg-pulse-900 px-4 text-white" value="submit">Submit for review</button>
             </div>
           </fieldset>

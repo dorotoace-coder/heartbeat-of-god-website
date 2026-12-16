@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import HWalkthrough, { visibleSteps } from "./HWalkthrough";
 import HBible from "./HBible";
 import { assistance, type HelpReason } from "@/lib/help/proactive";
 import { helpAnswer, signInGuide } from "@/lib/help/self-service";
 import { useGuides } from "@/lib/help/useGuides";
 
-function HelpPanel({ topic, publicOnly, close, initial = "" }: { topic?: string; publicOnly: boolean; close: () => void; initial?: string }) {
+function HelpPanel({ topic, publicOnly, close, walk, initial = "" }: { topic?: string; publicOnly: boolean; close: () => void; walk?: () => void; initial?: string }) {
   const { guides, state, retry } = useGuides(!publicOnly);
   const [question, setQuestion] = useState(initial);
   const [asked, setAsked] = useState(initial);
@@ -21,6 +22,7 @@ function HelpPanel({ topic, publicOnly, close, initial = "" }: { topic?: string;
     className="mb-2 max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto rounded-2xl border border-pulse-100 bg-white/95 p-5 backdrop-blur-xl text-left text-slate-950 shadow-xl">
     <header className="flex items-center justify-between"><h2 className="text-xl font-semibold">Ask H</h2>
       <button type="button" onClick={close} className="min-h-11 px-2 underline">Close</button></header>
+    {walk && <button type="button" onClick={walk} className="mb-3 min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold">Show me around this page</button>}
     <p className="text-sm">What do you want to do? Leave out names and phone numbers.</p>
     <form onSubmit={e => { e.preventDefault(); setAsked(question); }} className="my-3 flex gap-2">
       <input ref={input} aria-label="Your question for H" required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-base" />
@@ -33,6 +35,17 @@ function HelpPanel({ topic, publicOnly, close, initial = "" }: { topic?: string;
       {result.guide && !publicOnly && <a className="underline" href={"/admin?view=help&guide="+encodeURIComponent(result.guide.id)}>Open {result.guide.title}</a>}</>}</div>
   </section>;
 }
+
+const tourPrompts: Record<string,string> = {
+  treasury: "Would you like a tour of collections and deposits?",
+  attendance: "Would you like help recording a headcount?",
+  media: "Would you like help finding your upload tools?",
+  school: "Would you like a Foundation School tour?",
+  training: "Would you like help finding your lessons?",
+  leadership: "Would you like help assigning a role?",
+  preparation: "Would you like a tour of service preparation?",
+  "next-action": "Would you like help checking your next task?",
+};
 
 export default function AskH({ topic, publicOnly = false, launcher = true }: { topic?: string; publicOnly?: boolean; launcher?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -55,15 +68,53 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
     window.addEventListener("pulse-help", offer);
     return () => window.removeEventListener("pulse-help", offer);
   }, [topic, publicOnly]);
+  const [tour,setTour] = useState<HTMLElement | null>(null);
+  const [offerTour,setOfferTour] = useState(false);
+  const [available,setAvailable] = useState(false);
+  useEffect(() => {
+    if (publicOnly || !launcher) return;
+    const timer = window.setTimeout(() => {
+      if (visibleSteps().length < 2) return;
+      const key = "pulse-welcome-tour:" + topic;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key,"1");
+        setOfferTour(true);
+      } catch { /* Ask H remains available without storage. */ }
+    }, 900);
+    const cancel = () => window.clearTimeout(timer);
+    window.addEventListener("pointerdown",cancel,{once:true});
+    window.addEventListener("keydown",cancel,{once:true});
+    return () => {
+      cancel();
+      window.removeEventListener("pointerdown",cancel);
+      window.removeEventListener("keydown",cancel);
+    };
+  }, [topic, publicOnly, launcher]);
+  function begin() {
+    setOfferTour(false);
+    setOpen(false);
+    setTour(visibleSteps()[0] ?? null);
+  }
+  function stop() {
+    setTour(null);
+    requestAnimationFrame(() => button.current?.focus({preventScroll:true}));
+  }
+  if (tour) return <HWalkthrough start={tour} close={stop} />;
   const invitation = nudge && !open ? <div role="status" className="mb-2 w-full max-w-[22rem] rounded-2xl border border-pulse-200 bg-white p-4 text-sm text-slate-950 shadow-lg">
       <p>{assistance[nudge].prompt}</p>
       <div className="mt-2 flex gap-4"><button type="button" className="min-h-11 font-semibold underline" onClick={() => { setInitial(assistance[nudge].question); setOpen(true); setNudge(null); }}>Guide me</button>
       <button type="button" className="min-h-11 underline" onClick={() => setNudge(null)}>Not now</button></div>
     </div> : null;
   return <aside className="fixed bottom-3 right-3 z-40 flex flex-col items-end print:hidden">
+    {offerTour && !open && !nudge && <div className="mb-2 max-w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-pulse-200 bg-white p-3 text-sm text-pulse-950 shadow-lg">
+      <p>{tourPrompts[topic ?? ""] ?? "Would you like a quick tour?"} You decide what to save.</p>
+      <button type="button" onClick={begin} className="min-h-11 px-3 font-semibold">Show me</button>
+      <button type="button" onClick={()=>setOfferTour(false)} className="min-h-11 px-3 underline">Maybe later</button>
+    </div>}
     {slot ? createPortal(invitation, slot) : invitation}
-    {open && <HelpPanel initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
+    {open && <HelpPanel walk={available ? begin : undefined} initial={initial} topic={topic} publicOnly={publicOnly} close={() => {setOpen(false);button.current?.focus();}} />}
     {launcher && <button ref={button} type="button" aria-expanded={open} aria-controls={open ? "ask-h-panel" : undefined}
-      onClick={() => setOpen(!open)} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
+      onClick={() => {setAvailable(!publicOnly && visibleSteps().length > 1);setOfferTour(false);setOpen(!open);}} className={`h-helper min-h-11 rounded-full px-4 font-semibold text-white ${open ? "" : "h-helper-welcome"}`}><HBible /><span>Ask H</span></button>}
   </aside>;
 }

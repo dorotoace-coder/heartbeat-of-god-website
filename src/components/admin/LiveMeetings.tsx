@@ -49,10 +49,10 @@ export default function LiveMeetings() {
     {!meetings.length && <p>No meetings set up yet.</p>}
     {meetings.map(meeting => <form key={meeting.program} className="space-y-4 rounded-xl border bg-white p-6" onSubmit={event => { event.preventDefault(); void save(meeting); }}>
       <h2 className="text-xl font-semibold">{meeting.title}</h2><p>{meeting.audience === "restricted" ? "Private meeting" : "Public Sunday service"}</p>
-      <label className="block">Program name<input required maxLength={120} value={meeting.title} onChange={event => update(meeting.program,{title:event.target.value})} className="mt-2 block w-full rounded border p-3" /></label>
+      <label className="block">Program name<input data-h-step="Use the programme name visitors should see on the welcome page." required maxLength={120} value={meeting.title} onChange={event => update(meeting.program,{title:event.target.value})} className="mt-2 block w-full rounded border p-3" /></label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label>Service date and start time ({TIME_LABEL})<input type="datetime-local" value={watInput(meeting.starts_at)} onChange={event => { try { update(meeting.program,{starts_at:watInstant(event.target.value)}); } catch(error) { setMessage((error as Error).message); } }} className="mt-2 block w-full rounded border p-3" /></label>
-        <label>Planned Zoom opening ({TIME_LABEL})<input type="datetime-local" value={watInput(meeting.opens_at)} onChange={event => { try { update(meeting.program,{opens_at:watInstant(event.target.value)}); } catch(error) { setMessage((error as Error).message); } }} className="mt-2 block w-full rounded border p-3" /></label>
+        <label>Planned Zoom opening ({TIME_LABEL})<input data-h-step="Set the planned opening separately from the service start." type="datetime-local" value={watInput(meeting.opens_at)} onChange={event => { try { update(meeting.program,{opens_at:watInstant(event.target.value)}); } catch(error) { setMessage((error as Error).message); } }} className="mt-2 block w-full rounded border p-3" /></label>
       </div>
       <p className="text-sm">These times appear on the public welcome page for Sunday service. They do not open the room. Set Open now when your host is ready.</p>
       <label className="block">Official invitation URL<input type="password" autoComplete="off" value={meeting.invitation_url ?? ""} onChange={event => update(meeting.program, { invitation_url: event.target.value })} className="mt-2 block w-full rounded border p-3" /></label>

@@ -198,19 +198,19 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
       <fieldset disabled={saving} aria-describedby={retryRequired ? "collection-notice" : undefined} className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-4 text-lg font-bold">Record a collection</legend>
         <ServiceSelector value={service} onChange={setService} />
-        <label>Giving category<select className={field} name="category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((value) =>
+        <label>Giving category<select data-h-step="Choose the giving category and payment method. Use separate entries for different methods." className={field} name="category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((value) =>
           <option key={value} value={value}>{label(value)}</option>)}</select></label>
         <label>Payment method<select className={field} value={method} onChange={(event) => setMethod(event.target.value)}>{methods.map((value) =>
           <option key={value} value={value}>{label(value)}</option>)}</select></label>
         {needsGiver && <GiverPicker churchId={churchId} value={giverId} onChange={setGiverId} />}
         <label>Currency<select className={field} name="currency" defaultValue={workspaceBrand.defaultCurrency}><option>NGN</option><option>CAD</option></select></label>
-        <label>Amount<input className={field} name="amount" type="number" inputMode="decimal" min="0.01" max="999999999999.99" step="0.01" required /></label>
+        <label>Amount<input data-h-step="Check the currency and enter the amount. Complete the verification fields below." className={field} name="amount" type="number" inputMode="decimal" min="0.01" max="999999999999.99" step="0.01" required /></label>
         {method === "cash" ? <>
           <label>First cash counter<input className={field} name="counter1" maxLength={100} required /></label>
           <label>Second cash counter<input className={field} name="counter2" maxLength={100} required /></label>
         </> : <label>Verified by<input className={field} name="counter1" maxLength={100} required /></label>}
       </fieldset>
-      <button disabled={saving || !service} className="min-h-11 rounded-lg bg-pulse-900 px-5 text-white disabled:opacity-60">
+      <button data-h-step="Review the entry first. Record it once and check pending collections for confirmation." disabled={saving || !service} className="min-h-11 rounded-lg bg-pulse-900 px-5 text-white disabled:opacity-60">
         {saving ? "Saving…" : retryRequired ? "Retry collection" : "Record collection"}
       </button>
       <p id="collection-notice" role="status">{notice}</p>

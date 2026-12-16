@@ -76,9 +76,9 @@ export default function PastorateAccess() {
       <p className="text-sm text-slate-600">Use an existing Pulse OS login email. Saving the same account replaces its pastoral role. The role opens the pastor’s own assignment and the Sunday rehearsal guide. Enrol them in training separately.</p>
       <label>Pastor’s name<input name="name" required maxLength={160} className={input}/></label>
       <label>Existing login email<input name="email" type="email" required className={input}/></label>
-      <label>Responsibility<input name="responsibility" required minLength={3} maxLength={160} placeholder="Assistant Pastor, Field Pastor or Welfare" className={input}/></label>
+      <label>Responsibility<input data-h-step="Describe the area of service and what the pastor will oversee." name="responsibility" required minLength={3} maxLength={160} placeholder="Assistant Pastor, Field Pastor or Welfare" className={input}/></label>
       <label>Assignment and authority limits<textarea name="assignment" required minLength={5} maxLength={2000} className={input}/></label>
-      <label>Review date<input name="review" type="date" required className={input}/></label>
+      <label>Review date<input data-h-step="Choose when to review the assignment together." name="review" type="date" required className={input}/></label>
       <button disabled={busy} className="min-h-11 rounded-xl bg-pulse-950 p-3 text-white">Approve pastoral role</button>
     </form>}
     {rows.map(row => <article key={row.user_id} className="mt-5 border-t pt-4">

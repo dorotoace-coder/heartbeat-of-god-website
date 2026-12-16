@@ -80,7 +80,7 @@ export function InquiriesView() {
 
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
-          <button
+          <button data-h-step="Choose a request type to narrow the list."
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
@@ -153,7 +153,7 @@ export function InquiriesView() {
 
                 <div className="flex flex-col items-end gap-1">
                   <div className="relative">
-                    <select
+                    <select data-h-step="Update the status to reflect the action already taken."
                       aria-label={`Status for ${inq.full_name}`}
                       value={inq.status}
                       disabled={!!saving[inq.id]}

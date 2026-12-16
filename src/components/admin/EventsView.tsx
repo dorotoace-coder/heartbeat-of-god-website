@@ -306,7 +306,7 @@ export function EventsView() {
           <p className="text-sm text-slate-500">Services and special events.</p>
         </div>
         {canCreate && (
-          <button onClick={() => { setEditingEvent(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-pulse-700 hover:bg-pulse-800 text-white rounded-xl font-bold transition-all shadow-lg shadow-pulse-600/20 hover:scale-[1.02]">
+          <button data-h-step="Open the event form. Check dates and location before saving." onClick={() => { setEditingEvent(null); setModalOpen(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-pulse-700 hover:bg-pulse-800 text-white rounded-xl font-bold transition-all shadow-lg shadow-pulse-600/20 hover:scale-[1.02]">
             <Plus size={18} />
             Create event
           </button>

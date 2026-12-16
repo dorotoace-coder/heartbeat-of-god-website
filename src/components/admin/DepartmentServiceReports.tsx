@@ -129,7 +129,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
           </dl>
         </details> : !service && (report.available ? <form onSubmit={event => submit(event, report)}>
           <fieldset disabled={busy} className="space-y-3">
-            <label className="block">{template.check}<select className={field} name="check" required>
+            <label className="block">{template.check}<select data-h-step="Answer for this service only. Add the requested figures if available." className={field} name="check" required>
               <option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option>
             </select></label>
             {template.extra && <label className="block">{template.extra}<select className={field} name="extra">
@@ -139,7 +139,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
             <p className="text-sm">You, the duty pastor and the Lead Pastor can see this report.</p>
             {template.id !== "prayer" && <label className="block">{template.notes}<textarea className={field} name="notes" maxLength={400} rows={2} /></label>}
             <p className="text-sm text-slate-600">Keep notes operational. Use your restricted workspace for personal, incident or financial details.</p>
-            <button className={button}>Submit report</button>
+            <button data-h-step="Review your answers first. After submission, check that the report is marked submitted." className={button}>Submit report</button>
           </fieldset>
         </form> : <p className="text-sm">You can submit once this service starts.</p>)}
         {service && state?.lead && !report.submitted && (remove === report.department ? <div className="flex flex-wrap gap-2">
