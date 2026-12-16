@@ -51,8 +51,8 @@ export default function Hero() {
       </div>
       <div aria-hidden className="grain absolute inset-0 opacity-40" />
 
-      {/* Layer 5 — content */}
-      <div className="hero3d-layer relative mx-auto w-full max-w-7xl px-5 pb-16 pt-32 sm:px-8 md:pb-24" style={depth(0.35)}>
+      {/* Keep interactive content stationary above the moving scenery */}
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-16 pt-32 sm:px-8 md:pb-24">
         <div className="max-w-2xl animate-fade-up">
           <p className="mb-6 inline-flex items-center gap-3 text-[0.72rem] font-bold uppercase tracking-[0.26em] text-gold">
             <span aria-hidden className="h-px w-8 bg-gold/60" />A Global Movement for Spiritual Awakening
@@ -72,7 +72,8 @@ export default function Hero() {
           </div>
         </div>
 
-        <dl className="mt-16 grid max-w-3xl grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
+        <div id="wordie-welcome" className="mt-4 min-h-16" />
+        <dl id="service-times" className="mt-6 grid max-w-3xl grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
           {SERVICE_TIMES.map((s) => (
             <div key={s.name} className="bg-ink/70 px-5 py-4 backdrop-blur">
               <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-white/60">{s.name}</dt>
