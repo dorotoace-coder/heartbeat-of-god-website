@@ -343,7 +343,7 @@ export default function PrivateMediaVault() {
     <p className="text-sm text-slate-600">Private images, audio and video up to 50 MB per file. Larger videos go in the shared Google Drive folder and are added under Large videos. Uploads over 6 MB resume if the connection drops.</p>
     <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
       <label className="grid min-w-0 gap-2">Image, video or audio
-        <input data-h-step="Choose an image, audio file or video up to 50 MB. Use Large videos for bigger files." className="max-w-full" name="asset" type="file" accept="image/*,video/*,audio/*" required />
+        <input data-h-task="upload" data-h-step="Choose an image, audio file or video up to 50 MB. Use Large videos for bigger files." className="max-w-full" name="asset" type="file" accept="image/*,video/*,audio/*" required />
       </label>
       <button data-h-step="Check your file, then upload it. Wait for confirmation before leaving." disabled={busy} className="rounded-lg bg-pulse-900 px-4 py-2 text-white">{busy ? "Uploading…" : status.startsWith("Upload paused") ? "Retry upload" : "Upload file"}</button>
     </form>

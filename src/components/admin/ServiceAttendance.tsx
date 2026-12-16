@@ -114,7 +114,7 @@ export default function ServiceAttendance() {
             }} />
             {fields.map(([key, label]) => (
               <label key={key} className="text-sm font-semibold">{label}
-                <input data-h-step="Enter men, women and children. Include newcomers in those counts and record first timers separately." className={input} type="number" inputMode="numeric" min="0" max="100000" required
+                <input data-h-task="count" data-h-step="Enter men, women and children. Include newcomers in those counts and record first timers separately." className={input} type="number" inputMode="numeric" min="0" max="100000" required
                   disabled={!service || service.recorded} placeholder={service?.recorded ? "See recent headcounts below" : undefined}
                   value={service?.recorded ? "" : counts[key]} onChange={(event) => setCounts({ ...counts, [key]: Number(event.target.value) })} />
               </label>

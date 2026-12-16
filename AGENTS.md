@@ -22,3 +22,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Use the shared PulseHint component inside the same access checks as the task. Keep it outside labels, links, buttons and summaries. Never include personal data or private procedures.
 - Check hover, touch, keyboard activation, Escape, narrow screens and reduced motion. Opening help must never submit a form or change data. Update the guidance whenever the workflow changes.
 - Add short data-h-step guidance on the actual controls in task order. H highlights rendered steps only. Never automate a submission or include user values in a tour. Test dismissal, replay and zero writes before the worker acts.
+- For common questions, pair data-h-task with data-h-step and register a short prompt in the shared help catalogue. Match visible tasks only. Keep questions local and test both eligible and unrelated roles.

@@ -33,7 +33,7 @@ export default function MyNextAction() {
       <p className="text-sm">Due {dateLabel(next.task.due_at)}</p>
       {next.task.arrival_at && <p className="text-sm">Arrive {dateLabel(next.task.arrival_at)}</p>}
       {next.kind === 'reply' ? <div className="flex flex-wrap gap-3">
-        <button data-h-step="Check the date and duty. Choose the reply that reflects your availability." type="button" disabled={busy} className={`${button} bg-pulse-950 text-white`} onClick={() => void respond(next.task,'accepted')}>I can serve</button>
+        <button data-h-task="duty" data-h-step="Check the date and duty. Choose the reply that reflects your availability." type="button" disabled={busy} className={`${button} bg-pulse-950 text-white`} onClick={() => void respond(next.task,'accepted')}>I can serve</button>
         <button type="button" disabled={busy} className={button} onClick={() => void respond(next.task,'declined')}>I can’t serve</button>
       </div> : <Link className={`${button} inline-flex items-center`} href={dutyLink(next.plan.id,next.task.id)}>{next.kind === 'receipt' ? 'Submit receipt' : 'Open my duty'}</Link>}
       {actions.length > 1 && <p className="text-sm text-slate-600">{actions.length - 1} more {actions.length === 2 ? 'duty' : 'duties'}. See Service preparation.</p>}

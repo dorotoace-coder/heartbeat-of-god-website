@@ -40,7 +40,7 @@ export default function ServiceSelector({ value, onChange, exclude, headcount = 
   return (
     <div className="col-span-full space-y-2"><label className="block text-sm font-semibold">
       {label}
-      <select data-h-step="Choose the service by date and time. Check for an existing record first." required={required} value={value?.id ?? ""} onChange={(event) =>
+      <select data-h-task="service" data-h-step="Choose the service by date and time. Check for an existing record first." required={required} value={value?.id ?? ""} onChange={(event) =>
         onChange(choices.find((service) => service.id === event.target.value) ?? null)}
         className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-950">
         <option value="">Choose a {workspaceBrand.location} service</option>
