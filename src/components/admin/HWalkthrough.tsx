@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ReviewButton } from "./WorkerGuidance";
 import HBible from "./HBible";
 
 // Only authored instructions on rendered controls. Never read field values or click on behalf of a worker.
@@ -37,6 +38,8 @@ export function departmentFor(step?: HTMLElement) {
 }
 
 function QuickCheck({ department, finish }: { department: keyof typeof checks; finish: () => void }) {
+  const params = new URLSearchParams(window.location.search);
+  const revision = params.get("guidance") === department ? Number(params.get("revision")) : 0;
   const [answerIndex, question, first, second, explanation] = checks[department];
   const [correct, setCorrect] = useState<boolean | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -49,7 +52,8 @@ function QuickCheck({ department, finish }: { department: keyof typeof checks; f
         onClick={() => setCorrect(index === answerIndex)}>{answer}</button>)}
     <p role="status" className="my-2 text-sm">{correct !== null && (correct ? "Well done! " : "Try again. ") + explanation}</p>
     <p className="mb-2 text-sm">This check is for review only. For a recorded assessment, choose Practise safely in Ask H.</p>
-    <button ref={done} type="button" className={action+" bg-pulse-950 text-white"} onClick={finish}>{correct ? "Finish" : "Skip check"}</button>
+    {revision > 0 && <ReviewButton item={{ department, kind: "tour", revision }} label="Finish tour" />}
+    <button ref={done} type="button" className={action+" bg-pulse-950 text-white"} onClick={finish}>{revision > 0 ? "Exit without saving" : correct ? "Finish" : "Skip check"}</button>
   </>;
 }
 

@@ -120,6 +120,25 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
   const [available,setAvailable] = useState(false);
   useEffect(() => {
     if (publicOnly || !launcher) return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("guidance");
+    if (requested && params.get("view") === topic && topic !== "training") {
+      // Department controls may arrive after the workspace access checks.
+      const root = document.querySelector(".pulse-workspace");
+      if (!root) return;
+      const observer = new MutationObserver(findTarget);
+      function findTarget() {
+        const target = visibleSteps().find(el => departmentFor(el) === requested);
+        if (!target) return;
+        observer.disconnect();
+        setTour(target);
+      }
+      observer.observe(root, { subtree: true, childList: true, attributes: true });
+      const frame = requestAnimationFrame(findTarget);
+      const timeout = window.setTimeout(() => observer.disconnect(), 15000);
+      return () => { observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timeout); };
+    }
+    if (requested && topic === "training") return;
     const timer = window.setTimeout(() => {
       const steps = visibleSteps();
       if (steps.length < 2) return;

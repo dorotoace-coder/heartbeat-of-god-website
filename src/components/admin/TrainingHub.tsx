@@ -16,6 +16,7 @@ import {
   type EnrolmentRow,
 } from "@/lib/training/content";
 import { useAccessFlags } from "@/lib/people/useAccessFlags";
+import { ReviewButton } from "./WorkerGuidance";
 import TrainingReader from "./TrainingReader";
 import TrainingEditor from "./TrainingEditor";
 import TrainingManagement from "./TrainingManagement";
@@ -29,6 +30,7 @@ export default function TrainingHub() {
   const { leadPastor } = useAccessFlags();
   const router = useRouter();
   const params = useSearchParams();
+  const guidance = params.get("guidance");
   const requested = params.get("course") ?? "";
   const [rows, setRows] = useState<ModuleRow[]>([]);
   const [learners, setLearners] = useState<LearnerRow[]>([]);
@@ -262,19 +264,24 @@ export default function TrainingHub() {
                 onSaved={() => void load()}
               />
             ) : (
-              <TrainingReader
-                key={`${course.id}-${course.revision}-${recordingLearner?.id ?? "reader"}`}
-                course={course}
-                canSeeTeacherGuide={canEdit || canReview}
-                learner={recordingLearner}
-                progress={progress.find(
-                  (p) =>
-                    p.learner_id === recordingLearner?.id &&
-                    p.module_id === course.id &&
-                    p.revision === course.revision,
-                )}
-                onSaved={() => void load()}
-              />
+              <>
+                <TrainingReader
+                  key={`${course.id}-${course.revision}-${recordingLearner?.id ?? "reader"}`}
+                  course={course}
+                  canSeeTeacherGuide={canEdit || canReview}
+                  learner={recordingLearner}
+                  progress={progress.find(
+                    (p) =>
+                      p.learner_id === recordingLearner?.id &&
+                      p.module_id === course.id &&
+                      p.revision === course.revision,
+                  )}
+                  onSaved={() => void load()}
+                />
+                {row?.status === "published" && guidance && requested === row.id &&
+                  Number(params.get("revision")) === row.revision &&
+                  <ReviewButton item={{ department: guidance, kind: "course", revision: row.revision }} label="Mark reviewed" />}
+              </>
             )
           ) : (
             <>
