@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import HomeAction, { type Suggestion } from "./HomeAction";
 import PulseHint from "./PulseHint";
 
 type Receipt = { department: string; kind: "tour" | "course"; revision: number };
@@ -36,17 +37,24 @@ export function ReviewButton({ item, label }: { item: Receipt; label: string }) 
 }
 
 export default function WorkerGuidance() {
+  const [action, setAction] = useState<Suggestion | null>(null);
   const [item, setItem] = useState<Prompt | null>(null);
   const [state, setState] = useState("");
   useEffect(() => {
     let active = true;
     async function load() {
-      const { data, error } = await supabase.rpc("worker_guidance", { p_action: "next" });
-      if (active && !error && data?.department) setItem(data);
+      const [training, work] = await Promise.all([
+        supabase.rpc("worker_guidance", { p_action: "next" }),
+        supabase.rpc("home_action"),
+      ]);
+      if (!active) return;
+      if (!training.error && training.data?.department) setItem(training.data);
+      if (!work.error && work.data?.kind) setAction(work.data);
     }
     void load();
     return () => { active = false; };
   }, []);
+  if (action && item?.kind !== "tour") return <HomeAction action={action} onSkip={() => setAction(null)} />;
   if (!item) return state ? <p role="status" className="mt-4 text-sm">{state}</p> : null;
   const tour = item.kind === "tour";
   const query = new URLSearchParams({ view: tour ? item.route : "training", guidance: item.department, revision: String(item.revision) });
