@@ -52,7 +52,7 @@ export default function AddService({ onSaved, label = "Add service", onBusyChang
     finally { clearTimeout(timer); saving.current = false; setBusy(false); onBusyChange?.(false); }
   }
   return <div className="col-span-full space-y-3">
-    <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-pulse-800 px-4 text-pulse-900 disabled:opacity-50" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close service form" : label}</button>
+    <button data-h-step="Only add a missing service. Check its name, date and Lagos start time before saving." type="button" disabled={busy} className="min-h-11 rounded-lg border border-pulse-800 px-4 text-pulse-900 disabled:opacity-50" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close service form" : label}</button>
     {open && <div className="space-y-3 rounded-xl border bg-pulse-50 p-4" onKeyDown={e => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); void save(); } }}>
       <p className="text-sm">Shared with Attendance, Treasury, Media and Service preparation. Times are {TIME_LABEL}.</p>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">

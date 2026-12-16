@@ -204,7 +204,7 @@ function RecordCollection({ churchId, onRecorded }: { churchId: string; onRecord
           <option key={value} value={value}>{label(value)}</option>)}</select></label>
         {needsGiver && <GiverPicker churchId={churchId} value={giverId} onChange={setGiverId} />}
         <label>Currency<select className={field} name="currency" defaultValue={workspaceBrand.defaultCurrency}><option>NGN</option><option>CAD</option></select></label>
-        <label>Amount<input data-h-step="Check the currency and enter the amount. Complete the verification fields below." className={field} name="amount" type="number" inputMode="decimal" min="0.01" max="999999999999.99" step="0.01" required /></label>
+        <label>Amount<input data-h-step="Check the currency and enter the amount. For cash, enter both counters. Otherwise enter who verified the payment." className={field} name="amount" type="number" inputMode="decimal" min="0.01" max="999999999999.99" step="0.01" required /></label>
         {method === "cash" ? <>
           <label>First cash counter<input className={field} name="counter1" maxLength={100} required /></label>
           <label>Second cash counter<input className={field} name="counter2" maxLength={100} required /></label>
@@ -335,7 +335,7 @@ export default function TreasurySummary() {
   }, [refresh]);
 
   return (
-    <section className="mx-auto max-w-4xl space-y-6">
+    <section data-h-tutorial={status === "ready" ? "Treasury" : undefined} className="mx-auto max-w-4xl space-y-6">
       <header className="rounded-2xl bg-pulse-900 p-6 text-white sm:p-8">
         <div className="flex min-w-0 items-center gap-1">
           <h1 className="text-3xl font-bold">Treasury</h1>
@@ -345,9 +345,9 @@ export default function TreasurySummary() {
         <p className="mt-2 text-white/90">Collections, confirmation, bank deposits and monthly totals</p>
       </header>
       {status === "ready" && churchId && <RecordCollection churchId={churchId} onRecorded={reload} />}
-      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Review pending collections</summary><PendingCollections refresh={refresh} onConfirmed={reload} /></details>}
-      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Collections by service</summary><ServiceCollections refresh={refresh} onChanged={reload} /></details>}
-      {status === "ready" && churchId && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Bank deposits</summary><CashDeposits churchId={churchId} revision={refresh} onChanged={reload} /></details>}
+      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary data-h-step="Check the amount and service here. A second person must confirm the entry." className="min-h-11 cursor-pointer font-semibold">Review pending collections</summary><PendingCollections refresh={refresh} onConfirmed={reload} /></details>}
+      {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary data-h-step="Check existing entries for the service before retrying an interrupted save." className="min-h-11 cursor-pointer font-semibold">Collections by service</summary><ServiceCollections refresh={refresh} onChanged={reload} /></details>}
+      {status === "ready" && churchId && <details className="rounded-xl border bg-white p-4"><summary data-h-step="After confirmation, match the cash to the bank receipt. Enter the service, currency, amount and bank reference. A second person verifies the deposit." className="min-h-11 cursor-pointer font-semibold">Bank deposits</summary><CashDeposits churchId={churchId} revision={refresh} onChanged={reload} /></details>}
       {status === "ready" && <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Partnership administration</summary><PartnershipAdministration /></details>}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7">
         {status === "loading" && <p role="status">Checking Treasury access…</p>}
