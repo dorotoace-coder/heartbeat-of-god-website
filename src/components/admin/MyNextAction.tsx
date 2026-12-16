@@ -1,4 +1,5 @@
 'use client';
+import WorkerArrivals from "./WorkerArrivals";
 import PulseHint from "./PulseHint";
 import { useState } from 'react';
 import Link from 'next/link';
@@ -23,6 +24,7 @@ export default function MyNextAction() {
       <button data-h-step="Refresh to see changes after a worker or leader responds." type="button" disabled={busy || loading} onClick={() => { void refresh(); setNewcomerRefresh(n => n + 1); }} className={button}>Refresh</button>
     </div>
     <p role="status" className="mt-3 text-sm">{message}</p>
+    <WorkerArrivals key={newcomerRefresh} />
     <NewcomerNextAction refreshKey={newcomerRefresh} />
     <NewcomerReview refreshKey={newcomerRefresh} />
     {loading ? <p role="status">Loading your tasks…</p> : error ? <p role="alert">{error}</p> : next ? <div className="mt-3 space-y-3">

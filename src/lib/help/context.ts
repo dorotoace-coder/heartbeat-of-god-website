@@ -4,6 +4,7 @@ const tasks = [
   ["repeat", "How do I repeat duties?", /repeat|recurring|checklist|copy duties/i,
     "Open Repeat a service checklist. Review the previous service, workers and deadlines, then assign the selected duties. Each worker confirms again."],
   ["prepare", "How do I prepare for service?", /prepar|rehears|coordinator|backup/i],
+  ["arrival", "What if I’m running late?", /running late|punctual|arrival time/i, "Open Arrivals. Select your service and enter the time you expect to arrive in WAT. This does not check you in."],
   ["assigned", "Who should I follow up with?", /assigned|follow[ -]?up|due today/i],
   ["visit", "How do I record a visit?", /visit|outreach|people reached/i],
   ["teacher", "I can’t find a teacher", /teacher|missing name|name.*missing|not.*list/i,

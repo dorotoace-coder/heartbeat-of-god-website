@@ -33,6 +33,9 @@ jobs:
       - run: node --test tests/newcomer-followup/database.test.mjs
         env:
           PGLITE_MODULE: ${{ runner.temp }}/pglite/node_modules/@electric-sql/pglite/dist/index.js
+      - run: node --test tests/preparation/punctuality.test.mjs
+        env:
+          PGLITE_MODULE: ${{ runner.temp }}/pglite/node_modules/@electric-sql/pglite/dist/index.js
       - run: npx tsc --noEmit
       - run: python3 -m unittest discover -s tests/journey -p 'test_*.py'
       - run: node tests/media/delete.test.mjs

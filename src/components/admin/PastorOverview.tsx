@@ -1,5 +1,6 @@
 "use client";
 
+import WorkerArrivals from "./WorkerArrivals";
 import PulseHint from "./PulseHint";
 import { BentoGrid } from "@/components/magicui/bento-grid";
 import { MemberAbsenceFlags } from "./MemberAbsenceFollowup";
@@ -86,6 +87,7 @@ export default function PastorOverview() {
     </header>
     <Link href="/admin?view=service-reports" className="inline-flex min-h-11 items-center rounded-xl border border-pulse-200 bg-white px-4 font-semibold text-pulse-900">Open service reports</Link>
     <PreparationAttention />
+    <WorkerArrivals key={revision} overview />
     <div className="rounded-3xl border border-pulse-100 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="mt-1 font-serif text-2xl text-pulse-900">Needs your attention</h2></div>

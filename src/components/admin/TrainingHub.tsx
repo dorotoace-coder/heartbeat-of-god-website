@@ -1,5 +1,6 @@
 "use client";
 
+import { PunctualityLesson } from "./WorkerArrivals";
 import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -166,6 +167,7 @@ export default function TrainingHub() {
 </div>
         {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
+      {libraryReady && (isPastor || ownLearner?.active) && <PunctualityLesson preview={!ownLearner?.active} />}
       {libraryReady && requested && !activeModule && <div role="status" className="rounded-xl border bg-white p-5">
         <p>You can’t open this course yet. It may not be published, or your leader has not assigned it.</p>
         <button type="button" className="mt-3 min-h-11 underline" onClick={() => router.replace("/admin?view=training")}>Open my training</button>
