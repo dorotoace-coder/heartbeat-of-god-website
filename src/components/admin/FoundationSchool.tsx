@@ -47,7 +47,7 @@ function Register({ classId, week }: { classId: string; week: number }) {
   return <div><p role="status">{message}</p>{ready && students.map(student => <fieldset key={student.person_id} disabled={saving} className="my-4 rounded-xl border p-3">
     <legend className="px-1 font-semibold">{student.full_name}</legend>
     <p>{marks[student.person_id] === undefined ? "Unmarked" : marks[student.person_id] ? "Present" : "Absent"}</p>
-    <div className="mt-2 flex gap-2">{[true, false].map(value => <button key={String(value)} aria-pressed={marks[student.person_id] === value} onClick={() => mark(student,value)} className="rounded-lg border px-4 py-2 aria-pressed:bg-pulse-900 aria-pressed:text-white">{value ? "Present" : "Absent"}</button>)}</div>
+    <div className="mt-2 flex gap-2">{[true, false].map(value => <button data-h-step="Mark only actual attendance. Each choice saves immediately." key={String(value)} aria-pressed={marks[student.person_id] === value} onClick={() => mark(student,value)} className="rounded-lg border px-4 py-2 aria-pressed:bg-pulse-900 aria-pressed:text-white">{value ? "Present" : "Absent"}</button>)}</div>
   </fieldset>)}</div>;
 }
 
@@ -74,9 +74,9 @@ export default function FoundationSchool() {
       <PulseHint label="Foundation School">Select the class and week. Each attendance mark saves as you choose it.</PulseHint>
     </div>
     {status && <p role="status">{status}</p>}
-    {classId && <><label>Class<select className="block w-full rounded border p-2" value={classId} onChange={e => {setClassId(e.target.value); setWeek(1);}}>
+    {classId && <><label>Class<select data-h-step="Choose your assigned class. Check the start date if names are similar." className="block w-full rounded border p-2" value={classId} onChange={e => {setClassId(e.target.value); setWeek(1);}}>
       {classes.map(c => <option value={c.id} key={c.id}>{c.title} · {c.starts_on}</option>)}</select></label>
-      <label>Week<select className="block rounded border p-2" value={week} onChange={e => setWeek(Number(e.target.value))}>
+      <label>Week<select data-h-step="Choose the teaching week before marking the register." className="block rounded border p-2" value={week} onChange={e => setWeek(Number(e.target.value))}>
         {[1,2,3,4].map(n => <option key={n} value={n}>Week {n}</option>)}</select></label>
       <Register key={classId + week} classId={classId} week={week} /></>}
   </section>;

@@ -114,7 +114,7 @@ export default function ServiceAttendance() {
             }} />
             {fields.map(([key, label]) => (
               <label key={key} className="text-sm font-semibold">{label}
-                <input className={input} type="number" inputMode="numeric" min="0" max="100000" required
+                <input data-h-step="Enter men, women and children. Include newcomers in those counts and record first timers separately." className={input} type="number" inputMode="numeric" min="0" max="100000" required
                   disabled={!service || service.recorded} placeholder={service?.recorded ? "See recent headcounts below" : undefined}
                   value={service?.recorded ? "" : counts[key]} onChange={(event) => setCounts({ ...counts, [key]: Number(event.target.value) })} />
               </label>
@@ -124,7 +124,7 @@ export default function ServiceAttendance() {
           {service?.recorded && !message && <p role="status">This service already has a saved headcount. See Recent headcounts below. You do not need a second one.</p>}
           {service && !service.recorded && <><p className="text-sm">Count newcomers in men, women or children too.</p>
           <p className="font-bold">Total attendance: {total}</p>
-          <button disabled={saving || !service} className="min-h-11 rounded-lg bg-pulse-900 px-5 py-2 font-semibold text-white disabled:opacity-60">
+          <button data-h-step="Compare the calculated total with your count. Save once and check Recent headcounts." disabled={saving || !service} className="min-h-11 rounded-lg bg-pulse-900 px-5 py-2 font-semibold text-white disabled:opacity-60">
             {saving ? "Saving…" : "Save headcount"}
           </button></>}
           {error && <p role="alert" className="text-red-900">{error}</p>}

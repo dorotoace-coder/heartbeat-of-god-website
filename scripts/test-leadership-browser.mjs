@@ -75,10 +75,32 @@ async function exercise(width, role) {
   if(!lead){
     await page.getByText(role==="worker"?/belongs to another department/:/Only the Lead Pastor/).waitFor();
     assert.equal(await page.getByRole("button",{name:"Help with Leadership and assignments"}).count(),0);
+    await click("Ask H");
+    assert.equal(await text("Show me around this page").count(),0);
     assert.equal(reads,0);
     assert.deepEqual(writes,[]);
   }else{
     await text("Record a trained teacher").waitFor();
+    const marker = page.locator("[data-h-current]");
+    await click("Show me");
+    await text("H · Step 1 of 3").waitFor();
+    await click("Next");
+    assert.equal(await marker.evaluate(el=>el.tagName),"SELECT");
+    await click("Back");
+    await click("Exit");
+    assert.equal(await marker.count(),0);
+    await click("Ask H");
+    await click("Show me around this page");
+    await click("Next");
+    await click("Next");
+    assert.equal(await marker.evaluate(el=>el.tagName),"SUMMARY");
+    await text("Record a trained teacher").click();
+    await text("H · Step 3 of 7").waitFor();
+    for(let i=0;i<4;i++) await click("Next");
+    await click("Finish");
+    assert.equal(await marker.count(),0);
+    assert.deepEqual(writes,[]);
+    await text("Record a trained teacher").click();
     await page.locator("summary").filter({hasText:/Menu ·/}).click();
     await page.getByRole("link",{name:"Leadership & Assignments"}).waitFor();
     await page.locator("summary").filter({hasText:/Menu ·/}).click();

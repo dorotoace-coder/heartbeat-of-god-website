@@ -78,8 +78,8 @@ export default function StaffInvitations() {
     <form onSubmit={invite} className="grid gap-3 sm:grid-cols-2">
       <fieldset disabled={busy} className="contents">
         <label>Their name<input name="name" required maxLength={160} className={field} /></label>
-        <label>Their email address<input name="email" type="email" required maxLength={254} className={field} /></label>
-        <label className="sm:col-span-2">Role<select required value={role} onChange={event => setRole(event.target.value)} className={field}>
+        <label>Their email address<input data-h-step="Use the address the recipient will use to sign in." name="email" type="email" required maxLength={254} className={field} /></label>
+        <label className="sm:col-span-2">Role<select data-h-step="Read the access description for the selected role before sending." required value={role} onChange={event => setRole(event.target.value)} className={field}>
           <option value="">Choose a role</option>{invitationRoles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
         {role && <p className="rounded-lg bg-pulse-50 p-3 text-sm sm:col-span-2"><span className="font-semibold">They will be able to: </span>{roleAccess(role)}</p>}

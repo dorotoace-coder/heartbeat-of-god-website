@@ -152,7 +152,7 @@ export default function ServicePreparation() {
         state && (
           <fieldset disabled={busy} className="min-w-0 space-y-5">
             <div className="flex flex-wrap items-end gap-3">
-              <label className="min-w-0 basis-full font-semibold sm:flex-1">
+              <label data-h-step="Check the selected service date before reviewing duties." className="min-w-0 basis-full font-semibold sm:flex-1">
                 Service
                 <select
                   value={selected}

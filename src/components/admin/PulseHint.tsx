@@ -10,6 +10,7 @@ export default function PulseHint({ label, children }: { label: string; children
       <Popover.Trigger
         type="button"
         aria-label={`Help with ${label}`}
+        data-h-step={children}
         openOnHover
         closeDelay={150}
         className="print:hidden inline-flex size-11 shrink-0 items-center justify-center text-pulse-700 hover:text-pulse-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-pulse-700"

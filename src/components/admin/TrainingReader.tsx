@@ -140,7 +140,7 @@ export default function TrainingReader({
           ] : [["lessons", "Lessons"], ["quiz", "Knowledge check"]] : [
             ["lessons", "Lessons"], ["role", "Role & standards"], ["scripts", "Scripts"], ["practice", "Practice"], ["checklist", "Checklist"], ["quiz", "Knowledge check"],
           ]).map(([id, label]) => (
-            <button
+            <button data-h-step="Open Lessons to begin. Use Knowledge check after reading the lessons."
               key={id}
               onClick={() => setPanel(id)}
               aria-pressed={panel === id}

@@ -136,7 +136,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
   }
   // Home stays calm: no welcome popup, banner or helper. Getting started in the menu opens the journey.
   if (home) return <><WelcomeJourney name={memberName} automatic={false} showTrigger={false} openRequest={journeyRequest} />{screen()}</>;
-  return <>{requested !== "invitation" && <HomeLink />}{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-pulse-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-pulse-50 px-5 text-sm font-semibold text-pulse-950">Marriage &amp; Counselling</a></nav>}<WelcomeJourney name={memberName} automatic={requested === "overview"} />{screen()}<AskH topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
+  return <>{requested !== "invitation" && <HomeLink />}{marriagesEnabled && <nav aria-label="Ministry care" className="border-b border-pulse-100 bg-white px-5 py-3"><a href="/marriages" className="inline-flex min-h-11 items-center rounded-full bg-pulse-50 px-5 text-sm font-semibold text-pulse-950">Marriage &amp; Counselling</a></nav>}<WelcomeJourney name={memberName} automatic={requested === "overview"} />{screen()}<AskH key={requested ?? workspace} topic={requested ?? (workspace === "pastor" ? "overview" : workspace ?? "memberhome")} /></>;
 }
 
 export default function StaffWorkspace({ marriagesEnabled }: { marriagesEnabled: boolean }) {

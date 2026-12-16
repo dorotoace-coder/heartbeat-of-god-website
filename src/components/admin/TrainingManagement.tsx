@@ -129,7 +129,7 @@ export default function TrainingManagement({
           </label>
           {course && (
             <details className="rounded-xl bg-pulse-50 p-4">
-              <summary className="min-h-11 cursor-pointer font-semibold">
+              <summary data-h-step="Open this section to enrol a learner. Choose a confirmed account for online study." className="min-h-11 cursor-pointer font-semibold">
                 Enrol a worker in {course.title}
               </summary>
               <fieldset disabled={busy} className="mt-3 min-w-0 space-y-3">
@@ -167,7 +167,7 @@ export default function TrainingManagement({
                 </label>
                 <label className="block text-sm">
                   Leader reviewer
-                  <select
+                  <select data-h-step="Keep pastoral review or choose a leader to review this course."
                     value={reviewer}
                     onChange={(e) => setReviewer(e.target.value)}
                     className={input}

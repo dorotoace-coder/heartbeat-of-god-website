@@ -139,7 +139,7 @@ export default function FollowupBoard() {
     </header>
     {lead && !error && <NewcomerReview outgoing refreshKey={revision} onSaved={refresh} />}
     {pastor ? <details className="rounded-2xl border bg-white p-4">
-      <summary className="min-h-11 cursor-pointer py-2 font-semibold">Register a newcomer</summary>
+      <summary data-h-step="Open to register a newcomer. Check for an existing entry first." className="min-h-11 cursor-pointer py-2 font-semibold">Register a newcomer</summary>
       <PeopleIntake newcomerOnly onSaved={refresh} />
     </details> : <p>For a new visitor, ask Attendance to register a newcomer.</p>}
     {lead && <NewcomerAttention compact refreshKey={revision} />}
@@ -152,7 +152,7 @@ export default function FollowupBoard() {
           <p>Linked to a program directory contact. Remove the link to change the name.</p>
           <button type="button" onClick={() => chooseContact({ ...selected.contact, importKey: null })} className="min-h-11 rounded-lg border border-pulse-200 bg-white px-4">Remove link</button>
         </div>}
-        <label>Full name<input name="name" defaultValue={selected?.contact.name ?? ""} readOnly={!!selected?.contact.importKey} className={`${field} read-only:bg-slate-100`} required maxLength={160} /></label>
+        <label>Full name<input data-h-step="Check the name and confirm permission before recording contact information." name="name" defaultValue={selected?.contact.name ?? ""} readOnly={!!selected?.contact.importKey} className={`${field} read-only:bg-slate-100`} required maxLength={160} /></label>
         <p className="self-center text-sm">For a ministry request only. New visitors need newcomer registration.</p>
         <label>Phone (optional)<input name="phone" defaultValue={selected?.contact.phone ?? ""} type="tel" maxLength={80} className={field} /></label>
         <label>Next contact date<input name="due" type="date" min={today} required className={field} /></label>

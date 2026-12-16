@@ -98,7 +98,7 @@ export function PrayerWallView() {
 
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
-          <button
+          <button data-h-step="Filter requests by status before choosing one to review."
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${

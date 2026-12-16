@@ -66,7 +66,7 @@ export default function PulseHelp({ workspace }: { workspace?: string | null }) 
       <PulseHint label="Help">Choose a topic, follow the steps and check the result. Open Something went wrong if you get stuck.</PulseHint>
     </div>
     <label className="block font-semibold print:hidden">What would you like to do?
-      <select value={guide.id} onChange={e => setChoice(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border bg-white p-3">
+      <select data-h-step="Choose a task to see steps and how to check your result." value={guide.id} onChange={e => setChoice(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border bg-white p-3">
         {topics.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>
     {initial && !choice && state==="ready" && !topics.some(g=>g.id===initial) && <p role="status">That guide is unavailable to this account. Choose one of your guides above.</p>}
     {state==="error" && <p role="alert">Your department guides could not load. <button className="underline" onClick={retry}>Try again</button></p>}

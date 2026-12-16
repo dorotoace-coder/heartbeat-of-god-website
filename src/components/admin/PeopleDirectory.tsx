@@ -42,7 +42,7 @@ export default function PeopleDirectory() {
   <h2 className="text-xl font-semibold">People</h2>
   <PulseHint label="People">Search for the person before adding a record. Check for similar names to avoid duplicates.</PulseHint>
 </div>
-      <label>Find a person<input className="my-3 block w-full rounded border p-2" type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
+      <label>Find a person<input data-h-step="Search by name. Expand the matching record to check details." className="my-3 block w-full rounded border p-2" type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
       <p role="status">{status || (!matches.length ? "No matching records." : "")}</p>
       {matches.map(person => <details className="border-b py-3" key={person.id} onToggle={e=>{const open=e.currentTarget.open;setExpanded(previous=>({...previous,[person.id]:open}));}}><summary>{person.full_name}{isUnconfirmedDirectoryPerson(person.origin, !!contacts[person.id]?.reviewed_at && contacts[person.id].member_type === "member") && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">From a program · Not a confirmed member</span>}{followup[person.id] === "no_permission" && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800">No contact permission</span>}{(followup[person.id] === "open" || followup[person.id] === "next_step") && <span className="ml-2 rounded-full bg-pulse-50 px-2 py-0.5 text-xs font-semibold text-pulse-900">Newcomer follow-up open</span>}</summary>
         {person.phone && <p>Phone: {person.phone}</p>}{person.address && <p>Address: {person.address}</p>}

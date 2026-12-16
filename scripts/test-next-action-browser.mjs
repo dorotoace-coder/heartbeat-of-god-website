@@ -46,6 +46,17 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
  }
  let session=await open('worker'),p=session.page;
  await expect(p.getByRole('heading',{name:'My next action'})).toBeVisible();
+ await p.getByRole('button',{name:'Maybe later'}).click();
+ await p.getByRole('button',{name:'Ask H'}).click();
+ await p.getByRole('button',{name:'Show me around this page'}).click();
+ const tour=p.getByRole('region',{name:'Walkthrough with H'});
+ await tour.getByRole('button',{name:'Next'}).click();
+ await tour.getByRole('button',{name:'Next'}).click();
+ await expect(p.locator('[data-h-current]')).toHaveText('I can serve');
+ await p.keyboard.press('Escape');
+ await expect(tour).toHaveCount(0);
+ await expect(p.getByRole('button',{name:'Ask H'})).toBeFocused();
+ assert.equal(commands.length,0);
  await p.getByRole('button',{name:'I can’t serve',exact:true}).click();
  await expect(p.getByText(/fetch|save could not|failed/i)).toBeVisible();
  await p.getByRole('button',{name:'I can’t serve',exact:true}).click();

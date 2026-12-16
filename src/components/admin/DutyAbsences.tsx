@@ -82,18 +82,18 @@ export default function DutyAbsences({ serviceId }: { serviceId?: string }) {
       <fieldset disabled={busy} className="space-y-3">
         <legend className="font-semibold">I can’t make it</legend>
         <label className="block">Service
-          <select className={field} name="service" required>
+          <select data-h-step="Choose the service you will miss." className={field} name="service" required>
             <option value="">Choose a service</option>
             {state.services.map(service => <option key={service.id} value={service.id}>{service.date} · {service.time.slice(0, 5)} WAT · {service.title}</option>)}
           </select>
         </label>
         <label className="block">Reason
-          <select className={field} name="reason" required>
+          <select data-h-step="Choose the closest reason. Keep personal details private." className={field} name="reason" required>
             <option value="">Choose a reason</option>
             {Object.entries(reasons).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </label>
-        <button className={button}>Send notice</button>
+        <button data-h-step="Send only when ready. Check the acknowledgement and cover status afterwards." className={button}>Send notice</button>
       </fieldset>
     </form>}
     {state?.lead && !serviceId && <details>
