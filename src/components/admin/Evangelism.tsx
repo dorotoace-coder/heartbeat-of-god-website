@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -72,7 +73,10 @@ export default function Evangelism() {
   return <section className="grid gap-5 rounded-3xl bg-pulse-50 p-4 text-slate-950 sm:p-7">
     <header className="rounded-2xl bg-pulse-900 p-6 text-white">
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-pulse-gold">Win · Build · Send</p>
-      <h2 className="mt-2 font-serif text-3xl">Evangelism</h2><Link href="/partnership?area=salvation-challenge" className="mt-3 inline-flex min-h-11 items-center text-sm text-white underline">Salvation Challenge partnership</Link>
+      <div className="flex min-w-0 items-center gap-1">
+        <h2 className="mt-2 font-serif text-3xl">Evangelism</h2>
+        <PulseHint label="Evangelism">Check existing follow-ups before adding a person. Record the outcome after each visit.</PulseHint>
+      </div><Link href="/partnership?area=salvation-challenge" className="mt-3 inline-flex min-h-11 items-center text-sm text-white underline">Salvation Challenge partnership</Link>
       <p className="mt-2 max-w-xl text-sm text-pulse-100">Prepare, record a visit, and make sure each promised follow-up reaches a person.</p>
     </header>
     <details className="rounded-2xl border border-pulse-100 bg-white p-5"><summary className="cursor-pointer font-semibold">A simple guide to sharing Christ</summary>

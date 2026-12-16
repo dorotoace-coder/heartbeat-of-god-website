@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -130,7 +131,10 @@ export default function FollowupBoard() {
   const visible = filterFollowups([...items, ...newcomerItems], { search, source, assignment, userId });
   return <section className="space-y-6 text-slate-950">
     <header className="rounded-2xl bg-pulse-900 p-6 text-white">
-      <h1 className="font-serif text-3xl">Follow-up</h1>
+      <div className="flex min-w-0 items-center gap-1">
+        <h1 className="font-serif text-3xl">Follow-up</h1>
+        <PulseHint label="Follow-up">Open the assigned person and record the outcome. Set a next step if another contact is needed.</PulseHint>
+      </div>
       <p className="mt-2 text-sm text-pulse-100">See who needs a conversation, who is responsible, and the next contact date.</p>
     </header>
     {lead && !error && <NewcomerReview outgoing refreshKey={revision} onSaved={refresh} />}

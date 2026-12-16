@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,8 +48,11 @@ export default function PulseHome({ name, entries, onAction, status }: {
     <div className="mx-auto flex max-w-xl flex-col">
       <header className="flex items-center justify-between gap-4">
         <MinistryLogo />
-        <button ref={menuButton} type="button" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
-          className="min-h-11 min-w-11 rounded-full border border-pulse-200 px-5 font-semibold text-pulse-950 underline-offset-4 hover:underline">Menu</button>
+        <div className="flex min-w-0 items-center gap-1">
+          <button ref={menuButton} type="button" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
+            className="min-h-11 min-w-11 rounded-full border border-pulse-200 px-5 font-semibold text-pulse-950 underline-offset-4 hover:underline">Menu</button>
+          <PulseHint label="Menu">Open your workspaces and Help here. You can also search below for a task or guide.</PulseHint>
+        </div>
       </header>
       <h1 className="mt-[18dvh] text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}{first ? ", " + first : ""}</h1>
       <form role="search" className="mt-8" onSubmit={event => { event.preventDefault(); if (results[0]) choose(results[0]); }}>

@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -65,7 +66,10 @@ export default function PastorateAccess() {
     setBusy(false);
   }
   return <section className="rounded-2xl border border-pulse-100 bg-white p-6">
-    <h2 className="text-xl font-semibold">{lead ? "Pastoral roles" : "My pastoral role"}</h2>
+    <div className="flex min-w-0 items-center gap-1">
+      <h2 className="text-xl font-semibold">{lead ? "Pastoral roles" : "My pastoral role"}</h2>
+      <PulseHint label="Pastoral roles">Review the assigned responsibility and review date. For practical training, use Mentoring and supervised service in Training.</PulseHint>
+    </div>
     {welfare && <p className="mt-3 font-semibold text-pulse-900">Your additional responsibility is Welfare Pastor.</p>}
     <p role="status" className="my-3">{message}</p>
     {lead && <form onSubmit={assign} className="grid gap-4">

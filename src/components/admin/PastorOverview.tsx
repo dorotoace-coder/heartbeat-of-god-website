@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { BentoGrid } from "@/components/magicui/bento-grid";
 import { MemberAbsenceFlags } from "./MemberAbsenceFollowup";
 import PreparationAttention from "./PreparationAttention";
@@ -77,7 +78,10 @@ export default function PastorOverview() {
   return <section className="space-y-6">
     <header className="rounded-3xl bg-pulse-900 p-7 text-white">
       <p className="text-sm uppercase tracking-[0.2em] text-pulse-gold">Heartbeat of God Ministry</p>
-      <h1 className="mt-2 font-serif text-3xl">Pastor&apos;s workspace</h1>
+      <div className="flex min-w-0 items-center gap-1">
+        <h1 className="mt-2 font-serif text-3xl">Pastor&apos;s workspace</h1>
+        <PulseHint label="Pastor workspace">Open Menu and then More for ministry tools. To invite a new worker, scroll to Staff invitations.</PulseHint>
+      </div>
       <p className="mt-2 text-pulse-100">See what needs attention, then open each department.</p>
     </header>
     <Link href="/admin?view=service-reports" className="inline-flex min-h-11 items-center rounded-xl border border-pulse-200 bg-white px-4 font-semibold text-pulse-900">Open service reports</Link>

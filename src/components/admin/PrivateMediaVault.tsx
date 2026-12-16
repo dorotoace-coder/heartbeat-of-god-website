@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { MediaView } from "./MediaView";
 import { AdminContext } from "@/lib/permissions";
 import ServiceSelector, { type PulseService } from "./ServiceSelector";
@@ -335,7 +336,10 @@ export default function PrivateMediaVault() {
   const tabs = <nav aria-label="Media sections" className="flex flex-wrap gap-3"><button type="button" aria-pressed={section === "files"} onClick={() => setSection("files")} className="min-h-11 rounded-lg border px-4">Private files</button><button type="button" aria-pressed={section === "recordings"} onClick={() => setSection("recordings")} className="min-h-11 rounded-lg border px-4">Sermons</button></nav>;
   if (section === "recordings") return <div className="space-y-5">{tabs}<AdminContext.Provider value={{role: role === "pastor" ? "pastor" : "manager"}}><MediaView /></AdminContext.Provider></div>;
   return <section className="space-y-5 rounded-2xl bg-white p-6 text-slate-900">{tabs}
-    <h2 className="text-2xl font-semibold">Private files</h2>
+    <div className="flex min-w-0 items-center gap-1">
+      <h2 className="text-2xl font-semibold">Private files</h2>
+      <PulseHint label="Private files">Upload a file here for the team. Uploading it does not put it on the public website.</PulseHint>
+    </div>
     <p className="text-sm text-slate-600">Private images, audio and video up to 50 MB per file. Larger videos go in the shared Google Drive folder and are added under Large videos. Uploads over 6 MB resume if the connection drops.</p>
     <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
       <label className="grid min-w-0 gap-2">Image, video or audio

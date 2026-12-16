@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -157,7 +158,10 @@ export default function TrainingHub() {
       {isPastor && <FormationPlan />}
       {isPastor && <WorkerCheckin learners={learners} />}
       {userId && <FormationRecords learners={learners} isPastor={isPastor} canApprove={leadPastor === true} userId={userId} />}
-      <header><h1 id="training-title" className="font-serif text-3xl">My training</h1>
+      <header><div className="flex min-w-0 items-center gap-1">
+  <h1 id="training-title" className="font-serif text-3xl">My training</h1>
+  <PulseHint label="My training">Choose a course and open Lessons. If a course is missing, ask your leader to check publication and enrolment.</PulseHint>
+</div>
         {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
       {libraryReady && requested && !activeModule && <div role="status" className="rounded-xl border bg-white p-5">

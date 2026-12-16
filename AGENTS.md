@@ -16,3 +16,8 @@ For development work Doroto requests in `dorotoace-coder/heartbeat-of-god-websit
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+## Pulse OS contextual help
+- Include a short, task-specific PulseHint beside each new workspace heading and any confusing or consequential action. Explain the result or the next step in plain language. Keep essential instructions and validation visible.
+- Use the shared PulseHint component inside the same access checks as the task. Keep it outside labels, links, buttons and summaries. Never include personal data or private procedures.
+- Check hover, touch, keyboard activation, Escape, narrow screens and reduced motion. Opening help must never submit a form or change data. Update the guidance whenever the workflow changes.

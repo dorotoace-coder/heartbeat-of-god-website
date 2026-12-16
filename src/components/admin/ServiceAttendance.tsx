@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { offerHelp } from "@/lib/help/proactive";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
@@ -94,7 +95,10 @@ export default function ServiceAttendance() {
     <section className="mx-auto max-w-3xl space-y-6 text-slate-950">
       <header className="rounded-2xl bg-pulse-900 p-6 text-white sm:p-8">
         <p className="text-sm font-semibold text-pulse-gold">{workspaceBrand.location} · {TIME_LABEL}</p>
-        <h1 className="mt-2 text-3xl font-bold">Service attendance</h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 className="mt-2 text-3xl font-bold">Service attendance</h1>
+          <PulseHint label="Service attendance">Choose the service and count each person once. Check the total before saving.</PulseHint>
+        </div>
         <p className="mt-2 text-white/90">Record one headcount per service.</p>
       </header>
       {access === false && error && <p role="alert">{error} <button type="button" className="underline" onClick={() => { setError(""); setAccess(null); setAccessAttempt(n => n + 1); }}>Try again</button></p>}

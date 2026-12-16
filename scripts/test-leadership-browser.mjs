@@ -8,7 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 async function exercise(width, role) {
   const lead = role === "lead";
   const workspace = role === "worker" ? "media" : "pastor";
-  const context = await browser.newContext({viewport:{width,height:840},reducedMotion:"reduce"});
+  const context = await browser.newContext({viewport:{width,height:840},hasTouch:width===360,reducedMotion:"reduce"});
   const user = {id:role,role:"authenticated"};
   const expires = Math.floor(Date.now()/1000)+3600;
   const token = [{alg:"HS256"},{sub:role,exp:expires}].map(v=>Buffer.from(JSON.stringify(v)).toString("base64url")).join(".")+".fixture";
@@ -74,6 +74,7 @@ async function exercise(width, role) {
   const fits = async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   if(!lead){
     await page.getByText(role==="worker"?/belongs to another department/:/Only the Lead Pastor/).waitFor();
+    assert.equal(await page.getByRole("button",{name:"Help with Leadership and assignments"}).count(),0);
     assert.equal(reads,0);
     assert.deepEqual(writes,[]);
   }else{
@@ -82,6 +83,22 @@ async function exercise(width, role) {
     await page.getByRole("link",{name:"Leadership & Assignments"}).waitFor();
     await page.locator("summary").filter({hasText:/Menu ·/}).click();
     await text("Record a trained teacher").click();
+    const hint = page.getByRole("button",{name:"Help with Missing name"});
+    const explanation = page.getByRole("dialog",{name:"Missing name"});
+    if(width===360) await hint.tap();
+    else await hint.hover();
+    await explanation.waitFor();
+    assert.match(await explanation.innerText(), /confirmed login/);
+    const bounds = await explanation.boundingBox();
+    assert.ok(bounds.x>=0 && bounds.x+ bounds.width<=width);
+    await page.keyboard.press("Escape");
+    await explanation.waitFor({state:"hidden"});
+    await hint.focus();
+    await page.keyboard.press("Enter");
+    await explanation.waitFor();
+    await page.keyboard.press("Escape");
+    await explanation.waitFor({state:"hidden"});
+    assert.deepEqual(writes,[]);
     await label("Trained teacher").selectOption("teacher");
     await label("Training completed").fill("2025-01-01");
     page.once("dialog",d=>d.dismiss());

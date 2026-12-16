@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { PulseService } from "./ServiceSelector";
@@ -59,7 +60,10 @@ export default function AddService({ onSaved, label = "Add service", onBusyChang
         <label>Date<input ref={dateInput} aria-invalid={invalid === "date"} type="date" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
         <label>Start time ({TIME_LABEL})<input ref={timeInput} aria-invalid={invalid === "time"} type="time" className="min-h-11 w-full rounded-lg border bg-white px-3" /></label>
       </fieldset>
-      <button type="button" onClick={() => void save()} disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 text-white disabled:opacity-50">{busy ? "Saving…" : "Save service"}</button>
+      <div className="flex min-w-0 items-center gap-1">
+        <button type="button" onClick={() => void save()} disabled={busy} className="min-h-11 rounded-lg bg-pulse-900 px-4 text-white disabled:opacity-50">{busy ? "Saving…" : "Save service"}</button>
+        <PulseHint label="Save service">Check the date and Lagos time. Saving adds one shared calendar entry. Future services appear in reports on the service date.</PulseHint>
+      </div>
     </div>}
     <p role="status" className="text-sm">{notice}</p>
   </div>;

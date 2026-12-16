@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getDepartments, type DepartmentRow } from "@/lib/data";
@@ -13,7 +14,10 @@ export default function DepartmentsView() {
   }, []);
 
   return <section aria-labelledby="department-heading" className="space-y-6">
-    <div><h1 id="department-heading" className="text-2xl font-semibold text-pulse-950">Ministry departments</h1>
+    <div><div className="flex min-w-0 items-center gap-1">
+  <h1 id="department-heading" className="text-2xl font-semibold text-pulse-950">Ministry departments</h1>
+  <PulseHint label="Ministry departments">Check whether the department already exists before adding one. Assign leaders separately in Leadership &amp; Assignments.</PulseHint>
+</div>
       <p className="mt-2 text-sm text-slate-600">What each team does.</p></div>
     {departments === null ? <p role="status">Loading departments…</p> : departments.length === 0 ? <p>No departments to show. Refresh to try again.</p> :
       <ul className="grid gap-4 md:grid-cols-2">{departments.map((department) =>

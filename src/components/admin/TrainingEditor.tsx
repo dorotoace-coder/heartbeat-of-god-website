@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { useEffect, useId, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { TrainingModule } from "@/lib/training/types";
@@ -471,13 +472,16 @@ export default function TrainingEditor({
             </button>
           )}
           {isPastor && row.status === "in_review" && (
-            <button
-              disabled={dirty}
-              onClick={() => act("publish")}
-              className="min-h-12 rounded-xl bg-emerald-900 px-5 text-white"
-            >
-              Approve and publish
-            </button>
+            <div className="flex min-w-0 items-center gap-1">
+              <button
+                disabled={dirty}
+                onClick={() => act("publish")}
+                className="min-h-12 rounded-xl bg-emerald-900 px-5 text-white"
+              >
+                Approve and publish
+              </button>
+              <PulseHint label="Approve and publish">Review the whole course first. Publishing replaces the previous edition for everyone with course access.</PulseHint>
+            </div>
           )}
         </div>
       </fieldset>

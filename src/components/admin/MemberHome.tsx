@@ -1,4 +1,5 @@
 "use client";
+import PulseHint from "./PulseHint";
 import { workspaceBrand } from "@/lib/workspace-brand";
 
 import MyNextAction from "./MyNextAction";
@@ -33,7 +34,10 @@ export default function MemberHome({ name, restricted, accessError }: { name?: s
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 -z-10 h-80 w-80 rounded-full border border-white/20 bg-white/10 shadow-[inset_0_0_60px_rgba(255,255,255,0.12)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 right-16 -z-10 h-72 w-72 rounded-full border border-white/10 bg-pulse-300/10" />
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pulse-100">Home</p>
-        <h1 id="welcome-heading" className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Welcome{firstName ? `, ${firstName}` : " home"}.</h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 id="welcome-heading" className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Welcome{firstName ? `, ${firstName}` : " home"}.</h1>
+          <PulseHint label="Member home">Open your profile to update your details. My training shows courses available to you.</PulseHint>
+        </div>
         <p className="mt-5 max-w-xl text-base leading-7 text-pulse-50">Learn, connect and find a place to serve.</p>
         <Link href="/admin?view=help" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-xl border border-white/70 bg-white px-5 font-semibold text-pulse-950 shadow-[0_6px_0_rgba(20,6,36,0.2)] transition-transform motion-safe:hover:-translate-y-0.5">Open Help <ArrowUpRight size={18} aria-hidden="true" /></Link>
       </section>

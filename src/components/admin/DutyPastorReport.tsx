@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import MemberAbsenceFollowup from "./MemberAbsenceFollowup";
 import DepartmentServiceReports from "./DepartmentServiceReports";
 import DutyAbsences from "./DutyAbsences";
@@ -142,7 +143,10 @@ export default function DutyPastorReport() {
 
   return <section className="space-y-5 pb-24">
     <header>
-      <h1 className="text-3xl font-semibold text-pulse-950">Service reports</h1>
+      <div className="flex min-w-0 items-center gap-1">
+        <h1 className="text-3xl font-semibold text-pulse-950">Service reports</h1>
+        <PulseHint label="Service reports">Select a service and check the figures already recorded. Review your notes before submitting the report.</PulseHint>
+      </div>
       <p className="mt-2 text-slate-600">{state?.lead ? "Choose a service to assign its duty pastor or review the report." : "Choose a service assigned to you."}</p>
       <Link href="/admin" className="inline-flex min-h-11 items-center underline">Home</Link>
     </header>

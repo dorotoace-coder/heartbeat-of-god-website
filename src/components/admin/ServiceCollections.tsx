@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import ServiceSelector, { type PulseService } from "./ServiceSelector";
@@ -137,7 +138,10 @@ export default function ServiceCollections({ refresh, onChanged }: { refresh: nu
 
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7">
-      <h2 className="text-lg font-bold">Collections by service</h2>
+      <div className="flex min-w-0 items-center gap-1">
+        <h2 className="text-lg font-bold">Collections by service</h2>
+        <PulseHint label="Collections by service">Select the service first. Check pending entries before recording another collection.</PulseHint>
+      </div>
       <ServiceSelector value={service} onChange={setService} />
       <p role="status" className="text-sm">{message}</p>
       {error && <p role="alert">The collections for this service could not load. Refresh to try again.</p>}

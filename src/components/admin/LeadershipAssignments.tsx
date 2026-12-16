@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -56,7 +57,12 @@ function Register({ data, save, teacher }: { data: Snapshot; save: Save; teacher
   return <details className="border-t border-pulse-100">
     <summary className="min-h-11 cursor-pointer py-3 font-semibold">{teacher ? "Record a trained teacher" : "Add a follow-up worker"}</summary>
     <form onSubmit={submit} className="space-y-3">
-      <p className={note}>Only people eligible for a new assignment appear here. Existing department access stays in place.</p>
+      <div className="flex min-w-0 items-center gap-1">
+        <p className={note}>Only people eligible for a new assignment appear here. Existing department access stays in place.</p>
+        <PulseHint label="Missing name">{teacher
+          ? "Check the confirmed login and profile name. Look for existing teachers under Assigned teacher. Media, Attendance, Treasury and outreach workers cannot be added here."
+          : "Check the confirmed login and profile name. Look for existing workers under Follow-up worker before adding anyone."}</PulseHint>
+      </div>
       <Names label={teacher ? "Trained teacher" : "New worker"} value={person} onChange={setPerson} people={data.people.filter(p => p.available)} />
       {teacher && <label className="block">Training completed<input type="date" required name="trained" className={field} /></label>}
       <button className={button}>{teacher ? "Save teacher" : "Add worker"}</button>
@@ -240,7 +246,10 @@ export default function LeadershipAssignments() {
   }
   const Form = forms[task];
   return <section className="mx-auto max-w-2xl space-y-4 text-slate-950">
-    <h1 className="text-2xl font-semibold">Leadership &amp; Assignments</h1>
+    <div className="flex min-w-0 items-center gap-1">
+      <h1 className="text-2xl font-semibold">Leadership &amp; Assignments</h1>
+      <PulseHint label="Leadership and assignments">Choose the responsibility under Manage. For Foundation School, record a trained teacher before assigning a class.</PulseHint>
+    </div>
     <label className="block">Manage<select className={field} value={task} disabled={busy}
       onChange={e => { setTask(e.target.value as Task); setMessage(""); }}>
       {Object.entries(tasks).map(([id,label]) => <option key={id} value={id}>{label}</option>)}

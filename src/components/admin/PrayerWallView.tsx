@@ -1,5 +1,6 @@
 "use client";
 
+import PulseHint from "./PulseHint";
 import { useState, useEffect, useCallback } from "react";
 import { HandHeart, Check, EyeOff, Trash2, Globe, Lock, AlertTriangle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -74,10 +75,13 @@ export function PrayerWallView() {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
-          <HandHeart className="text-pulse-700" size={24} />
-          Prayer wall
-        </h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 italic flex items-center gap-2">
+            <HandHeart className="text-pulse-700" size={24} />
+            Prayer wall
+          </h1>
+          <PulseHint label="Prayer wall">Check each request for private details before making it visible to others.</PulseHint>
+        </div>
         <p className="text-sm text-slate-500">
           Prayer requests and testimonies from the website prayer wall. Nothing is public until you approve it. You can approve only entries the person chose to share.
         </p>
