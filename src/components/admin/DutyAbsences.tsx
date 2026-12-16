@@ -1,5 +1,6 @@
 'use client';
 
+import { focusHomeTarget } from "./HomeAction";
 import PulseHint from "./PulseHint";
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -112,7 +113,7 @@ export default function DutyAbsences({ serviceId }: { serviceId?: string }) {
     </details>}
     {!!attention.length && <p className="font-semibold">{attention.length} {attention.length === 1 ? 'notice needs' : 'notices need'} attention</p>}
     {state && !notices.length && <p>No absence notices{serviceId ? ' for this service' : ' to show'}. {!serviceId && !state.services.length && 'You can give notice when you have an upcoming duty.'}</p>}
-    {[...attention, ...notices.filter(notice => !attention.includes(notice))].map(notice => <article key={notice.id} className="space-y-3 rounded-xl border p-4">
+    {[...attention, ...notices.filter(notice => !attention.includes(notice))].map(notice => <article ref={focusHomeTarget} tabIndex={-1} id={`notice-${notice.id}`} key={notice.id} className="space-y-3 rounded-xl border p-4">
       <h3 className="break-words font-semibold">{notice.mine ? 'Your notice' : notice.worker} · {notice.service}</h3>
       <p className="text-sm">{notice.date} · {notice.acknowledged ? 'Acknowledged' : notice.overdue ? 'Acknowledgment overdue' : 'Awaiting acknowledgment'}
         {notice.leader ? ` · ${notice.leader}` : ' · No department leader assigned'}</p>

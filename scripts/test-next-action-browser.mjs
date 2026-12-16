@@ -10,8 +10,9 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
  const plan={id:id(9),title:'Fictional Sunday service',service_date:'2027-01-10',service_time:'09:00:00',coordinator:'Fictional coordinator',version:1,cancelled:false,needs_review:false};
  let task={id:id(10),service_id:plan.id,title:'Prepare generator fuel',category:'facilities',owner_id:id(3),owner:'Fictional worker',backup_id:null,backup:null,due_at:'2027-01-09T15:00:00Z',arrival_at:'2027-01-10T07:00:00Z',response:'pending',backup_response:'pending',status:'todo',note:'',cancelled:false,version:1,funding:null};
  let failLoad=false,lost=true;const commands=[],receipts=new Map();
+ let suggestion=null;
  async function open(role,path='/admin?view=next-action') {
-  const context=await browser.newContext({viewport:{width,height:1000},reducedMotion});
+  const context=await browser.newContext({hasTouch:width===390,viewport:{width,height:1000},reducedMotion});
   const user={id:role==='lead'?id(1):id(3),email:`${role}@example.test`,aud:'authenticated',role:'authenticated'};
   const token=['eyJhbGciOiJIUzI1NiJ9',Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:Date.now()/1000+3600})).toString('base64url'),'fixture'].join('.');
   await context.addInitScript(({user,token,base})=>{if(location.origin===base)localStorage.setItem('sb-placeholder-auth-token',JSON.stringify({user,access_token:token,refresh_token:'fixture',token_type:'bearer',expires_at:Date.now()/1000+3600}));},{user,token,base});
@@ -26,6 +27,9 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
    if(endpoint==='pastorate_is_lead')return reply(role==='lead');
    if(endpoint==='learning_journey_state')return reply({welcomed_at:'2026-12-03',courses:[]});
    if(endpoint==='profiles')return reply({full_name:'Fictional '+role,role:role==='lead'?'owner':'leader'});
+   if(endpoint==='home_action')return reply(suggestion);
+   if(endpoint==='duty_absences')return reply({lead:false,services:[],notices:[{id:id(8),service:plan.title,worker:'Example',manage:true,duties:[]}]});
+   if(endpoint==='department_service_reports')return reply({lead:false,catalog:[{id:'media',name:'Media',check:'Ready?'}],reports:[{service:plan.id,department:'media',time:plan.service_time,title:plan.title,available:true}]});
    if(endpoint==='preparation_state') {
     if(failLoad)return route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({message:'Fictional failure'})});
     return reply({actor:user.id,lead:role==='lead',finance:false,churches:[],expense_options:[],services:[{...plan,can_manage:role==='lead'}],tasks:task?[task]:[]});
@@ -44,6 +48,34 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
   await page.goto(base+path);
   return {page,close:async()=>{assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await context.close();}};
  }
+ for(const [kind,target,anchor] of [['reply',task.id,'duty-'+task.id],['acknowledge',id(8),'notice-'+id(8)],['report','media','report-'+plan.id+'-media']]){
+  suggestion={kind,target,service:plan.id,date:plan.service_date,time:'09:00'};
+  const home=await open('worker','/admin');
+  const card=home.page.getByRole('region',{name:'H’s next suggestion'});
+  await expect(card).toBeVisible();
+  const hint=card.getByRole('button',{name:'Help with H’s suggestion'});
+  const explanation=home.page.getByText(/H checks for cover/);
+  if(kind==='reply') {
+   if(width===390) await hint.tap();
+   else await hint.hover();
+   await expect(explanation).toBeVisible();
+   await home.page.keyboard.press('Escape');
+   await expect(explanation).toBeHidden();
+   await card.getByRole('button',{name:'Later'}).click();
+   await expect(card).toBeHidden();
+   await home.page.reload();
+  } else if(kind==='report'){
+   await hint.focus();
+   await home.page.keyboard.press('Enter');
+   await expect(explanation).toBeVisible();
+   await home.page.keyboard.press('Escape');
+  }
+  await card.getByRole('link').click();
+  await expect(home.page.locator('#'+anchor)).toBeFocused();
+  assert.equal(commands.length,0);
+  await home.close();
+ }
+ suggestion=null;
  let session=await open('worker'),p=session.page;
  await expect(p.getByRole('heading',{name:'My next action'})).toBeVisible();
  await p.getByRole('button',{name:'Maybe later'}).click();

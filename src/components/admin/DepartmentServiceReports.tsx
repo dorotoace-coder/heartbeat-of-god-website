@@ -1,5 +1,6 @@
 'use client';
 
+import { focusHomeTarget } from "./HomeAction";
 import PulseHint from "./PulseHint";
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -115,7 +116,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
     {[...reports.filter(report => !report.submitted), ...reports.filter(report => report.submitted)].map(report => {
       const template = state?.catalog.find(item => item.id === report.department);
       if (!template) return null;
-      return <article className="space-y-3 rounded-xl border p-4" key={`${report.service}:${report.department}`}>
+      return <article ref={focusHomeTarget} tabIndex={-1} id={`report-${report.service}-${report.department}`} className="space-y-3 rounded-xl border p-4" key={`${report.service}:${report.department}`}>
         <h3 className="font-semibold">{template.name}</h3>
         {!service && <p className="text-sm break-words">{report.title} · {report.date} · {report.time.slice(0, 5)} WAT</p>}
         <p className="text-sm">{report.submitted ? 'Submitted' : 'Outstanding'}{service && ` · ${report.reporter}`}</p>
