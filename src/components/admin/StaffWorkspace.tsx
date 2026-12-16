@@ -7,6 +7,7 @@ import MinistryLogo from "@/components/ui/MinistryLogo";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import ConductRequests from "./ConductRequests";
 import DepartmentServiceReports from "./DepartmentServiceReports";
 import DutyAbsences from "./DutyAbsences";
 import MyNextAction from "./MyNextAction";
@@ -99,6 +100,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
       entries={pulseMenu({ workspace, workspaces, pastoralAssignment: access.pastoralAssignment, marriagesEnabled })} />;
     if (requested === "invitation") return <InvitationAccept token={params.get("token") ?? ""} />;
     if (requested === "help") return <main id="main-content" className="mx-auto max-w-7xl bg-pulse-50 p-4 sm:p-8"><PulseHelp workspace={workspace} /></main>;
+    if (requested === "concerns") return <ConductRequests />;
     if (requested === "profile") return <MemberProfile />;
     if (requested === "department-reports") return <main id="main-content" className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><DepartmentServiceReports /></main>;
     if (requested === "absences") return <main id="main-content" className="mx-auto max-w-3xl p-4 pb-28 sm:p-8"><DutyAbsences /></main>;

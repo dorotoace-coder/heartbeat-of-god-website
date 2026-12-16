@@ -82,6 +82,7 @@ export function pulseMenu({ workspace, workspaces, pastoralAssignment, marriages
   entries.push(
     { id: "journey", label: "Getting started", action: "journey", keywords: "getting started welcome journey tour new", group: "personal" },
     { id: "help", label: "Help", href: "/admin?view=help", keywords: "help guides how pulse os support", group: "personal" },
+    { id: "concerns", label: "Raise a concern", href: "/admin?view=concerns", keywords: "conduct private conversation review concern misconduct", group: "personal" },
     { id: "profile", label: "My profile", href: "/admin?view=profile", keywords: "profile contact details phone email preferences", group: "personal" },
     { id: "partnership", label: "My partnerships", href: "/partnership", keywords: "partnership giving commitments", group: "personal" },
     { id: "signout", label: "Sign out", action: "signout", keywords: "sign out log out logout leave", group: "account" },
