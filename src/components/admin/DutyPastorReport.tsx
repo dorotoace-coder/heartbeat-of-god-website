@@ -4,6 +4,7 @@ import PulseHint from "./PulseHint";
 import MemberAbsenceFollowup from "./MemberAbsenceFollowup";
 import DepartmentServiceReports from "./DepartmentServiceReports";
 import DutyAbsences from "./DutyAbsences";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -67,7 +68,8 @@ function ServiceFacts({ facts, frozen }: { facts: Facts; frozen: boolean }) {
 }
 
 export default function DutyPastorReport() {
-  const [id, setId] = useState("");
+  const requested = useSearchParams().get("service") ?? "";
+  const [id, setId] = useState(() => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requested) ? requested : "");
   const [state, setState] = useState<ReportState | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);

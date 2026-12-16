@@ -27,7 +27,11 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
    if(endpoint==='pastorate_is_lead')return reply(role==='lead');
    if(endpoint==='learning_journey_state')return reply({welcomed_at:'2026-12-03',courses:[]});
    if(endpoint==='profiles')return reply({full_name:'Fictional '+role,role:role==='lead'?'owner':'leader'});
-   if(endpoint==='home_action')return reply(suggestion);
+   if(endpoint==='home_reminder')return reply(suggestion);
+   if(endpoint==='duty_reports'){
+    assert.equal(req.postDataJSON().p_service,plan.id);
+    return reply({lead:false,services:[{id:plan.id,title:plan.title,date:plan.service_date,time:plan.service_time,status:null}]});
+   }
    if(endpoint==='duty_absences')return reply({lead:false,services:[],notices:[{id:id(8),service:plan.title,worker:'Example',manage:true,duties:[]}]});
    if(endpoint==='department_service_reports')return reply({lead:false,catalog:[{id:'media',name:'Media',check:'Ready?'}],reports:[{service:plan.id,department:'media',time:plan.service_time,title:plan.title,available:true}]});
    if(endpoint==='preparation_state') {
@@ -45,16 +49,37 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
    if(req.method()==='HEAD')return route.fulfill({status:200,headers:{'content-range':'*/0'},body:''});
    return reply([]);
   });
+  if(path==='/admin' && suggestion?.kind==='prepare') await page.clock.install();
   await page.goto(base+path);
   return {page,close:async()=>{assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await context.close();}};
  }
- for(const [kind,target,anchor] of [['reply',task.id,'duty-'+task.id],['acknowledge',id(8),'notice-'+id(8)],['report','media','report-'+plan.id+'-media']]){
-  suggestion={kind,target,service:plan.id,date:plan.service_date,time:'09:00'};
+ for(const [kind,target,anchor] of [
+  ['prepare',task.id,'duty-'+task.id],['blocked',task.id,'duty-'+task.id],['overdue',task.id,'duty-'+task.id],
+  ['noticeReview',id(8),'notice-'+id(8)],['coverReview',id(8),'notice-'+id(8)],
+  ['reportReview','media','report-'+plan.id+'-media'],['reply',task.id,'duty-'+task.id],['acknowledge',id(8),'notice-'+id(8)],['report','media','report-'+plan.id+'-media']]){
+  suggestion={kind,target,due:task.due_at,service:plan.id,date:plan.service_date,time:'09:00'};
   const home=await open('worker','/admin');
   const card=home.page.getByRole('region',{name:'H’s next suggestion'});
   await expect(card).toBeVisible();
   const hint=card.getByRole('button',{name:'Help with H’s suggestion'});
   const explanation=home.page.getByText(/H checks for cover/);
+  if(kind==='prepare'){
+   const initial=suggestion;
+   suggestion=null;
+   await home.page.clock.fastForward(301000);
+   await expect(card).toBeHidden();
+   suggestion=initial;
+   await home.page.clock.fastForward(301000);
+   await expect(card).toBeVisible();
+   await card.getByRole('button',{name:'Later'}).click();
+   const refresh=home.page.waitForResponse(response=>response.url().endsWith('/home_reminder'));
+   await home.page.clock.fastForward(301000);
+   await refresh;
+   await expect(card).toBeHidden();
+   suggestion={...initial,urgent:true};
+   await home.page.clock.fastForward(301000);
+   await expect(card).toBeVisible();
+  }
   if(kind==='reply') {
    if(width===390) await hint.tap();
    else await hint.hover();
@@ -72,6 +97,7 @@ try {for(const width of [390,1280])for(const reducedMotion of ['reduce','no-pref
   }
   await card.getByRole('link').click();
   await expect(home.page.locator('#'+anchor)).toBeFocused();
+  if(kind==='reportReview') await expect(home.page.getByRole('button',{name:'Submit report'})).toHaveCount(0);
   assert.equal(commands.length,0);
   await home.close();
  }

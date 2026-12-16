@@ -40,21 +40,37 @@ export default function WorkerGuidance() {
   const [action, setAction] = useState<Suggestion | null>(null);
   const [item, setItem] = useState<Prompt | null>(null);
   const [state, setState] = useState("");
+  const [hidden, setHidden] = useState("");
   useEffect(() => {
     let active = true;
-    async function load() {
-      const [training, work] = await Promise.all([
-        supabase.rpc("worker_guidance", { p_action: "next" }),
-        supabase.rpc("home_action"),
-      ]);
-      if (!active) return;
-      if (!training.error && training.data?.department) setItem(training.data);
-      if (!work.error && work.data?.kind) setAction(work.data);
+    let loading = false;
+    let lastCheck = 0;
+    async function checkWork() {
+      if (loading || document.hidden || Date.now() - lastCheck < 15000) return;
+      loading = true;
+      lastCheck = Date.now();
+      try {
+        const work = await supabase.rpc("home_reminder");
+        if (active) setAction(!work.error && work.data?.kind ? work.data : null);
+      } finally { loading = false; }
     }
-    void load();
-    return () => { active = false; };
+    void supabase.rpc("worker_guidance", { p_action: "next" }).then(training => {
+      if (active && !training.error && training.data?.department) setItem(training.data);
+    });
+    void checkWork();
+    const timer = window.setInterval(checkWork, 300000);
+    document.addEventListener("visibilitychange", checkWork);
+    window.addEventListener("focus", checkWork);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkWork);
+      window.removeEventListener("focus", checkWork);
+    };
   }, []);
-  if (action && item?.kind !== "tour") return <HomeAction action={action} onSkip={() => setAction(null)} />;
+  const key = action && JSON.stringify([action.kind,action.service,action.target,action.due,action.urgent]);
+  if (action && key && key !== hidden && (action.urgent || item?.kind !== "tour"))
+    return <HomeAction action={action} onSkip={() => setHidden(key)} />;
   if (!item) return state ? <p role="status" className="mt-4 text-sm">{state}</p> : null;
   const tour = item.kind === "tour";
   const query = new URLSearchParams({ view: tour ? item.route : "training", guidance: item.department, revision: String(item.revision) });
