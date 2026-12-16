@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { pageHelp } from "@/lib/help/context";
 import HWalkthrough, { departmentFor, visibleSteps } from "./HWalkthrough";
+import Practice from "./Practice";
 import HBible from "./HBible";
 import { assistance, type HelpReason } from "@/lib/help/proactive";
 import { helpAnswer, signInGuide } from "@/lib/help/self-service";
@@ -52,7 +53,7 @@ function HelpPanel({ topic, publicOnly, close, walk, resume, point, initial = ""
     : topic==="care" && /care|counsel|request|invitation/i.test(asked)
     ? {guide:null,answer:"To request a conversation, choose your care lane and a safe reply method. Keep private details out of the initial request. If you already received an invitation, use Have an invitation? on this page."}
     : helpAnswer(asked, available, topic);
-  return <section id="ask-h-panel" aria-label="Ask H" onKeyDown={e => { if(e.key==="Escape") close(); }}
+  return <section id="ask-h-panel" aria-label="Ask H" onKeyDown={e => { if(e.key==="Escape" && !(e.target as Element).closest("dialog")) close(); }}
     className="mb-2 max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto rounded-2xl border border-pulse-100 bg-white/95 p-5 backdrop-blur-xl text-left text-slate-950 shadow-xl">
     <header className="flex items-center justify-between"><h2 className="text-xl font-semibold">Ask H</h2>
       <button type="button" onClick={close} className="min-h-11 px-2 underline">Close</button></header>
@@ -60,6 +61,7 @@ function HelpPanel({ topic, publicOnly, close, walk, resume, point, initial = ""
       <button type="button" className="min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold" onClick={() => point(paused ? resume : first)}>
         {paused ? "Resume" : "Start"} {department} tutorial
       </button>
+      {department && <Practice key={department} department={department} />}
       <p className="mt-1 text-sm">Use Next to look around. You don’t need to enter or save anything.</p>
     </div> : walk && <button type="button" onClick={walk} className="mb-3 min-h-11 rounded-xl bg-pulse-100 px-4 font-semibold">Show me around this page</button>}
     <p className="text-sm">What do you want to do? Leave out names and phone numbers.</p>

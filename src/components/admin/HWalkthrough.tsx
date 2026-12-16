@@ -48,6 +48,7 @@ function QuickCheck({ department, finish }: { department: keyof typeof checks; f
       <button key={answer} type="button" className={action+" mt-1 block w-full border text-left"}
         onClick={() => setCorrect(index === answerIndex)}>{answer}</button>)}
     <p role="status" className="my-2 text-sm">{correct !== null && (correct ? "Well done! " : "Try again. ") + explanation}</p>
+    <p className="mb-2 text-sm">This check is for review only. For a recorded assessment, choose Practise safely in Ask H.</p>
     <button ref={done} type="button" className={action+" bg-pulse-950 text-white"} onClick={finish}>{correct ? "Finish" : "Skip check"}</button>
   </>;
 }

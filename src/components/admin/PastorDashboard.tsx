@@ -18,6 +18,7 @@ import SchoolAdministration from "./SchoolAdministration";
 import Evangelism from "./Evangelism";
 import FollowupBoard from "./FollowupBoard";
 import dynamic from "next/dynamic";
+const PracticeReport = dynamic(() => import("./PracticeReport"));
 const LeadershipAssignments = dynamic(() => import("./LeadershipAssignments"), {
   loading: () => <p role="status">Opening Leadership &amp; Assignments…</p>,
 });
@@ -43,7 +44,7 @@ const mainNavigation: readonly NavItem[] = [
 ];
 /** Everything else, grouped under More. Profile and Help live in the Home menu. */
 const moreNavigation: readonly { title: string; items: readonly NavItem[] }[] = [
-  { title: "Ministry", items: [["leadership", "Leadership & Assignments"], ["school", "Foundation School"], ["training", "Training"], ["departments", "Departments"], ["evangelism", "Evangelism"], ["pastorate", "Pastoral roles"]] },
+  { title: "Ministry", items: [["leadership", "Leadership & Assignments"], ["worker-progress", "Worker training progress"], ["school", "Foundation School"], ["training", "Training"], ["departments", "Departments"], ["evangelism", "Evangelism"], ["pastorate", "Pastoral roles"]] },
   { title: "Website", items: [["events", "Events"], ["dailyword", "Daily Word"], ["prayerwall", "Prayer wall"], ["inquiries", "Inbox"], ["live", "Live service links"]] },
 ];
 const navigation: readonly NavItem[] = [...mainNavigation, ...moreNavigation.flatMap(group => group.items)];
@@ -87,6 +88,8 @@ export default function PastorDashboard() {
       case "departments": return <DepartmentsView />;
       case "treasury": return treasurySeat === null ? <p role="status">Checking Treasury access…</p> : treasurySeat === false ? <p role="status" className="rounded-2xl bg-white p-6">Treasury is limited to the Pastor and the Treasury Leader.</p> : <TreasurySummary />;
       case "media": return <PrivateMediaVault />;
+      case "worker-progress": return leadPastor === true ? <PracticeReport /> :
+        <p role="status">{leadPastor === null ? "Checking access…" : "Only the Lead Pastor can review worker progress."}</p>;
       case "leadership": return leadPastor === true ? <LeadershipAssignments /> :
         <p role="status">{leadPastor === null ? "Checking access…" : "Only the Lead Pastor can manage these assignments."}</p>;
       case "school": return <SchoolAdministration />;
@@ -117,7 +120,7 @@ export default function PastorDashboard() {
               <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-pulse-950">More</summary>
               {moreNavigation.map(group => <div key={group.title} className="mt-2">
                 <p className="text-xs font-semibold text-slate-600">{group.title}</p>
-                <ul className="mt-1 flex flex-wrap gap-2">{group.items.filter(([id]) => id !== "leadership" || leadPastor === true).map(item => <NavPill key={item[0]} item={item} current={view} />)}</ul>
+                <ul className="mt-1 flex flex-wrap gap-2">{group.items.filter(([id]) => !["leadership","worker-progress"].includes(id) || leadPastor === true).map(item => <NavPill key={item[0]} item={item} current={view} />)}</ul>
               </div>)}
             </details>
           </nav>
