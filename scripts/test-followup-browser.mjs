@@ -81,7 +81,7 @@ try {
  await page.setViewportSize({width:1440,height:1000});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'desktop layout overflows');
  if(process.env.SCREENSHOT_PATH)await page.screenshot({path:process.env.SCREENSHOT_PATH.replace('.png','-desktop.png'),fullPage:true});
- workspace='evangelism';await page.reload();
+ workspace='followup';await page.reload();
  await page.getByRole('heading',{name:'Follow-up',exact:true}).waitFor();
  await page.getByRole('button',{name:'Refresh board',exact:true}).waitFor();
  assert.equal(await page.getByLabel(/^Follow-up worker/).count(),0);

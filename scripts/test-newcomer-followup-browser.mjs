@@ -86,7 +86,7 @@ try {
   for (const width of [390, 1280]) {
     // My next action on the calm home: the follow-up person's soonest checkpoint.
     let calls = [];
-    let view = await open(owner, 'evangelism', '/admin?view=next-action', calls, {}, width);
+    let view = await open(owner, 'followup', '/admin?view=next-action', calls, {}, width);
     // The overdue next step (due 3 hours ago) comes before the welcome message (due 2 hours ago).
     await view.page.getByRole('heading', { name: 'Invite to Foundation School · Eze Pretend' }).waitFor();
     assert.ok(await view.page.getByText('Overdue · was due').isVisible());
@@ -101,7 +101,7 @@ try {
 
     // The follow-up person on the board: can keep the next step, cannot hand on.
     calls = [];
-    view = await open(owner, 'evangelism', '/admin?view=followup', calls, {}, width);
+    view = await open(owner, 'followup', '/admin?view=followup', calls, {}, width);
     const own = view.page.getByRole('article', { name: 'Newcomer Eze Pretend' });
     await own.waitFor();
     assert.ok(await own.getByText('Mark next step done').isVisible());
@@ -121,7 +121,7 @@ try {
 
     // Board for a Follow-Up Lead, opened from My next action on "Assigned to me".
     calls = [];
-    view = await open(lead, 'evangelism', '/admin?view=followup', calls, { isLead: true }, width);
+    view = await open(lead, 'followup', '/admin?view=followup', calls, { isLead: true }, width);
     const page = view.page;
     await page.getByRole('heading', { name: 'Newcomer follow-up' }).waitFor();
     const card = page.getByRole('article', { name: 'Newcomer Ada Example' });

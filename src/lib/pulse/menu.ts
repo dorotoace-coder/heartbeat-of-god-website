@@ -3,7 +3,7 @@
  * menu and the search box list exactly the same sections and tests can run without a browser.
  * Access is still enforced by each screen and by the database; this only decides what to show.
  */
-export type Workspace = "pastor" | "media" | "attendance" | "treasury" | "school" | "evangelism";
+export type Workspace = "pastor" | "media" | "attendance" | "treasury" | "school" | "evangelism" | "followup";
 
 export type MenuEntry = {
   id: string;
@@ -19,7 +19,7 @@ export type MenuEntry = {
 
 export const departmentLabels: Record<Workspace, string> = {
   pastor: "Pastor dashboard", media: "Media", attendance: "Attendance",
-  treasury: "Treasury", school: "Foundation School", evangelism: "Evangelism",
+  treasury: "Treasury", school: "Foundation School", evangelism: "Evangelism", followup: "Follow-up",
 };
 
 const departmentKeywords: Record<Workspace, string> = {
@@ -28,7 +28,8 @@ const departmentKeywords: Record<Workspace, string> = {
   attendance: "attendance headcount record visitor first-timer newcomer intake",
   treasury: "treasury collections deposits finance money offering",
   school: "foundation school students classes",
-  evangelism: "evangelism outreach follow-up followup souls newcomer first-timer convert",
+  evangelism: "evangelism outreach souls convert",
+  followup: "followup follow-up newcomer first-timer contact",
 };
 
 export function isHomeView(view: string | null | undefined) {

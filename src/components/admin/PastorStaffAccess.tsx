@@ -23,7 +23,7 @@ const labels: Record<string, string> = {
   attendance: "Attendance and people",
   media: "Media",
   foundation_school: "Foundation School",
-  evangelism: "Evangelism",
+  evangelism: "Evangelism", followup: "Follow-up",
   multiple_assignments: "More than one role — check",
 };
 

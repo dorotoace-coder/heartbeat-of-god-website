@@ -10,7 +10,7 @@ import {setup,assignments} from "../tests/workspace-practice/fixture.mjs";
 async function exercise(width, department, fixture) {
   const lead=department==="lead";
   const routeName=assignments[department]?.[0] ?? "worker-progress";
-  const workspace=lead || department==="admin" ? "pastor" : routeName==="followup" ? "evangelism" : routeName;
+  const workspace=lead || department==="admin" ? "pastor" : routeName;
   await fixture.login(department);
 
   const context = await browser.newContext({viewport:{width,height:840},hasTouch:width===360,reducedMotion:width===360?"reduce":"no-preference"});

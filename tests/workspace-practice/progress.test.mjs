@@ -53,3 +53,21 @@ test("practice is scoped, assessed in order and visible to the Lead Pastor only"
   await login("lead");
   assert.equal((await report()).length,6);
 });
+
+test("shared roster retains leads and open work only, and handoffs require Follow-up", {skip:!process.env.PGLITE_MODULE}, async t=>{
+  const {db,ids}=await setup(async (db,ids)=>{
+    for(const key of ["Media","Attendance","second","member"])
+      await db.query("insert into outreach_workers values($1,'Fixture')",[ids[key]]);
+    await db.query("insert into newcomer_followups values($1,'next_step')",[ids.Media]);
+    await db.query("insert into outreach_contacts values($1,null)",[ids.Attendance]);
+    await db.query("insert into ministry_followup_requests values($1,null),($2,now())",[ids.second,ids.member]);
+  });
+  t.after(()=>db.close());
+  const rows=await db.query("select user_id,team_access from outreach_workers");
+  const teams=new Map(rows.rows.map(r=>[r.user_id,r.team_access]));
+  for(const key of ["Follow-up","Media","Attendance","second"]) assert.equal(teams.get(ids[key]),"followup");
+  for(const key of ["Evangelism","member"]) assert.equal(teams.get(ids[key]),"evangelism");
+  const assign="insert into outreach_contacts values($1,null)";
+  await assert.rejects(db.query(assign,[ids.Evangelism]),/active Follow-up/);
+  await db.query(assign,[ids["Follow-up"]]);
+});

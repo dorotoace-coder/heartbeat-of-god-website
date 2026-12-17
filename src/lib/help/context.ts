@@ -1,5 +1,6 @@
 // Match authored task keys only. Questions stay in memory and never trigger actions.
 const tasks = [
+  ["team-access", "How do I assign both workspaces?", /both|team access|workspace access/i, "Choose a worker by name. Select Both workspaces only if they serve in both departments. Review and confirm the change."],
   ["concern", "How do I raise a concern?", /concern|misconduct|private conversation/i, "Choose a reviewer without a conflict. Confirm that your login email is safe before sending. Do not share details with Wordie."],
   ["repeat", "How do I repeat duties?", /repeat|recurring|checklist|copy duties/i,
     "Open Repeat a service checklist. Review the previous service, workers and deadlines, then assign the selected duties. Each worker confirms again."],

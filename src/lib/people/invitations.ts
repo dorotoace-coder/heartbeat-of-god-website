@@ -1,6 +1,6 @@
 /** Staff roles that can be offered by invitation. Treasury and the owner role are never offered. */
 export const invitationRoles = [
-  ["outreach_worker", "Follow-up worker", "Evangelism and the follow-ups assigned to them."],
+  ["outreach_worker", "Follow-up worker", "Follow-up only. Work on assigned conversations."],
   ["foundation_teacher", "Foundation School teacher", "Their own Foundation School classes and students."],
   ["media", "Media team", "Private files: upload and prepare media for review."],
   ["attendance", "Attendance team", "Record service attendance and new people. No scheduling or corrections."],

@@ -49,6 +49,7 @@ async function exercise(width, role) {
         writes.push(args.p_action);
         const person=state.people.find(p=>p.id===args.p_person);
         switch(args.p_action){
+          case "teams":person.teams=args.p_title;break;
           case "teacher":person.teacher=true;person.available=false;break;
           case "outreach":person.outreach=true;person.available=false;break;
           case "class":state.classes=[{id:"class",title:args.p_title,date:args.p_date,teacher:person.id}];break;
@@ -160,6 +161,12 @@ async function exercise(width, role) {
     await fits();
     await click("Save department leader");
     await page.getByText(/Department leader saved/).waitFor();
+    await label("Manage").selectOption("teams");
+    await label("Worker").selectOption("worker");
+    await label("Workspace access").selectOption("both");
+    await click("Save workspace access");
+    await page.getByText(/Workspace access saved/).waitFor();
+    await fits();
     await label("Manage").selectOption("followup");
     await text("Add a follow-up worker").click();
     await label("New worker").selectOption("follow");
@@ -179,7 +186,7 @@ async function exercise(width, role) {
     await click("Assign responsibility");
     await text("Current Welfare Pastor · Fixture pastor").waitFor();
     await fits();
-    assert.deepEqual(writes,["teacher","class","department","outreach","lead","welfare"]);
+    assert.deepEqual(writes,["teacher","class","department","teams","outreach","lead","welfare"]);
   }
   assert.deepEqual(errors,[]);
   await context.close();
