@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 
 type Person = {
   id: string; name: string; team: string | null; ambiguous: boolean; named: boolean;
-  teacher: boolean; outreach: boolean; lead: boolean; pastor: boolean; available: boolean;
+  teams?: "none" | "followup" | "evangelism" | "both"; teacher: boolean; outreach: boolean; lead: boolean; pastor: boolean; available: boolean;
 };
 type Snapshot = {
   revision: string;
@@ -20,11 +20,11 @@ type Snapshot = {
 };
 const tasks = {
   school: "Foundation School", department: "Department leaders",
-  followup: "Follow-Up Lead", welfare: "Welfare Pastor",
+  teams: "Follow-up & Evangelism", followup: "Follow-Up Lead", welfare: "Welfare Pastor",
 };
 type Task = keyof typeof tasks;
 type Change = {
-  p_action: "teacher" | "outreach" | "class" | "lead" | "release" | "department" | "welfare";
+  p_action: "teams" | "teacher" | "outreach" | "class" | "lead" | "release" | "department" | "welfare";
   p_person: string | null;
   p_target?: string | null; p_date?: string; p_title?: string; p_workers?: string[];
 };
@@ -174,6 +174,31 @@ function Department({ data, save }: { data: Snapshot; save: Save }) {
   </form>;
 }
 
+const scopes = { none: "Neither", followup: "Follow-up only", evangelism: "Evangelism only", both: "Both workspaces" };
+function Teams({ data, save }: { data: Snapshot; save: Save }) {
+  const [person, setPerson] = useState("");
+  const [choice, setChoice] = useState("");
+  const worker = data.people.find(p => p.id === person);
+  const current = worker?.teams ?? "none";
+  return <>
+    <Names label="Worker" people={data.people.filter(p => p.named)} value={person}
+      onChange={id => { setPerson(id); setChoice(""); }} />
+    <p className={note}>Evangelism records visits. Follow-up manages assigned conversations. Choose both only for workers serving on both teams.</p>
+    {worker && <>
+      <p>Current access · {scopes[current]}</p>
+      <label>Workspace access<select className={field} data-h-task="team-access"
+        data-h-step="Choose the department or departments this worker serves in. Review your choice before confirming."
+        value={choice || current} onChange={e => setChoice(e.target.value)}>
+        {Object.entries(scopes).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+      </select></label>
+      <PulseHint label="Workspace access">Neither removes both department assignments. Other workspaces stay unchanged.</PulseHint>
+      <button type="button" className={button} disabled={!choice || choice === current}
+        onClick={() => save({p_action:"teams",p_person:person,p_title:choice},
+          "Change access for " + worker.name + " to " + scopes[choice as keyof typeof scopes] + "?")}>Save workspace access</button>
+    </>}
+  </>;
+}
+
 function Followup({ data, save }: { data: Snapshot; save: Save }) {
   const [person, setPerson] = useState("");
   const worker = data.people.find(p => p.id === person);
@@ -205,7 +230,7 @@ function Welfare({ data, save }: { data: Snapshot; save: Save }) {
   </>;
 }
 
-const forms = { school: School, department: Department, followup: Followup, welfare: Welfare };
+const forms = { teams: Teams, school: School, department: Department, followup: Followup, welfare: Welfare };
 export default function LeadershipAssignments() {
   const [task,setTask] = useState<Task>("school");
   const [data,setData] = useState<Snapshot | null>(null);
@@ -228,13 +253,15 @@ export default function LeadershipAssignments() {
     try {
       const result = await supabase.rpc("leadership_save", {p_revision:data.revision,...change});
       if (result.error || !result.data?.revision) {
-        setProblem(result.error?.code === "40001" ? "Assignments changed. Reload before saving again." :
+        setProblem(result.error?.code === "HB091" ? "Transfer open follow-ups and remove any Follow-Up Lead assignment first." :
+          result.error?.code === "40001" ? "Assignments changed. Reload before saving again." :
           "Could not save. Check eligibility, names, dates and current assignments.");
         return;
       }
       setData(result.data);
       const person = nameOf(data,change.p_person);
       const updates = {
+        teams: "Workspace access saved for " + person + ".",
         teacher: person + " is now on the teacher list.",
         outreach: person + " is now on the follow-up team.",
         class: "Class assigned to " + person + ".",

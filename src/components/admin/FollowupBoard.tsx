@@ -51,7 +51,7 @@ export default function FollowupBoard() {
       try {
         const [identity, access, team, outreach, requests, closedOutreach, closedRequests, newcomerRows, newcomerAccess] = await Promise.all([
           supabase.auth.getUser(), supabase.rpc("staff_workspace"),
-          supabase.from("outreach_workers").select("user_id,full_name").order("full_name"),
+          supabase.from("outreach_workers").select("user_id,full_name").in("team_access",["followup","both"]).order("full_name"),
           supabase.from("outreach_contacts").select(fields).not("followup_date", "is", null).is("completed_at", null).order("followup_date").limit(500),
           supabase.from("ministry_followup_requests").select(requestFields).is("completed_at", null).order("followup_date").limit(500),
           supabase.from("outreach_contacts").select(fields).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(100),
@@ -59,7 +59,7 @@ export default function FollowupBoard() {
           supabase.rpc("newcomer_followup_board"), supabase.rpc("newcomer_access"),
         ]);
         if (!active) return;
-        if (identity.error || !identity.data.user || access.error || !["pastor", "evangelism"].includes(access.data) || team.error || outreach.error || requests.error || closedOutreach.error || closedRequests.error) {
+        if (identity.error || !identity.data.user || access.error || !["pastor", "followup"].includes(access.data) || team.error || outreach.error || requests.error || closedOutreach.error || closedRequests.error) {
           setError("The follow-up board could not load. Check access and setup, then retry.");
           setItems([]); return;
         }

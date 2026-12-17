@@ -32,7 +32,7 @@ const reasonLabels: Record<string, string> = {
 };
 
 const departmentLabels: Record<string, string> = {
-  evangelism: "Evangelism",
+  evangelism: "Evangelism", followup: "Follow-up",
   media: "Media",
   attendance: "Attendance",
   treasury: "Treasury",

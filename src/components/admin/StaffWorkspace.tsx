@@ -76,7 +76,7 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
       if (!current) return;
       setAccessError(!!result.error || !!available.error);
       if (!available.error && Array.isArray(available.data)) setWorkspaces(available.data);
-      if (!result.error && ["pastor", "media", "attendance", "treasury", "school", "evangelism"].includes(result.data)) setWorkspace(result.data);
+      if (!result.error && ["pastor", "media", "attendance", "treasury", "school", "evangelism", "followup"].includes(result.data)) setWorkspace(result.data);
       setIdentityReady(true);
     }
     void load();
@@ -116,11 +116,12 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
     return <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       {workspaces.length > 1 && <label className="block font-semibold">My department
         <select className="mt-2 min-h-11 w-full rounded-lg border bg-white p-3" value={workspace} onChange={async event => {
-          const result = await supabase.rpc("choose_staff_workspace", { p_workspace: event.target.value });
+          const chosen = event.currentTarget.value;
+          const result = await supabase.rpc("choose_staff_workspace", { p_workspace: chosen });
           if (result.error) { setAccessError(true); return; }
           // Reopen the chosen department so all role-bound child state is loaded afresh.
-          window.location.assign(new URL("/admin?view=" + event.target.value, window.location.origin));
-        }}>{workspaces.map(item => <option key={item} value={item}>{({media:"Media",attendance:"Attendance",treasury:"Treasury",school:"Foundation School",evangelism:"Evangelism",pastor:"Pastor dashboard"})[item]}</option>)}</select>
+          window.location.assign(new URL("/admin?view=" + chosen, window.location.origin));
+        }}>{workspaces.map(item => <option key={item} value={item}>{({media:"Media",attendance:"Attendance",treasury:"Treasury",school:"Foundation School",evangelism:"Evangelism",followup:"Follow-up",pastor:"Pastor dashboard"})[item]}</option>)}</select>
         {accessError && <p role="alert">The department could not open. Try choosing it again.</p>}
       </label>}
       <header className="flex items-center justify-between gap-3">
@@ -128,9 +129,9 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
         <button onClick={async () => { await supabase.auth.signOut(); window.location.replace("/login"); }}>Sign out</button>
       </header>
       {(!requested || requested === workspace) && <MyNextAction />}
-      {workspace === "evangelism" && requested === "followup" ? <FollowupBoard /> : requested && requested !== workspace ?
+      {requested && requested !== workspace ?
         <p>This page belongs to another department. <a className="underline" href="/admin">Go to Home</a></p> :
-        workspace === "evangelism" ? <><a href="/admin?view=followup" className="inline-block min-h-11 text-pulse-900 underline">Open follow-up board</a><Evangelism /></> :
+        workspace === "followup" ? <FollowupBoard /> : workspace === "evangelism" ? <Evangelism /> :
         workspace === "school" ? <FoundationSchool /> :
         workspace === "media" ? <PrivateMediaVault /> :
         workspace === "attendance" ? <><ServiceAttendance /><details className="rounded-xl border bg-white p-4"><summary className="min-h-11 cursor-pointer font-semibold">Add a person</summary><PeopleIntake /></details></> : <TreasurySummary />}

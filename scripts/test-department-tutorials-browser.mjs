@@ -13,8 +13,8 @@ async function exercise(width, department, mode="worker") {
   const viewOnly=mode==="view only";
   const lead=mode==="lead";
   const routeName=routes[department];
-  // An assigned pastor can have another primary workspace. Both outreach screens share one role.
-  const workspace=lead ? "pastor" : routeName==="pastorate" ? "media" : routeName==="followup" ? "evangelism" : routeName;
+  // An assigned pastor can have another primary workspace.
+  let workspace=lead ? "pastor" : routeName==="pastorate" ? "media" : routeName;
 
   const context = await browser.newContext({viewport:{width,height:840},hasTouch:width===360,reducedMotion:width===360?"reduce":"no-preference"});
   const user = {id:workspace,role:"authenticated"};
@@ -40,7 +40,8 @@ async function exercise(width, department, mode="worker") {
     switch(endpoint){
       case "user": return reply(user);
       case "staff_workspace": return reply(workspace);
-      case "staff_workspaces": return reply([workspace]);
+      case "staff_workspaces": return reply(mode==="both"?["evangelism","followup"]:[workspace]);
+      case "choose_staff_workspace": workspace=request.postDataJSON().p_workspace; return reply(workspace);
       case "profiles": return reply({full_name:"Fixture",role:lead?"owner":"staff"});
       case "pastorate_is_lead": return reply(lead);
       case "pastorate_assignments": return reply(routeName==="pastorate"?[{user_id:user.id,active:true}]:[]);
@@ -118,8 +119,13 @@ async function exercise(width, department, mode="worker") {
   await tour.waitFor({state:"hidden"});
   assert.deepEqual(writes,[]);
   checking=false;
+  if(mode==="both"){
+    await page.getByLabel("My department").selectOption("followup");
+    await page.locator('[data-h-tutorial="Follow-up"]').waitFor();
+    assert.equal(await page.locator("[data-h-tutorial]").count(),1);
+  }
   const permitted = new Set([workspace,routeName]);
-  if(workspace==="evangelism") permitted.add("followup");
+
   for(const other of Object.values(routes).filter(key=>!lead && !permitted.has(key))){
     await page.goto(base+"/admin?view="+other);
     await page.getByText(other==="pastorate"?/needs an active pastoral role/:/belongs to another department/).waitFor();
@@ -134,6 +140,7 @@ async function exercise(width, department, mode="worker") {
 try {
   for(const width of [360,1280]){
     for(const department of Object.keys(routes)) await exercise(width,department);
+    await exercise(width,"Evangelism","both");
     await exercise(width,"Attendance","view only");
     await exercise(width,"Foundation School","empty");
     for(const department of ["Foundation School","Pastorate"]) await exercise(width,department,"lead");

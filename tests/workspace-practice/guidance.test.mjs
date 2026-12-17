@@ -15,6 +15,17 @@ test("H scopes, defers and retires guidance per worker and published revision", 
     assert.equal((await guide()).department,dept);
   }
   await guide("reviewed","Evangelism","tour",1);
+  assert.equal(await guide(),null);
+  await assert.rejects(worker("Follow-up"),/assignment/);
+  await login("Follow-up");
+  assert.equal((await guide()).department,"Follow-up");
+  await assert.rejects(worker("Evangelism"),/assignment/);
+  await db.exec("reset role;update outreach_workers set team_access='both' where team_access='followup'");
+  await login("Follow-up");
+  await db.query("select public.choose_staff_workspace('evangelism')");
+  assert.equal((await guide()).department,"Evangelism");
+  await assert.rejects(worker("Follow-up"),/assignment/);
+  await db.query("select public.choose_staff_workspace('followup')");
   assert.equal((await guide()).department,"Follow-up");
   await login("Media");
   await assert.rejects(guide("later","Treasury","course",1),/no longer/);

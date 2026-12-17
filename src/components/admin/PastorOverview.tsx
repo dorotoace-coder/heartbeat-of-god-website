@@ -21,7 +21,7 @@ const areas = [
   { name: "Treasury", detail: "Collections, confirmations and bank deposits", view: "treasury" },
   { name: "Media", detail: "Private raw footage, audio and images", view: "media" },
   { name: "Foundation School", detail: "Classes, teachers and progress", view: "school" },
-  { name: "Evangelism", detail: "Outreach visits and assigned follow-ups", view: "evangelism" },
+  { name: "Evangelism", detail: "Outreach visits and referrals", view: "evangelism" },
   { name: "Events", detail: "Service and program planning", view: "events" },
 ];
 const areaName: Record<string, string> = Object.fromEntries(areas.map(area => [area.view, area.name]));
@@ -30,7 +30,7 @@ const tasks = [
   { key: "collections", label: "Collections to confirm", detail: "Pending until a second person confirms them.", view: "treasury" },
   { key: "deposits", label: "Bank deposits to verify", detail: "Check the bank record before you verify.", view: "treasury" },
   { key: "media", label: "Media awaiting review", detail: "Check the caption and use before approving.", view: "media" },
-  { key: "followups", label: "Open outreach follow-ups", detail: "Street outreach only. Newcomers are listed below.", view: "evangelism" },
+  { key: "followups", label: "Open outreach follow-ups", detail: "Street outreach only. Newcomers are listed below.", view: "followup" },
   { key: "school", label: "School requests without a class", detail: "Enrol them in a class in Foundation School.", view: "school" },
 ] as const;
 
