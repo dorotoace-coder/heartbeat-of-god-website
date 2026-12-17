@@ -54,7 +54,7 @@ export default function RepeatDuties(props: Props) {
         s.service_date < plan.service_date &&
         state.tasks.some(
           (t) =>
-            t.service_id === s.id && !t.cancelled && t.response !== "declined",
+            t.service_id === s.id && !t.coordinator_duty && !t.cancelled && t.response !== "declined",
         ),
     )
     .sort((a, b) => serviceStart(b) - serviceStart(a));
@@ -96,7 +96,7 @@ function Checklist({
   const dates = [plan, ...later.filter((s) => extra.includes(s.id))];
   const duties = state.tasks.filter(
     (t) =>
-      t.service_id === source.id && !t.cancelled && t.response !== "declined",
+      t.service_id === source.id && !t.coordinator_duty && !t.cancelled && t.response !== "declined",
   );
   function conflict(task: Duty) {
     if (!task.owner || task.owner === "Assigned worker")

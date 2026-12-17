@@ -9,14 +9,18 @@ await mkdir('/tmp/hbg-preparation-screenshots',{recursive:true});
 try{for(const width of [390,1280])for(const reducedMotion of ['reduce','no-preference']){
  let plan={id:id(9),title:'Fictional Sunday service',service_date:'2027-01-10',service_time:'09:00:00',coordinator:null,version:0,cancelled:false,needs_review:false},tasks=[],receipts=new Map(),lost=false,requests=[],expenseRequester;
  let upcoming=[], repeatRequests=[];
- async function open(role){
+ let batch;
+ async function open(role,series=false){
   const context=await browser.newContext({viewport:{width,height:1000},reducedMotion});const user={id:roles[role],email:`${role}@example.test`,aud:'authenticated',role:'authenticated'};
   const token=['eyJhbGciOiJIUzI1NiJ9',Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:Date.now()/1000+3600})).toString('base64url'),'fixture'].join('.');
-  await context.addInitScript(({user,token,base})=>{if(location.origin===base)localStorage.setItem('sb-placeholder-auth-token',JSON.stringify({user,access_token:token,refresh_token:'fixture',token_type:'bearer',expires_at:Date.now()/1000+3600}));},{user,token,base});
-  const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await context.addInitScript(({user,token,base,series})=>{if(location.origin===base)localStorage.setItem('sb-placeholder-auth-token',JSON.stringify({user,access_token:token,refresh_token:'fixture',token_type:'bearer',expires_at:series?Date.parse('2027-01-01')/1000:Date.now()/1000+3600}));},{user,token,base,series});
+  const page=await context.newPage();if(series)await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const finance=['treasurer','reviewer'].includes(role),manage=['lead','coordinator'].includes(role);
   await page.route('**/*',async route=>{const r=route.request(),url=new URL(r.url()),endpoint=url.pathname.split('/').at(-1);if(url.origin===base)return route.continue();if(url.hostname!=='placeholder.supabase.co')return route.abort();const reply=data=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)}),deny=message=>route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message,code:'42501'})});
    if(url.pathname==='/auth/v1/user')return reply(user);if(endpoint==='staff_workspace')return reply(role==='lead'?'pastor':finance?'treasury':'media');if(endpoint==='staff_workspaces')return reply([role==='lead'?'pastor':finance?'treasury':'media']);if(endpoint==='learning_journey_state')return reply({welcomed_at:'2026-12-03',courses:[]});if(endpoint==='profiles')return reply({full_name:'Fictional '+role,role:role==='lead'?'owner':'leader'});
+   if(series && endpoint==='pastorate_is_lead')return reply(role==='lead');
+   if(series && endpoint==='pulse_people_index')return reply(['Alpha','Beta'].map((name,i)=>({full_name:name,user_id:id(i+2),email:name+'@example.test'})));
+   if(series && endpoint==='schedule_service_series'){assert.equal(role,'lead');batch=r.postDataJSON();return reply(batch.p_dates.length);}
    if(endpoint==='preparation_state')return reply({actor:user.id,lead:role==='lead',finance,churches:finance?[id(8)]:[],expense_options:[],services:[{...plan,can_manage:manage},...upcoming.map(s=>({...s,can_manage:manage}))],tasks:tasks.filter(t=>manage||t.owner_id===user.id||t.backup_id===user.id||finance&&t.funding)});
    const args=r.postDataJSON()||{},body=args.p_body||{},task=tasks.find(t=>t.id===args.p_target||t.id===args.p_task);
    if(endpoint==='repeat_service_duties'){
@@ -52,6 +56,30 @@ try{for(const width of [390,1280])for(const reducedMotion of ['reduce','no-prefe
   await page.goto(base+'/admin?view=preparation');await expect(page.getByRole('heading',{name:'Service preparation',exact:true})).toBeVisible();await expect(page.getByRole('combobox',{name:'Service',exact:true})).toBeVisible();
   return {page,close:async()=>{assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await context.close();}};
  }
+ const preview=await open('lead',true);
+ const planner=preview.page.locator('details').filter({hasText:'Plan multiple services'}).last();
+ await planner.locator('summary').first().click();
+ await planner.getByRole('button',{name:'Help with Plan multiple services'}).click();
+ await expect(preview.page.getByRole('dialog',{name:'Plan multiple services'})).toBeVisible();
+ await preview.page.keyboard.press('Escape');
+ await planner.getByLabel('First service').fill('2027-01-03');
+ await planner.getByLabel('Through').fill('2027-02-28');
+ await planner.getByLabel('Repeat').selectOption('monthly');
+ await expect(planner.getByRole('combobox')).toHaveCount(3);
+ await planner.getByLabel('Repeat').selectOption('fortnightly');
+ await expect(planner.getByRole('combobox')).toHaveCount(6);
+ await planner.getByLabel('Repeat').selectOption('weekly');
+ await planner.getByRole('checkbox',{name:/Alpha/}).check();
+ await planner.getByRole('checkbox',{name:/Beta/}).check();
+ await planner.getByRole('button',{name:/Rotate selected/}).click();
+ await expect(planner.getByText(/Skipped/)).toHaveCount(1);
+ await planner.getByRole('combobox').last().selectOption(id(2));
+ assert.equal(await preview.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.equal(batch,undefined);
+ await planner.getByRole('button',{name:'Save all services'}).click();
+ await expect(preview.page.getByText(/Saved 8 services/)).toBeVisible();
+ assert.deepEqual(batch.p_dates.map(x=>x.person),[2,3,2,3,2,3,2,2].map(id));
+ await preview.close();
  let session=await open('lead'),page=session.page;
  await page.getByRole('button',{name:'Help with Save coordinator',exact:true}).click();
  await expect(page.getByRole('dialog',{name:'Save coordinator'})).toBeVisible();

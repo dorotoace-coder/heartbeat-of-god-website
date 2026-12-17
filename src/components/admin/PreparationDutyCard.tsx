@@ -119,15 +119,15 @@ export default function DutyCard({
         </details>
       )}
       {feedback && <p role="status" className="mt-3 rounded-xl bg-pulse-50 p-3 text-sm">{feedback}</p>}
-      <PreparationFunding
+      {!t.coordinator_duty && <PreparationFunding
         task={t}
         plan={plan}
         state={state}
         run={run}
         busy={busy}
         refresh={refresh}
-      />
-      {available && plan.can_manage && (
+      />}
+      {available && !t.coordinator_duty && plan.can_manage && (
         <details className="mt-4">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">
             Manage this duty
