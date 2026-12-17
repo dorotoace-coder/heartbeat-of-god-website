@@ -3,6 +3,7 @@ const tasks = [
   ["pick-account", "How do I find someone by name?", /find someone|choose a person|search by name/i, "Start typing a name. Check the title and sign-in address, then select the right person. Use Change if needed."],
   ["team-access", "How do I assign both workspaces?", /both|team access|workspace access/i, "Choose a worker by name. Select Both workspaces only if they serve in both departments. Review and confirm the change."],
   ["concern", "How do I raise a concern?", /concern|misconduct|private conversation/i, "Choose a reviewer without a conflict. Confirm that your login email is safe before sending. Do not share details with Wordie."],
+  ["series", "How do I plan several services?", /multiple services|several services|rotation|series/i, "Select coordinators in order, rotate them, then review each date. Skipped dates stay unchanged. Save once to request confirmation."],
   ["repeat", "How do I repeat duties?", /repeat|recurring|checklist|copy duties/i,
     "Open Repeat a service checklist. Review the previous service, workers and deadlines, then assign the selected duties. Each worker confirms again."],
   ["prepare", "How do I prepare for service?", /prepar|rehears|coordinator|backup/i],

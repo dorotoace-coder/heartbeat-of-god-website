@@ -3,6 +3,7 @@ import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import RepeatDuties from "./RepeatDuties";
+import ServiceSeries from "./ServiceSeries";
 import AddService from "./AddService";
 import { PersonPicker, useStaffPeople } from "./PersonPicker";
 import DutyCard from "./PreparationDutyCard";
@@ -26,7 +27,7 @@ export default function ServicePreparation() {
   const saving = useRef(false);
   const [feedback, setFeedback] = useState<{service: string; target: string; action: string} | null>(null);
   const staffPeople = useStaffPeople();
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (day?: string, time?: string) => {
     setLoading(true);
     setError("");
     try {
@@ -35,9 +36,9 @@ export default function ServicePreparation() {
         setCheckedAt(Date.now());
         setState(next);
         setSelected((old) =>
-          next.services.some((s) => s.id === old)
+          next.services.find(s => s.service_date === day && s.service_time.slice(0,5) === time)?.id ?? (next.services.some((s) => s.id === old)
             ? old
-            : nextServiceId(next.services, Date.now()),
+            : nextServiceId(next.services, Date.now())),
         );
       }
     } catch (e) {
@@ -188,6 +189,13 @@ export default function ServicePreparation() {
                 service coordinator if you expected an assignment.
               </p>
             )}
+            {state.lead && <ServiceSeries state={state} people={staffPeople}
+              lock={value => { saving.current = value; setBusy(value); }}
+              saved={async (day,time,count) => {
+                setFeedback(null);
+                setMessage(`Saved ${count} services. Coordinators can reply in My next action.`);
+                await refresh(day, time);
+              }} />}
             <AddService label="Add a missing service" onBusyChange={value => { saving.current = value; setBusy(value); }} onSaved={async (service) => {
               setSelected(service.id);
               setMessage(state.lead
@@ -253,7 +261,7 @@ export default function ServicePreparation() {
                         </button>
                         <PulseHint label="Save coordinator">This person coordinates preparation for the selected service. Add duties individually or use a matching checklist.</PulseHint>
                       </div>
-                      {message && <p role="status" className="rounded-xl bg-pulse-50 p-3 text-sm">{message}</p>}
+                      {message && feedback?.action === "plan" && <p role="status" className="rounded-xl bg-pulse-50 p-3 text-sm">{message}</p>}
                     </form>
                   </details>
                 )}

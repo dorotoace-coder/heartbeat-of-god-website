@@ -20,6 +20,11 @@ begin
  exception when others then if sqlstate=expected then return; else raise; end if; end;
  raise exception 'Unexpected access or invalid save';
 end $$;
+insert into public.service_attendance_access(user_id,can_submit) values(md5('owner')::uuid,true);
+insert into public.pulse_services(id,title,service_date,service_time)
+ values(md5('existing-slot')::uuid,'Fixture',current_date+65,'09:12');
+insert into duty_absence_private.notices(service_id,worker_id,reason)
+ values(md5('existing-slot')::uuid,md5('helper')::uuid,'other');
 set local role authenticated;
 do $$
 declare actor text; s jsonb; rev text; target uuid:=md5('team')::uuid; head uuid:=md5('head')::uuid;
@@ -28,6 +33,7 @@ declare actor text; s jsonb; rev text; target uuid:=md5('team')::uuid; head uuid
 begin
  foreach actor in array array['','worker','admin','pastor'] loop
   perform set_config('request.jwt.claim.sub',case when actor='' then '' else md5(actor)::uuid::text end,true);
+  perform pg_temp.denied('select public.schedule_service_series(null,null,null)','42501');
   perform pg_temp.denied('select public.leadership_state()','42501');
   perform pg_temp.denied('select public.pulse_people_index()','42501');
   perform pg_temp.denied('select public.leadership_save(null,''welfare'',null)','42501');
@@ -38,6 +44,21 @@ begin
  perform pg_temp.expect_true((select count(*)=2 from jsonb_array_elements(public.pulse_people_index()) x where x->>'full_name'='twin'));
  perform pg_temp.expect_true(not exists(select from jsonb_array_elements(public.pulse_people_index()) x where x->>'full_name' in ('pending','blocked')));
  perform pg_temp.expect_true(exists(select from jsonb_array_elements(public.pulse_people_index()) x where x->>'user_id'=teacher::text and x->>'email' is not null and x->>'person_id' is null));
+ s:=jsonb_build_array(jsonb_build_object('day',current_date+51,'person',worker),jsonb_build_object('day',current_date+58,'person',helper));
+ perform pg_temp.expect_true(public.schedule_service_series('Fixture','09:12',s)=2);
+ perform pg_temp.denied(format('select public.schedule_service_series(''Fixture'',''09:12'',%L)',s),'40001');
+ perform pg_temp.denied(format('select public.schedule_service_series(''Fixture'',''09:12'',%L)',jsonb_set(s,'{0,day}',to_jsonb(current_date+44))),'40001');
+ perform pg_temp.expect_true(not exists(select from public.pulse_services where service_date=current_date+44 and service_time='09:12'));
+ perform pg_temp.expect_true((select count(*)=2 from jsonb_array_elements(public.preparation_state()->'tasks') t where t->>'coordinator_duty'='true' and t->>'response'='pending' and t->>'title'='Coordinate service preparation'));
+ select t into s from jsonb_array_elements(public.preparation_state()->'tasks') t where t->>'owner_id'=worker::text limit 1;
+ perform set_config('request.jwt.claim.sub',worker::text,true);
+ perform public.preparation_command(gen_random_uuid(),'respond',(s->>'service_id')::uuid,(s->>'id')::uuid,1,'{"response":"accepted"}');
+ perform set_config('request.jwt.claim.sub',md5('owner')::uuid::text,true);
+ perform public.preparation_command(gen_random_uuid(),'plan',(s->>'service_id')::uuid,(s->>'service_id')::uuid,1,'{"coordinator_email":"helper@example.test"}');
+ perform pg_temp.expect_true(exists(select from jsonb_array_elements(public.preparation_state()->'tasks') t where t->>'id'=s->>'id' and t->>'response'='pending' and t->>'owner_id'=helper::text));
+ s:=jsonb_build_array(jsonb_build_object('day',current_date+65,'person',helper,'existing',md5('existing-slot')::uuid));
+ perform pg_temp.denied(format('select public.schedule_service_series(''Fixture'',''09:12'',%L)',s),'22023');
+ perform pg_temp.expect_true(public.schedule_service_series('Fixture','09:12',jsonb_set(s,'{0,person}',to_jsonb(worker)))=1);
  s:=public.leadership_state(); rev:=s->>'revision';
  perform pg_temp.expect_true(s::text not like '%@%' and s::text not like '%blocked%' and s::text not like '%pending%');
  foreach actor in array array['pending','blocked','twin','other'] loop

@@ -22,6 +22,7 @@ export type Funding = {
   settled: boolean;
 };
 export type Duty = {
+  coordinator_duty?: boolean;
   id: string;
   service_id: string;
   title: string;
