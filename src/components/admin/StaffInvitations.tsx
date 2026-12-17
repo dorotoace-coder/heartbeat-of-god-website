@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "./PersonPicker";
 import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -74,11 +75,10 @@ export default function StaffInvitations() {
       <h2 className="text-xl font-semibold">Staff invitations</h2>
       <PulseHint label="Staff invitations">Check the email address and role. Access starts when the recipient accepts the invitation.</PulseHint>
     </div>
-    <p className="text-sm text-slate-600">Invite someone by email to one staff role. Access goes to whoever owns that email; the name is only a label. The link works once, for that address, for 7 days. Treasury and administrator access can’t be given by invitation.</p>
+    <p className="text-sm text-slate-600">Choose a person and check the sign-in address before sending. New people can be invited by email. The link works once, for that address, for 7 days. Treasury and administrator access can’t be given by invitation.</p>
     <form onSubmit={invite} className="grid gap-3 sm:grid-cols-2">
       <fieldset disabled={busy} className="contents">
-        <label>Their name<input name="name" required maxLength={160} className={field} /></label>
-        <label>Their email address<input data-h-step="Use the address the recipient will use to sign in." name="email" type="email" required maxLength={254} className={field} /></label>
+        <div className="sm:col-span-2"><AccountField label="Recipient" name="email" nameLabel="Their name" manualLabel="Their email address" fieldClass={field}/></div>
         <label className="sm:col-span-2">Role<select data-h-step="Read the access description for the selected role before sending." required value={role} onChange={event => setRole(event.target.value)} className={field}>
           <option value="">Choose a role</option>{invitationRoles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>

@@ -89,6 +89,7 @@ try {
   await failed.getByRole('button', { name: 'Resend' }).click();
   await expect(failed).toContainText('Sent, waiting for them');
   assert.equal(calls.invoke.at(-1).action, 'resend');
+  page.once('dialog', dialog=>dialog.accept());
   await failed.getByRole('button', { name: 'Withdraw' }).click();
   await expect(failed).toContainText('Withdrawn');
   assert.equal(await failed.getByRole('button', { name: 'Resend' }).count(), 0);
@@ -99,7 +100,7 @@ try {
   const { context: personContext, page: person } = await session(invited, null);
   await person.goto(base + '/admin?view=invitation&token=good');
   await expect(person.getByRole('heading', { name: 'Staff invitation' })).toBeVisible();
-  await expect(person.getByText('Pastoral role', { exact: false })).toBeVisible();
+  await expect(person.getByText('Pastoral role', { exact: true })).toBeVisible();
   await expect(person.getByText('Lead the prayer team only.')).toBeVisible();
   await person.getByRole('button', { name: 'Accept invitation' }).click();
   await expect(person.getByRole('status').filter({ hasText: 'Accepted' })).toBeVisible();

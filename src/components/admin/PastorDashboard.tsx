@@ -84,7 +84,7 @@ export default function PastorDashboard() {
       case "service-reports": return <DutyPastorReport />;
       case "preparation": return <ServicePreparation key={params.get("service") ?? ""} />;
       case "attendance": return <ServiceAttendance />;
-      case "members": return <PeopleDirectory />;
+      case "members": return <PeopleDirectory lead={leadPastor === true} />;
       case "departments": return <DepartmentsView />;
       case "treasury": return treasurySeat === null ? <p role="status">Checking Treasury access…</p> : treasurySeat === false ? <p role="status" className="rounded-2xl bg-white p-6">Treasury is limited to the Pastor and the Treasury Leader.</p> : <TreasurySummary />;
       case "media": return <PrivateMediaVault />;

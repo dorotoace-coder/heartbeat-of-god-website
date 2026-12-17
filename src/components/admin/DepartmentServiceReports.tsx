@@ -1,6 +1,7 @@
 'use client';
 
 import { focusHomeTarget } from "./HomeAction";
+import { AccountField } from "./PersonPicker";
 import PulseHint from "./PulseHint";
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -108,7 +109,7 @@ export default function DepartmentServiceReports({ service }: { service?: string
             {state.catalog.filter(template => !reports.some(report => report.department === template.id && report.submitted)).map(template =>
               <option value={template.id} key={template.id}>{template.name}</option>)}
           </select></label>
-          <label className="block">Reporter’s Pulse OS login email<input className={field} name="email" type="email" required /></label>
+          <AccountField name="email" label="Department reporter" fieldClass={field}/>
           <button className={button}>Save reporter</button>
         </fieldset>
       </form>

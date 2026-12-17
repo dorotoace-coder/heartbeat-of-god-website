@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "./PersonPicker";
 import PulseHint from "./PulseHint";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -83,8 +84,7 @@ export default function SchoolAdministration() {
       </div><p role="status">{status}</p>
       <fieldset disabled={!ready || busy} className="grid gap-5">
         <details><summary data-h-step="Check that the teacher has completed training and has a confirmed login. Check existing teachers before adding one.">Record a trained teacher</summary><form name="teacher" onSubmit={save} className="grid gap-2 py-3">
-          <label>Teacher name<input className={field} name="name" required /></label>
-          <label>Staff sign-in email<input className={field} name="email" type="email" required /></label>
+          <AccountField name="email" label="Teacher" nameLabel="Teacher name" manualLabel="Staff sign-in email" fieldClass={field}/>
           <label>Training completed<input className={field} name="date" type="date" required /></label><button>Save teacher</button>
         </form></details>
         <details><summary data-h-step="Choose a class name, first Sunday and teacher. After creation, select the class to enrol learners.">Create a class</summary><form name="class" onSubmit={save} className="grid gap-2 py-3">

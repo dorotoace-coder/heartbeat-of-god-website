@@ -83,7 +83,7 @@ try {
   // People: linked records and restoring earlier details.
   await page.goto(base + '/admin?view=members');
   await page.locator('summary').filter({ hasText: 'Example Ada' }).first().click();
-  await expect(page.getByText('Linked records')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Linked records', exact: true })).toBeVisible();
   await expect(page.getByText('open, next contact 2026-12-01', { exact: false })).toBeVisible();
   await expect(page.getByText('Program contact:', { exact: false })).toBeVisible();
   await expect(page.getByText('Example Ada Old', { exact: false })).toBeVisible();
