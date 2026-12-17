@@ -29,11 +29,15 @@ begin
  foreach actor in array array['','worker','admin','pastor'] loop
   perform set_config('request.jwt.claim.sub',case when actor='' then '' else md5(actor)::uuid::text end,true);
   perform pg_temp.denied('select public.leadership_state()','42501');
+  perform pg_temp.denied('select public.pulse_people_index()','42501');
   perform pg_temp.denied('select public.leadership_save(null,''welfare'',null)','42501');
   perform pg_temp.denied('select * from workspace_private.department_heads','42501');
   perform pg_temp.expect_true(not public.my_welfare_role());
  end loop;
  perform set_config('request.jwt.claim.sub',md5('owner')::uuid::text,true);
+ perform pg_temp.expect_true((select count(*)=2 from jsonb_array_elements(public.pulse_people_index()) x where x->>'full_name'='twin'));
+ perform pg_temp.expect_true(not exists(select from jsonb_array_elements(public.pulse_people_index()) x where x->>'full_name' in ('pending','blocked')));
+ perform pg_temp.expect_true(exists(select from jsonb_array_elements(public.pulse_people_index()) x where x->>'user_id'=teacher::text and x->>'email' is not null and x->>'person_id' is null));
  s:=public.leadership_state(); rev:=s->>'revision';
  perform pg_temp.expect_true(s::text not like '%@%' and s::text not like '%blocked%' and s::text not like '%pending%');
  foreach actor in array array['pending','blocked','twin','other'] loop

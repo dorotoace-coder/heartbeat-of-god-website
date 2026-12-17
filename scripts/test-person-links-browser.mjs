@@ -112,8 +112,8 @@ try {
   // People shows the new person as unconfirmed; the staff person has no badge.
   await page.goto(base + '/admin?view=members');
   await page.getByText('Example Ada', { exact: false }).first().waitFor();
-  await expect(page.locator('summary').filter({ hasText: 'Example Ada' })).toContainText('membership unconfirmed');
-  await expect(page.locator('summary').filter({ hasText: 'Example Staff Person' })).not.toContainText('membership unconfirmed');
+  await expect(page.locator('summary').filter({ hasText: 'Example Ada' })).toContainText('Not a confirmed member');
+  await expect(page.locator('summary').filter({ hasText: 'Example Staff Person' })).not.toContainText('Not a confirmed member');
 
   // The school list leaves out the unconfirmed directory person.
   await page.goto(base + '/admin?view=school');

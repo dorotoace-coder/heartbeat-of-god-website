@@ -30,6 +30,7 @@ try {
         const reply = data => route.fulfill({ json: data });
         if (url.pathname === "/auth/v1/user") return reply(user);
         switch (url.pathname.split("/").at(-1)) {
+          case "pulse_people_index": return reply([{user_id:"fixture-reporter",full_name:"Fixture Reporter",email:"reporter@example.test"}]);
           case "staff_workspace": return reply(lead ? "pastor" : null);
           case "staff_workspaces": return reply(lead ? ["pastor"] : []);
           case "pastorate_assignments": return reply([{ user_id: user.id }]);
@@ -97,7 +98,8 @@ try {
     await expect(session.page.getByText("Duty pastor saved.", { exact: true })).toBeVisible();
     await session.page.getByText("Set an expected department and reporter").click();
     await session.page.locator('select[name="department"]').selectOption("media");
-    await session.page.getByLabel("Reporter’s Pulse OS login email").fill("reporter@example.test");
+    await session.page.getByLabel("Search department reporter by name").fill("Reporter");
+    await session.page.getByRole("button",{name:/Fixture Reporter/}).click();
     await session.page.getByRole("button", { name: "Save reporter" }).click();
     await expect(session.page.getByText("0 submitted · 1 outstanding")).toBeVisible();
     await session.context.close();

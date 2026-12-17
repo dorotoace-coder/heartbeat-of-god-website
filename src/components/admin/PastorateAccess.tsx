@@ -1,4 +1,5 @@
 "use client";
+import { AccountField } from "./PersonPicker";
 import PulseHint from "./PulseHint";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
@@ -73,9 +74,8 @@ export default function PastorateAccess() {
     {welfare && <p className="mt-3 font-semibold text-pulse-900">Your additional responsibility is Welfare Pastor.</p>}
     <p role="status" className="my-3">{message}</p>
     {lead && <form onSubmit={assign} className="grid gap-4">
-      <p className="text-sm text-slate-600">Use an existing Pulse OS login email. Saving the same account replaces its pastoral role. The role opens the pastor’s own assignment and the Sunday rehearsal guide. Enrol them in training separately.</p>
-      <label>Pastor’s name<input name="name" required maxLength={160} className={input}/></label>
-      <label>Existing login email<input name="email" type="email" required className={input}/></label>
+      <p className="text-sm text-slate-600">Choose a confirmed Pulse OS account. Saving the same account replaces its pastoral role. The role opens the pastor’s own assignment and the Sunday rehearsal guide. Enrol them in training separately.</p>
+      <AccountField name="email" label="Pastor" nameLabel="Pastor’s name" manualLabel="Existing login email" fieldClass={input}/>
       <label>Responsibility<input data-h-step="Describe the area of service and what the pastor will oversee." name="responsibility" required minLength={3} maxLength={160} placeholder="Assistant Pastor, Field Pastor or Welfare" className={input}/></label>
       <label>Assignment and authority limits<textarea name="assignment" required minLength={5} maxLength={2000} className={input}/></label>
       <label>Review date<input data-h-step="Choose when to review the assignment together." name="review" type="date" required className={input}/></label>

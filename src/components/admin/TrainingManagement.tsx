@@ -1,4 +1,5 @@
 "use client";
+import { AccountField } from "./PersonPicker";
 import PulseHint from "./PulseHint";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -358,15 +359,7 @@ function ReviewCard({
         <p className="text-sm leading-6">{register}</p>
         {isPastor && !learner.user_id && (
           <>
-            <label className="block text-sm">
-              Link an existing confirmed sign-in email
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={input}
-              />
-            </label>
+            <AccountField name="email" label="Learner account" onEmail={setEmail} fieldClass={input}/>
             <button
               disabled={!email.includes("@")}
               onClick={() =>

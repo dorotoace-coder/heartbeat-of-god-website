@@ -1,6 +1,7 @@
 'use client';
 
 import { focusHomeTarget } from "./HomeAction";
+import { AccountField } from "./PersonPicker";
 import PulseHint from "./PulseHint";
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -102,11 +103,12 @@ export default function DutyAbsences({ serviceId }: { serviceId?: string }) {
       <form onSubmit={event => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
+        if (!data.get('leader') && !window.confirm('Remove the department leader for this worker?')) return;
         void save('set_duty_absence_leader', { p_worker_email: String(data.get('worker')), p_leader_email: String(data.get('leader')) }, data.get('leader') ? 'Department leader saved.' : 'Department leader removed.');
       }}>
         <fieldset disabled={busy} className="space-y-3">
-          <label className="block">Worker login email<input className={field} name="worker" type="email" required /></label>
-          <label className="block">Department leader login email (leave blank to remove)<input className={field} name="leader" type="email" /></label>
+          <AccountField name="worker" label="Worker" fieldClass={field}/>
+          <AccountField name="leader" label="Department leader" fieldClass={field} required={false} hint="(leave blank to remove)"/>
           <button className={button}>Save department leader</button>
         </fieldset>
       </form>
@@ -134,7 +136,7 @@ export default function DutyAbsences({ serviceId }: { serviceId?: string }) {
               act('invite', notice.id, 'Cover requested in the worker’s My next action.', String(new FormData(form).get('backup')), duty.id);
             }}>
               <fieldset disabled={busy} className="space-y-2">
-                <label className="block text-sm">Replacement login email<input required name="backup" type="email" className={field} /></label>
+                <AccountField name="backup" label="Replacement worker" fieldClass={field}/>
                 <button className={button}>Request cover</button>
               </fieldset>
             </form>)}
