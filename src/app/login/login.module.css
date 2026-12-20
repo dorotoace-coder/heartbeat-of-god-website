@@ -14,14 +14,13 @@
   color: var(--ink);
   overflow-x: hidden;
 }
-.backdrop { position: absolute; inset: 0; z-index: -1; opacity: .07; pointer-events: none; mask-image: radial-gradient(ellipse 60% 60% at center, #000 40%, transparent 85%); }
-.backdropImage { object-fit: cover; mix-blend-mode: multiply; }
 .back { position: absolute; top: 18px; left: 20px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; }
 .back:hover { color: var(--color-pulse-700); }
 .card { width: 100%; max-width: 400px; padding: 36px 32px 28px; border: 1px solid #ffffffcc; border-radius: 20px; background: #fdfcfeee; box-shadow: 0 1px 2px #30283f0a, 0 18px 48px #2e1a5c14; }
 .brand { display: inline-flex; text-decoration: none; }
 .logo { width: auto; height: 34px; object-fit: contain; }
-.welcome { margin-top: 22px; font-size: 26px; line-height: 1.25; letter-spacing: -.04em; font-weight: 550; }
+.motto { color: var(--purple); font-size: 16px; line-height: 1.5; }
+.welcome { margin-top: 8px; font-size: 26px; line-height: 1.25; letter-spacing: -.04em; font-weight: 550; }
 .intro { margin-top: 8px; font-size: 13px; line-height: 1.7; color: var(--muted); }
 .form { margin-top: 18px; }
 .label { display: block; margin-top: 16px; font-size: 12px; font-weight: 650; line-height: 1.5; }
@@ -47,6 +46,5 @@
   .page { padding: 64px 16px 32px; }
   .card { padding: 28px 22px 22px; border-radius: 18px; }
   .welcome { font-size: 24px; }
-  .backdrop { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; } }
