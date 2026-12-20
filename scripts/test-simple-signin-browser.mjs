@@ -31,6 +31,12 @@ try {
       return r.abort();
     });
     await page.goto(base + "/login");
+    await expect(page.getByRole("heading", { name: "Heartbeat of God" })).toBeVisible();
+    await expect(page.getByText("A Reason to Live", { exact: true })).toBeVisible();
+    await expect(page.getByAltText("HBG Pulse OS")).toBeVisible();
+    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      await expect(page.locator(selector)).toHaveAttribute("content", /\/login\/share-image$/);
+    }
     await page.getByLabel("Email address").fill("worker@example.test");
     await page
       .getByLabel("Password", { exact: true })

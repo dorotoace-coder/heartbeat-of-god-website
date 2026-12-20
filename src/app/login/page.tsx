@@ -58,16 +58,14 @@ function LoginContent() {
   }
   return (
     <main id="main-content" className={styles.page}>
-      <div className={styles.backdrop} aria-hidden="true">
-        <Image src="/images/pulseos-hbg-sculpture.webp" alt="" fill sizes="100vw" className={styles.backdropImage} />
-      </div>
       <Link href="/" className={styles.back}><ArrowLeft size={14} aria-hidden="true" /><span>Ministry website</span></Link>
 
       <section className={styles.card} aria-labelledby="pulseos-title">
         <Link href="/" className={styles.brand} aria-label="Heartbeat of God home">
           <Image src="/hbg-logo-premium.png" alt="HBG Pulse OS" width={1200} height={633} className={styles.logo} preload />
         </Link>
-        <h1 id="pulseos-title" className={styles.welcome}>{mode === "signin" ? "Welcome home." : "You belong here."}</h1>
+        <h1 id="pulseos-title" className={styles.welcome}>Heartbeat of God</h1>
+        <p className={styles.motto}>A Reason to Live</p>
         <p className={styles.intro}>{mode === "signup" ? profileGuidance : "Sign in to Pulse OS. New here? Choose Create an account below."}</p>
         <form onSubmit={handleAuth} className={styles.form} aria-label={mode === "signin" ? "Sign in" : "Create an account"} aria-busy={loading}>
           {mode === "signup" && <label className={styles.label} htmlFor="full-name">Full name<input id="full-name" className={styles.field} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={160} disabled={loading} required /></label>}
