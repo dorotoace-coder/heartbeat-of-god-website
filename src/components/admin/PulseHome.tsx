@@ -29,6 +29,9 @@ export default function PulseHome({ name, entries, onAction, status }: {
   const ids = useId();
   const first = firstNameOf(name);
   const greeting = greetingFor(new Date().getHours());
+  const member = entries.some(entry => entry.id === "member");
+  const primary = entries.find(entry => entry.id === (member ? "profile" : "next-action"));
+  const training = entries.find(entry => entry.id === "training");
   const sections: Result[] = entries.map(entry => ({ id: entry.id, label: entry.label, keywords: entry.keywords, entry }));
   const helpGuides: Result[] = guides.filter(guide => guide.id !== "all-guides").map(guide => ({
     id: "guide-" + guide.id, label: guide.title, keywords: [guide.summary, guide.where].join(" "), hint: "Help guide",
@@ -52,17 +55,21 @@ export default function PulseHome({ name, entries, onAction, status }: {
         <div className="flex min-w-0 items-center gap-1">
           <button ref={menuButton} type="button" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
             className="min-h-11 min-w-11 rounded-full border border-pulse-200 px-5 font-semibold text-pulse-950 underline-offset-4 hover:underline">Menu</button>
-          <PulseHint label="Menu">Open your workspaces and Help here. You can also search below for a task or guide.</PulseHint>
+          <PulseHint label="Menu">Tap Menu to find your department, get help or sign out.</PulseHint>
         </div>
       </header>
-      <div className="mt-[12dvh] flex items-center gap-3">
+      <div className="mt-[6dvh] flex items-center gap-3">
         <span aria-hidden className="wordie-avatar wordie-greeting" />
         <div className="min-w-0">
           <h1 className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}{first ? ", " + first : ""}</h1>
-          <p className="mt-2 text-sm leading-6 text-pulse-900">I’m Wordie. Find a task below or open Menu to choose your workspace. Once there, tap Ask Wordie for help.</p>
+          <p className="mt-2 text-sm leading-6 text-pulse-900">I’m Wordie. {member ? "Start with your profile." : "Check your duties here."} Tap Menu for more.</p>
         </div>
       </div>
-      <form role="search" className="mt-8" onSubmit={event => { event.preventDefault(); if (results[0]) choose(results[0]); }}>
+      {!query.trim() && !menuOpen && <nav aria-label="Quick links" className="mt-6 flex flex-wrap items-center gap-3">
+        {primary?.href && <Link href={primary.href} className="inline-flex min-h-12 items-center rounded-xl bg-pulse-950 px-5 font-semibold text-white">{primary.label}</Link>}
+        {training?.href && <Link href={training.href} className="inline-flex min-h-12 items-center rounded-xl border border-pulse-200 px-5 font-semibold">My training</Link>}
+      </nav>}
+      <form role="search" className="mt-5" onSubmit={event => { event.preventDefault(); if (results[0]) choose(results[0]); }}>
         <label htmlFor={ids + "-ask"} className="sr-only">What do you need?</label>
         <input id={ids + "-ask"} type="search" value={query} onChange={event => setQuery(event.target.value)}
           placeholder="What do you need?" autoComplete="off" enterKeyHint="go" maxLength={120}

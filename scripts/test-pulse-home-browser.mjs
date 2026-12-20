@@ -37,8 +37,10 @@ try {
   await expect(page.getByText(/I’m Wordie/).first()).toBeVisible();
   if(reducedMotion==='reduce') await expect(wordie).toHaveCSS('animation-name','none');
   else await expect(wordie).not.toHaveCSS('animation-name','none');
-  // Nothing else competes with the search box and the menu.
-  for(const hidden of ['My next action','Getting started','Ask Wordie']) assert.equal(await page.getByText(hidden,{exact:true}).filter({visible:true}).count(),0,hidden+' on home');
+  const quick=page.getByRole('navigation',{name:'Quick links'});
+  await expect(quick.getByRole('link',{name:'My next action'})).toHaveAttribute('href','/admin?view=next-action');
+  await expect(quick.getByRole('link',{name:'My training'})).toHaveAttribute('href','/admin?view=training');
+  for(const hidden of ['Getting started','Ask Wordie']) assert.equal(await page.getByText(hidden,{exact:true}).filter({visible:true}).count(),0,hidden+' on home');
   assert.equal(await page.getByLabel('My department').count(),0);
   // No welcome popup even for a worker who has not been welcomed yet.
   await page.waitForTimeout(500);

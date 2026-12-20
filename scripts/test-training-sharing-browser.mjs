@@ -61,7 +61,7 @@ try {
   await page.getByRole('button',{name:'Share training link',exact:true}).click();
   await expect(page.getByLabel('Training link',{exact:true})).toHaveCount(0);
   await page.goto(base+'/admin?view=training&course=treasury');
-  await expect(page.getByText('This training is unavailable to your account.',{exact:false})).toBeVisible();
+  await expect(page.getByText('You can’t open this course yet. Ask your leader for access.',{exact:false})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Fictional media',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Share training link',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Open my training'}).click();

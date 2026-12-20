@@ -23,3 +23,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Check hover, touch, keyboard activation, Escape, narrow screens and reduced motion. Opening help must never submit a form or change data. Update the guidance whenever the workflow changes.
 - Add short data-h-step guidance on the actual controls in task order. H highlights rendered steps only. Never automate a submission or include user values in a tour. Test dismissal, replay and zero writes before the worker acts.
 - For common questions, pair data-h-task with data-h-step and register a short prompt in the shared help catalogue. Match visible tasks only. Keep questions local and test both eligible and unrelated roles.
+
+## Pulse OS plain language
+- Lead with one useful action. Use short sentences, familiar words and specific verbs. Put optional explanations behind a labelled control. Keep help, errors and permission requirements easy to find.
+- Keep the welcome brief and portrait-free. Returning users should reach their work without another introduction. Offer shortcuts only to allowed pages.
+- Keep Scripture in context. Label references clearly, use simple words for paraphrases and submit changes to doctrine for pastoral review.
+- Test the first visit, returning visit, keyboard navigation, narrow screens and reduced motion with fictional accounts. Never change consent or submit a duty from a tour.
