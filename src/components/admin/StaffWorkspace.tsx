@@ -109,10 +109,10 @@ function WorkspaceContent({ marriagesEnabled }: { marriagesEnabled: boolean }) {
     if (workspace === "pastor") return <PastorDashboard />;
     if (requested === "pastorate" && access.pastoralAssignment !== true) return <p role="status" className="p-6">{access.pastoralAssignment === null ? "Checking pastoral role…" : "This needs an active pastoral role."} <a className="underline" href="/admin">Go to Home</a></p>;
     if (requested === "pastorate") return <main className="mx-auto max-w-4xl p-6"><PastoratePilot /></main>;
-    if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><a href="/admin?view=help" className="mb-5 inline-block min-h-11 text-pulse-900 underline">Help</a><TrainingHub /></main>;
+    if (requested === "training") return <main className="mx-auto max-w-7xl p-4 sm:p-8"><TrainingHub /></main>;
     if (requested === "preparation") return <main className="mx-auto max-w-5xl p-4 sm:p-8"><ServicePreparation key={params.get("service") ?? ""} /></main>;
-    if (!workspace && requested === "member") return <MemberHome name={memberName} accessError={accessError} restricted={false} />;
-    if (!workspace) return <MemberHome name={memberName} accessError={accessError} restricted={!!requested} />;
+    if (!workspace && requested === "member") return <MemberHome pastoralAssignment={access.pastoralAssignment === true} name={memberName} accessError={accessError} restricted={false} />;
+    if (!workspace) return <MemberHome pastoralAssignment={access.pastoralAssignment === true} name={memberName} accessError={accessError} restricted={!!requested && requested !== "overview"} />;
     return <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       {workspaces.length > 1 && <label className="block font-semibold">My department
         <select className="mt-2 min-h-11 w-full rounded-lg border bg-white p-3" value={workspace} onChange={async event => {

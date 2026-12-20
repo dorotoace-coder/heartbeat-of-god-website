@@ -25,6 +25,6 @@ export default function LearningProgress() {
         ["queued","claimed"].includes(course.email_status) ? "Your training email is waiting for delivery." :
         course.email_status==="failed" ? "Your email needs a delivery check. Your result is saved here." : "Email delivery cancelled."}</p>}
     </div>)}
-    <p className="text-xs text-slate-600">Change training emails in Getting started.</p>
+    <p className="text-xs text-slate-600">To change email updates, tap Getting started, then More options.</p>
   </section>;
 }

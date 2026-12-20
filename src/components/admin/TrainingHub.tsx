@@ -99,7 +99,7 @@ export default function TrainingHub() {
     setEnrolments(assignments.data ?? []);
     setEditors((editorRows.data ?? []).map((r) => r.module_id));
     setStatus(
-      library.data?.length ? "" : "No lessons yet. Published lessons will appear here.",
+      library.data?.length ? "" : "No lessons yet. Ask your leader if you’re ready to start.",
     );
   }, []);
   useEffect(() => {
@@ -163,13 +163,13 @@ export default function TrainingHub() {
       {userId && <FormationRecords learners={learners} isPastor={isPastor} canApprove={leadPastor === true} userId={userId} />}
       <header><div className="flex min-w-0 items-center gap-1">
   <h1 id="training-title" className="font-serif text-3xl">My training</h1>
-  <PulseHint label="My training">Choose a course and open Lessons. If a course is missing, ask your leader to check publication and enrolment.</PulseHint>
+  <PulseHint label="My training">Choose a course. Tap Lessons to start. If a course is missing, ask your leader for help.</PulseHint>
 </div>
         {status && <p role="status" className="mt-3">{status} <button type="button" className="underline" onClick={() => void load()}>Check again</button></p>}
       </header>
       {libraryReady && (isPastor || ownLearner?.active) && <PunctualityLesson preview={!ownLearner?.active} />}
       {libraryReady && requested && !activeModule && <div role="status" className="rounded-xl border bg-white p-5">
-        <p>You can’t open this course yet. It may not be published, or your leader has not assigned it.</p>
+        <p>You can’t open this course yet. Ask your leader for access.</p>
         <button type="button" className="mt-3 min-h-11 underline" onClick={() => router.replace("/admin?view=training")}>Open my training</button>
       </div>}
       <LearningProgress key={progress.map(item => [item.module_id,item.revision,item.read_lesson_ids.length,item.quiz_passed,item.quiz_attempts,item.approved_at].join(":")).join(",")} />

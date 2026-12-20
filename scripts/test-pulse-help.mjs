@@ -94,9 +94,9 @@ assert.ok(homeHtml.includes('Welcome, &lt;Test&gt;'));
 assert.ok(homeHtml.includes('data-component="MyNextAction"'));
 for(const href of ['/admin?view=help','/admin?view=training','/partnership','/departments']) assert.ok(homeHtml.includes(`href="${href}"`));
 assert.ok(!homeHtml.includes('href="/admin?view=treasury"'));
-assert.ok(homeHtml.includes('authorised assignment'));
-assert.ok(homeHtml.includes('shadow-['));
-console.log('PASS: member home identity gate, restricted-route isolation, safe navigation, escaped name and raised-card rendering.');
+assert.ok(homeHtml.includes('Your leader gives you access'));
+assert.ok(!homeHtml.includes('href="/admin?view=pastorate"'));
+console.log('PASS: member home identity gate, restricted-route isolation, safe navigation, escaped name and role-specific links.');
 
 for (const workspace of [null,'media','pastor']) {
  assert.ok(render(workspace,true,'profile').includes('data-component="MemberProfile"'));

@@ -141,7 +141,10 @@ export default function AskH({ topic, publicOnly = false, launcher = true }: { t
       return () => { observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timeout); };
     }
     if (requested && topic === "training") return;
+    // Getting started already welcomes people here. Keep the tour on demand.
+    if (topic === "overview" || topic === "member") return;
     const timer = window.setTimeout(() => {
+      if (document.querySelector("dialog[open]")) return;
       const steps = visibleSteps();
       if (steps.length < 2) return;
       const departments: Record<string, string> = {

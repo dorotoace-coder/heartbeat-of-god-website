@@ -45,13 +45,13 @@ function LoginContent() {
       })]);
       if (result.error) throw result.error;
       if (mode === "signin" || result.data.session) router.push(safeCallback(window.location.search));
-      else { setSuccess("Your account has been created. Check your email to confirm it, then sign in."); setMode("signin"); }
+      else { setSuccess("Check your email. Open the link we sent you, then sign in."); setMode("signin"); }
     } catch (cause) {
       const code = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
       setError(code === "invalid_credentials" ? "We couldn’t sign you in. Check your email and password, or choose Forgot password." :
-        code === "email_not_confirmed" ? "Please open your account confirmation email before signing in. Check your spam folder too." :
+        code === "email_not_confirmed" ? "Open the link in your email first. Check your spam folder too." :
         code.includes("rate") ? "Please wait a little before trying again." :
-        cause instanceof Error && (cause.message === "Please enter your full name." || cause.message === PASSWORD_RULE) ? cause.message : "We couldn’t complete sign-in. Check your connection and try again.");
+        cause instanceof Error && (cause.message === "Please enter your full name." || cause.message === PASSWORD_RULE) ? cause.message : "Check your internet connection and try again.");
       offerHelp("signin");
     }
     finally { if (timer) clearTimeout(timer); setLoading(false); }
@@ -68,7 +68,7 @@ function LoginContent() {
           <Image src="/hbg-logo-premium.png" alt="HBG Pulse OS" width={1200} height={633} className={styles.logo} preload />
         </Link>
         <h1 id="pulseos-title" className={styles.welcome}>{mode === "signin" ? "Welcome home." : "You belong here."}</h1>
-        {mode === "signup" && <p className={styles.intro}>{profileGuidance}</p>}
+        <p className={styles.intro}>{mode === "signup" ? profileGuidance : "Sign in to Pulse OS. New here? Choose Create an account below."}</p>
         <form onSubmit={handleAuth} className={styles.form} aria-label={mode === "signin" ? "Sign in" : "Create an account"} aria-busy={loading}>
           {mode === "signup" && <label className={styles.label} htmlFor="full-name">Full name<input id="full-name" className={styles.field} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={160} disabled={loading} required /></label>}
           <label className={styles.label} htmlFor="email">Email address<input id="email" className={styles.field} type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} disabled={loading} required /></label>
@@ -81,7 +81,7 @@ function LoginContent() {
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <div id="h-signin-assistance" />
           {success && <p role="status" className={styles.success}>{success}</p>}
-          <button disabled={loading} className={styles.submit}>{loading ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />Please wait…</> : <>{mode === "signin" ? "Sign in" : "Create an account"}<ArrowRight size={18} aria-hidden="true" /></>}</button>
+          <button disabled={loading} className={styles.submit}>{loading ? <><Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" />Please wait…</> : <>{mode === "signin" ? "Sign in" : "Create an account"}<ArrowRight size={18} aria-hidden="true" /></>}</button>
         </form>
         <div className={styles.links}>
           {mode === "signin" && <><ForgotPassword /><span className={styles.dotSep} aria-hidden="true">·</span></>}
