@@ -1,5 +1,6 @@
 "use client";
 
+import WhatsAppPreferences from "./WhatsAppPreferences";
 import PulseHint from "./PulseHint";
 import MinistryLogo from "@/components/ui/MinistryLogo";
 import { useEffect, useState, type FormEvent } from "react";
@@ -7,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 
 type Profile = { full_name:string; email:string; phone:string|null; address:string|null; member_type:string; department_id:string|null; ministry_emails:boolean; partnership_invitations:boolean; reviewed_at:string|null };
 export default function MemberProfile() {
+  const [account,setAccount]=useState<{id:string;phone?:string;phone_confirmed_at?:string}|null>(null);
   const [profile,setProfile]=useState<Profile|null>(null);
   const [departments,setDepartments]=useState<{id:string;name:string}[]>([]);
   const [status,setStatus]=useState("Loading your profile…");
@@ -23,6 +25,7 @@ export default function MemberProfile() {
       ]);
       if(!active)return;
       if(record.error||teams.error){setStatus("Your profile could not load. Refresh to try again.");return;}
+      setAccount(user);
       setDepartments(teams.data??[]);
       setProfile(record.data??{full_name:user.user_metadata?.full_name??"",email:user.email??"",phone:"",address:"",member_type:"exploring",department_id:"",ministry_emails:false,partnership_invitations:false,reviewed_at:null});
       setStatus(record.data?.reviewed_at?"Your details have been reviewed.":record.data?"Your details are awaiting staff review.":"Complete your details below. You can update them later.");
@@ -62,5 +65,6 @@ export default function MemberProfile() {
       </fieldset>
       <button disabled={saving} className="min-h-12 rounded-xl bg-pulse-950 px-6 font-semibold text-white disabled:opacity-60">{saving?"Saving…":"Save my profile"}</button>
     </form>}
+    {profile && account && process.env.NEXT_PUBLIC_WA_PREFERENCES === "true" && <WhatsAppPreferences key={account.id} account={account} />}
   </div></main>;
 }

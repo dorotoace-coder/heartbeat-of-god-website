@@ -23,7 +23,7 @@ RULES=(
 )
 
 # Public addresses that may appear in docs.
-ALLOW_EMAIL='^(heartbeatofgodf@gmail\.com|noreply@heartbeatofgod\.ca|[^@]+@example\.(com|org|net))$'
+ALLOW_EMAIL='^(info@heartbeatofgod\.ca|noreply@heartbeatofgod\.ca|[^@]+@example\.(com|org|net))$'
 EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 
 fail=0

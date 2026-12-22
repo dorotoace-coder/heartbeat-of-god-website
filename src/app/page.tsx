@@ -26,9 +26,9 @@ export const revalidate = 60;
 export const metadata = {
   ...pageMetadata({
     title: "Home",
-    socialTitle: "Heartbeat of God Ministry — Bringing Men to the Consciousness of God’s Presence",
+    socialTitle: "Heartbeat of God — Bringing Men to the Consciousness of God’s Presence",
     description:
-      "Heartbeat of God Ministry — bringing men to the consciousness of God’s presence. Sunday Celebration 9:00 AM, Wednesday live 6:00 PM, Night of Prayer on the third Friday of each quarter, 10:00 PM.",
+      "Heartbeat of God — bringing men to the consciousness of God’s presence. Sunday Celebration 9:00 AM, Wednesday live 6:00 PM, Night of Prayer on the third Friday of each quarter, 10:00 PM.",
     path: "/",
   }),
   title: { absolute: "Heartbeat of God | Bringing Men to the Consciousness of God’s Presence" },

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  "Email heartbeatofgodf@gmail.com with subject Delete my data, or message us on WhatsApp with words Delete my data.",
+  "Email info@heartbeatofgod.ca with subject Delete my data, or message us on WhatsApp with words Delete my data.",
   "Tell us phone number and/or email address you used with us, so we can find your records.",
   "We will confirm your request and delete your information from our ministry systems within 30 days, except where we must keep a record by law.",
 ];

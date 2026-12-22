@@ -29,7 +29,7 @@ export default function AboutPage() {
     <>
       <Navbar />
       <main id="main-content">
-        <PageHero eyebrow="Our Identity" title="Heartbeat of God Ministry" intro={<em className="font-headline text-2xl text-white/80 md:text-3xl">“A Reason to Live”</em>} />
+        <PageHero eyebrow="Our Identity" title="Heartbeat of God" intro={<em className="font-headline text-2xl text-white/80 md:text-3xl">“A Reason to Live”</em>} />
 
         <Section tone="ivory" aria-labelledby="vision-title">
           <div className="grid items-center gap-14 lg:grid-cols-2">
@@ -51,7 +51,7 @@ export default function AboutPage() {
                 <div className="relative aspect-[4/5] sm:aspect-[3/2] lg:aspect-[4/5]">
                   <Image
                     src="/pastor-amos-2026.jpg"
-                    alt="Pastor Amos Unogwu, Founder and Lead Pastor of Heartbeat of God Ministry"
+                    alt="Pastor Amos Unogwu, Founder and Lead Pastor of Heartbeat of God"
                     fill
                     sizes="(min-width: 1024px) 45vw, 100vw"
                     className="object-cover object-[65%_center]"

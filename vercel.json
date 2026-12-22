@@ -2,7 +2,8 @@
   "git": {
     "deploymentEnabled": {
       "codex/pulse-fix3-care-consent": false,
-      "codex/pulse-leadership": false
+      "codex/pulse-leadership": false,
+      "codex/hbg-contact-whatsapp-phase-a": false
     }
   }
 }

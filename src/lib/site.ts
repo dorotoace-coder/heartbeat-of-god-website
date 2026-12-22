@@ -6,7 +6,7 @@
  */
 
 export const SITE_URL = "https://heartbeatofgod.ca";
-export const SITE_NAME = "Heartbeat of God Ministry";
+export const SITE_NAME = "Heartbeat of God";
 export const TAGLINE = "Bringing Men to the Consciousness of God’s Presence";
 export const DESCRIPTION =
   "An apostolic ministry committed to raising a generation of Christ-conscious believers globally through the Word and the Spirit.";
@@ -14,7 +14,7 @@ export const DESCRIPTION =
 export const FOUNDER = "Pastor Amos Unogwu";
 
 /** Public ministry inbox (already published on /connect). */
-export const MINISTRY_EMAIL = "heartbeatofgodf@gmail.com";
+export const MINISTRY_EMAIL = "info@heartbeatofgod.ca";
 
 export const HQ_ADDRESS = [
   "100/102 Akute Road, Martins Bus Stop",
@@ -86,3 +86,9 @@ export const WHATSAPP_CHANNEL_URL = (() => {
  * posts scheduled for a future date). The ministry publishes from Winnipeg.
  */
 export const DAILY_WORD_TIMEZONE = "America/Winnipeg";
+
+// Separate from the broadcast Channel. Unset until the front desk is ready.
+const frontDesk = process.env.NEXT_PUBLIC_WHATSAPP_FRONT_DESK?.trim() ?? "";
+export const FRONT_DESK_URL = /^\+?[1-9]\d{7,14}$/.test(frontDesk)
+  ? `https://wa.me/${frontDesk.replace(/^\+/, "")}`
+  : "";

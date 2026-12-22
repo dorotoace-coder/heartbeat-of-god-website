@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description: "Raising a generation of Christ-conscious believers globally.",
-    images: [{ url: "/pastor-amos-2026.jpg", width: 1412, height: 946, alt: "Pastor Amos Unogwu, founder of Heartbeat of God Ministry" }],
+    images: [{ url: "/pastor-amos-2026.jpg", width: 1412, height: 946, alt: "Pastor Amos Unogwu, founder of Heartbeat of God" }],
   },
   twitter: {
     card: "summary_large_image",

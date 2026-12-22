@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 import { getDailyWordBySlug } from "@/lib/dailyWordData";
 import { formatPublishDate, translationOf } from "@/lib/dailyWord";
 
-export const alt = "Daily Word — Heartbeat of God Ministry";
+export const alt = "Daily Word — Heartbeat of God";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const revalidate = 3600;

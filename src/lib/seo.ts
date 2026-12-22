@@ -14,7 +14,7 @@ const DEFAULT_IMAGE = {
   url: "/pastor-amos-2026.jpg",
   width: 1412,
   height: 946,
-  alt: "Pastor Amos Unogwu, founder of Heartbeat of God Ministry",
+  alt: "Pastor Amos Unogwu, founder of Heartbeat of God",
 };
 
 /** Per-page metadata with matching Open Graph + Twitter cards. */

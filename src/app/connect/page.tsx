@@ -7,7 +7,7 @@ import PageHero from "@/components/site/PageHero";
 import ConnectForm from "@/components/connect/ConnectForm";
 import SocialIcons from "@/components/site/SocialIcons";
 import { getDepartments } from "@/lib/data";
-import { CONTACT_PHONE, HQ_ADDRESS, MINISTRY_EMAIL, SERVICE_TIMES } from "@/lib/site";
+import { FRONT_DESK_URL, CONTACT_PHONE, HQ_ADDRESS, MINISTRY_EMAIL, SERVICE_TIMES } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -36,6 +36,13 @@ export default async function ConnectPage() {
                       <a href={`mailto:${MINISTRY_EMAIL}`} className="mt-1 block break-all font-medium text-white hover:text-gold-soft">{MINISTRY_EMAIL}</a>
                     </div>
                   </li>
+                  {FRONT_DESK_URL && (
+                    <li>
+                      <a href={FRONT_DESK_URL} className="font-medium text-white underline hover:text-gold-soft">
+                        Chat with our front desk on WhatsApp
+                      </a>
+                    </li>
+                  )}
                   {CONTACT_PHONE && (
                     <li className="flex gap-4">
                       <Phone size={20} className="mt-0.5 shrink-0 text-gold" aria-hidden />

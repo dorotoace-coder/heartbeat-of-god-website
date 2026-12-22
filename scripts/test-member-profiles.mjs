@@ -20,6 +20,7 @@ runInNewContext(ts.transpileModule(readFileSync('src/components/admin/PulseHint.
 }).outputText, {exports:hints,require});
 function load(file,state){let hook=0;const exports={};runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URLSearchParams,require:(id)=>{
  if(id==='./PulseHint')return hints;
+ if(id==='./WhatsAppPreferences')return {default:()=>null};
  if(id==='react')return {...React,useState:(initial)=>[hook<state.length?state[hook++]:initial,()=>{}],useEffect:()=>{}};
  if(id==='next/navigation')return {useRouter:()=>({push:()=>{}}),useSearchParams:()=>new URLSearchParams()};
  if(id==='@/lib/help/proactive')return {offerHelp:()=>{}};
@@ -49,7 +50,7 @@ for(const mode of ['signin','signup']){
  assert.equal(html.includes('Full name'),mode==='signup',`Full name shown only when creating an account (${mode})`);
 }
 const profile={full_name:'Synthetic Visitor',email:'person@example.invalid',phone:'',address:'',member_type:'exploring',department_id:'',ministry_emails:false,partnership_invitations:false,reviewed_at:null};
-const html=load('src/components/admin/MemberProfile.tsx',[profile,[{id:'synthetic-department',name:'Sanitary Department'}],'Your details are awaiting staff review.',false]);
+const html=load('src/components/admin/MemberProfile.tsx',[null,profile,[{id:'synthetic-department',name:'Sanitary Department'}],'Your details are awaiting staff review.',false]);
 assert.ok(html.includes('Phone number (optional)'));assert.ok(html.includes('Address (optional)'));assert.ok(html.includes('Sanitary Department'));
 assert.ok(!html.includes(' checked=""'),'contact preferences must not be preselected');
 assert.ok(html.includes('staff review')||html.includes('Staff review'));assert.ok(html.includes('It does not give staff access'));

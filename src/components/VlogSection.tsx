@@ -127,7 +127,7 @@ export default function VlogSection() {
                     tone="dark"
                     url={sermonUrl(featured)}
                     title={`${featured.title} — ${featured.preacher}`}
-                    text="A message from Heartbeat of God Ministry"
+                    text="A message from Heartbeat of God"
                   />
                   <Link href={sermonPath(featured)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-soft hover:text-gold">
                     Message page <ArrowRight size={14} aria-hidden />

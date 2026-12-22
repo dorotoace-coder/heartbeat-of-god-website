@@ -24,7 +24,7 @@ const QUICK_TEMPLATES = [
   },
   {
     label: "Wednesday Service",
-    message: `🔥 WEDNESDAY SERVICE — This Wednesday!\n\nHeartbeat of God Ministry invites you to our Explosive Mid-Week Experience.\n\n⏰ Every Wednesday · 6:00 PM\n📍 HBG Ministry, Akute, Ogun State\n🌐 Also online — heartbeatofgod.ca\n\nCome with a friend!\nHost: Pastor Amos Unogwu\n\n#HBGMinistry #WednesdayService`,
+    message: `🔥 WEDNESDAY SERVICE — This Wednesday!\n\nHeartbeat of God invites you to our Explosive Mid-Week Experience.\n\n⏰ Every Wednesday · 6:00 PM\n📍 HBG Ministry, Akute, Ogun State\n🌐 Also online — heartbeatofgod.ca\n\nCome with a friend!\nHost: Pastor Amos Unogwu\n\n#HBGMinistry #WednesdayService`,
     imageUrl: "",
   },
 ];

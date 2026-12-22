@@ -1,5 +1,6 @@
 // Match authored task keys only. Questions stay in memory and never trigger actions.
 const tasks = [
+  ["whatsapp", "How do I change WhatsApp messages?", /whatsapp/i, "Choose Turn on or Turn off for each topic. Changes save separately from your profile."],
   ["pick-account", "How do I find someone by name?", /find someone|choose a person|search by name/i, "Start typing a name. Check the title and sign-in address, then select the right person. Use Change if needed."],
   ["team-access", "How do I assign both workspaces?", /both|team access|workspace access/i, "Choose a worker by name. Select Both workspaces only if they serve in both departments. Review and confirm the change."],
   ["concern", "How do I raise a concern?", /concern|misconduct|private conversation/i, "Choose a reviewer without a conflict. Confirm that your login email is safe before sending. Do not share details with Wordie."],

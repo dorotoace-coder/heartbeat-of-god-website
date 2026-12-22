@@ -68,7 +68,7 @@ const sections: Section[] = [
   {
     heading: "Contact",
     paragraphs: [
-      "Heartbeat of God Foundation Canada Inc., Winnipeg, Manitoba, Canada. Email: heartbeatofgodf@gmail.com. Website: heartbeatofgod.ca.",
+      "Heartbeat of God Foundation Canada Inc., Winnipeg, Manitoba, Canada. Email: info@heartbeatofgod.ca. Website: heartbeatofgod.ca.",
     ],
   },
   {

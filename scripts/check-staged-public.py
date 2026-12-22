@@ -44,7 +44,7 @@ def main():
         if re.search(r"^Binary files ", patch, re.M) or path.startswith("public/"):
             print(f"{path}: review asset content and metadata privately before publishing")
         for number, line in added_lines(patch):
-            if sensitive.search(line):
+            if any(hit.group() != "info@heartbeatofgod.ca" for hit in sensitive.finditer(line)):
                 print(f"{path}:{number}: review possible private data")
                 blocked = True
     return int(blocked)
