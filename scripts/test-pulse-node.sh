@@ -2,7 +2,11 @@
 # One gate for every tracked Node test and each non-browser application check.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${PGLITE_MODULE:?Provide the PGlite entry point so database cases cannot skip}"
+export PGLITE_MODULE="${PGLITE_MODULE:-$PWD/node_modules/@electric-sql/pglite/dist/index.js}"
+if [[ ! -f "$PGLITE_MODULE" ]]; then
+  echo "PGlite is missing. Run npm ci before running the Pulse tests." >&2
+  exit 1
+fi
 tests=()
 while IFS= read -r -d '' file; do
   tests+=("$file")

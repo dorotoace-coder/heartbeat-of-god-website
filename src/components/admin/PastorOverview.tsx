@@ -78,7 +78,7 @@ export default function PastorOverview() {
 
   return <section className="space-y-6">
     <header className="rounded-3xl bg-pulse-900 p-7 text-white">
-      <p className="text-sm uppercase tracking-[0.2em] text-pulse-gold">Heartbeat of God Ministry</p>
+      <p className="text-sm uppercase tracking-[0.2em] text-pulse-gold">Heartbeat of God</p>
       <div className="flex min-w-0 items-center gap-1">
         <h1 className="mt-2 font-serif text-3xl">Pastor&apos;s workspace</h1>
         <PulseHint label="Pastor workspace">Open Menu and then More for ministry tools. To invite a new worker, scroll to Staff invitations.</PulseHint>

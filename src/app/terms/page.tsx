@@ -15,7 +15,7 @@ const paragraphs = [
   "Service times, events, and links may change; we will update the website and channels as needed.",
   "To the extent permitted by law, we are not liable for losses arising from use of the site or messages.",
   "These terms are governed by the laws of Manitoba, Canada.",
-  "Contact: heartbeatofgodf@gmail.com.",
+  "Contact: info@heartbeatofgod.ca.",
 ];
 
 export default function TermsPage() {

@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Daily Word",
   description:
-    "The Daily Word from Heartbeat of God Ministry — a scripture and a short devotional to carry the consciousness of God’s presence through your day.",
+    "The Daily Word from Heartbeat of God — a scripture and a short devotional to carry the consciousness of God’s presence through your day.",
   path: "/daily-word",
 });
 

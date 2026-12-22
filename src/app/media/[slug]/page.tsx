@@ -46,7 +46,7 @@ function describe(s: Vlog): string {
   const when = formatPreached(s.date_preached);
   const base = `A message by ${s.preacher}${when ? `, preached ${when}` : ""}.`;
   const body = s.description?.trim();
-  if (!body) return `${base} Watch, listen and share from Heartbeat of God Ministry.`;
+  if (!body) return `${base} Watch, listen and share from Heartbeat of God.`;
   return body.length > 150 ? `${body.slice(0, 150).replace(/\s+\S*$/, "").replace(/[\s.,;:]+$/, "")}…` : body;
 }
 
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const thumb = thumbFor(s);
   const images = thumb
     ? [{ url: absolute(thumb), alt: s.title }]
-    : [{ url: "/pastor-amos-2026.jpg", width: 1412, height: 946, alt: `${s.preacher}, Heartbeat of God Ministry` }];
+    : [{ url: "/pastor-amos-2026.jpg", width: 1412, height: 946, alt: `${s.preacher}, Heartbeat of God` }];
   return {
     title: s.title,
     description,
@@ -192,7 +192,7 @@ export default async function MessagePage({ params }: { params: Params }) {
 
           <div className="mt-14 border-t border-line pt-8">
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-gold-deep">Share this message</p>
-            <ShareButtons url={url} title={`${s.title} — ${s.preacher}`} text="A message from Heartbeat of God Ministry" />
+            <ShareButtons url={url} title={`${s.title} — ${s.preacher}`} text="A message from Heartbeat of God" />
           </div>
 
           {more.length > 0 && (

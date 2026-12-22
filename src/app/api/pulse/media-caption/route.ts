@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
         model: process.env.HBG_MEDIA_CAPTION_MODEL || "gpt-5.4-mini",
         store: false,
         max_output_tokens: 220,
-        instructions: "Draft one concise caption for Heartbeat of God Ministry. Describe only what is visible. Do not invent names, dates, locations, Scripture references, spiritual outcomes, quotations or consent. No hashtags. This is an unpublished draft for human review.",
+        instructions: "Draft one concise caption for Heartbeat of God. Describe only what is visible. Do not invent names, dates, locations, Scripture references, spiritual outcomes, quotations or consent. No hashtags. This is an unpublished draft for human review.",
         input: [{ role: "user", content: [
           { type: "input_text", text: "Write a warm, clear caption for this ministry image. If people appear, describe the scene without identifying them." },
           { type: "input_image", image_url: image, detail: "low" },

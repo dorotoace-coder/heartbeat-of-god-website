@@ -84,7 +84,7 @@ export default function Footer({ credit }: { credit?: ReactNode }) {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-white/45 sm:flex-row sm:px-8">
-          <p>© {new Date().getFullYear()} Heartbeat of God Ministry. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Heartbeat of God. All rights reserved.</p>
           <a href={`mailto:${MINISTRY_EMAIL}`} className="hover:text-white">{MINISTRY_EMAIL}</a>
         </div>
       </div>

@@ -234,7 +234,7 @@ export default function MediaLibrary() {
                 tone="dark"
                 url={sermonUrl(player.sermon)}
                 title={`${player.sermon.title} — ${player.sermon.preacher}`}
-                text="A message from Heartbeat of God Ministry"
+                text="A message from Heartbeat of God"
               />
               <Link href={sermonPath(player.sermon)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-soft hover:text-gold">
                 Message page <ArrowRight size={14} aria-hidden />
