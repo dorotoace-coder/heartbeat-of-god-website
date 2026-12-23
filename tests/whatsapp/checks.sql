@@ -1,4 +1,16 @@
 begin;
+-- The SMS provider handles challenge codes. The pending number has one owner.
+update auth.users set phone_change=repeat('2',11) where id=md5('worker')::uuid;
+do $$
+begin
+  begin
+    update auth.users set phone_change='+'||repeat('2',11) where id=md5('other')::uuid;
+    raise exception 'Duplicate pending phone should be rejected';
+  exception when unique_violation then null;
+  end;
+end $$;
+update auth.users set phone_change='' where id=md5('worker')::uuid;
+
 select test_assert(wa_private.refresh_drafts()=0,'no permission');
 select set_config('fixture.verified',(select phone_confirmed_at::text from auth.users where id=md5('worker')::uuid),true);
 set role anon;

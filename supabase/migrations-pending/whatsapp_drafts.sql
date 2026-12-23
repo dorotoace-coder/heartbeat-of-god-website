@@ -1,5 +1,12 @@
 -- Review only. No scheduler, external grants, delivery adapter or send state.
 begin;
+
+-- GoTrue resolves phone-change codes by pending phone. Require one owner even
+-- when two requests race. Existing duplicate pending values must be resolved
+-- before applying this migration. Empty values represent no pending change.
+create unique index hbg_unique_pending_phone_change on auth.users
+ ((ltrim(phone_change, '+'))) where nullif(ltrim(phone_change, '+'), '') is not null;
+
 create schema wa_private;
 revoke all on schema wa_private from public, anon, authenticated;
 

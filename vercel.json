@@ -3,7 +3,8 @@
     "deploymentEnabled": {
       "codex/pulse-fix3-care-consent": false,
       "codex/pulse-leadership": false,
-      "codex/hbg-contact-whatsapp-phase-a": false
+      "codex/hbg-contact-whatsapp-phase-a": false,
+      "codex/pulse-whatsapp-verification": false
     }
   }
 }
