@@ -1,18 +1,13 @@
 begin;
--- The SMS provider handles challenge codes. The pending number has one owner.
-update auth.users set phone_change=repeat('2',11) where id=md5('worker')::uuid;
-do $$
-begin
-  begin
-    update auth.users set phone_change='+'||repeat('2',11) where id=md5('other')::uuid;
-    raise exception 'Duplicate pending phone should be rejected';
-  exception when unique_violation then null;
-  end;
-end $$;
-update auth.users set phone_change='' where id=md5('worker')::uuid;
-
+-- A service-only proof creates a current, unique contact without modifying Auth.
+set role service_role;
+select set_config('fixture.challenge',public.wa_start_phone(md5('worker')::uuid,'+'||repeat('1',11))::text,true);
+select public.wa_bind_phone(md5('worker')::uuid,current_setting('fixture.challenge')::timestamptz,'fixture');
+select public.wa_finish_phone(md5('worker')::uuid,current_setting('fixture.challenge')::timestamptz,'fixture');
+reset role;
+select test_assert((select count(*)=1 from wa_private.verified_phones),'verified contact');
 select test_assert(wa_private.refresh_drafts()=0,'no permission');
-select set_config('fixture.verified',(select phone_confirmed_at::text from auth.users where id=md5('worker')::uuid),true);
+select set_config('fixture.verified',(select verified_at::text from wa_private.verified_phones where person=md5('worker')::uuid),true);
 set role anon;
 select test_denied('select public.wa_preference(''guest'',true,0,auth.uid(),null)','no anonymous grants');
 set role authenticated;
@@ -22,6 +17,10 @@ select set_config('request.jwt.claim.sub',md5('worker')::uuid::text,true);
 select test_denied('select public.wa_preference(''duty'',true,0,auth.uid(),now()+interval ''1 day'')','stale verified phone');
 select test_denied('select public.wa_preference(''duty'',false,0,md5(''other'')::uuid,null)','wrong account');
 select test_denied('select * from wa_private.decisions','no raw permission access');
+select test_denied('select * from wa_private.verified_phones','no raw verified phone access');
+select test_denied('select public.wa_start_phone(auth.uid(),null)','no direct phone challenge access');
+select test_denied('select public.wa_finish_phone(auth.uid(),now(),null)','no direct proof access');
+select test_assert((select last_four=repeat('1',4) from public.wa_verified_phone()),'only masked number');
 select test_denied('select wa_private.muse_summary(current_date)','no direct summary access');
 select test_denied('select * from wa_private.review','no queue access');
 select public.wa_preference('duty',true,0,auth.uid(),current_setting('fixture.verified')::timestamptz);
@@ -65,7 +64,8 @@ select test_assert(wa_private.muse_summary((now() at time zone 'Africa/Lagos')::
  'guest_drafts',3,'held_assignments',0),'exact summary with no identities or payloads');
 select public.wa_preference('guest',true,(select revision from public.wa_preferences() where purpose='guest'),auth.uid(),current_setting('fixture.verified')::timestamptz);
 select test_assert(wa_private.refresh_drafts()=0,'repeated consent is idempotent');
-update auth.users set phone=repeat('2',11);
+update wa_private.verified_phones set phone='+'||repeat('2',11),verified_at=clock_timestamp();
+select set_config('fixture.verified',(select verified_at::text from wa_private.verified_phones where person=md5('worker')::uuid),true);
 select test_assert(not exists(select from wa_private.review),'number changed');
 select public.wa_preference('guest',false,0,auth.uid(),current_setting('fixture.verified')::timestamptz);
 select public.wa_preference('guest',true,(select revision from public.wa_preferences() where purpose='guest'),auth.uid(),current_setting('fixture.verified')::timestamptz);

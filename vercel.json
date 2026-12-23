@@ -4,7 +4,8 @@
       "codex/pulse-fix3-care-consent": false,
       "codex/pulse-leadership": false,
       "codex/hbg-contact-whatsapp-phase-a": false,
-      "codex/pulse-whatsapp-verification": false
+      "codex/pulse-whatsapp-verification": false,
+      "codex/pulse-whatsapp-app-verification": false
     }
   }
 }

@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const { PGlite } = createRequire(import.meta.url)("@electric-sql/pglite");
 const db = new PGlite();
 try {
-  await db.exec("create role authenticated; create role anon;");
+  await db.exec("create role authenticated; create role anon; create role service_role;");
   for (const path of [
     "tests/preparation/bootstrap.sql",
     "supabase/migrations/20261206125048_service_preparation.sql",

@@ -10,7 +10,8 @@ const topics = {
 };
 type Topic = keyof typeof topics;
 type Preference = { purpose: Topic; revision: number; active: boolean };
-type Account = { id: string; phone?: string; phone_confirmed_at?: string };
+type Account = { id: string };
+type VerifiedPhone = { last_four: string; verified_at: string };
 
 const internationalNumber = /^\+[1-9]\d{7,14}$/;
 const fieldClass = "mt-1 min-h-12 w-full rounded-xl border border-pulse-200 p-3";
@@ -20,8 +21,9 @@ function normalisePhone(raw: string) {
   return raw.trim().replace(/[ ()-]/g, "");
 }
 
-export default function WhatsAppPreferences({ account: initialAccount }: { account: Account }) {
-  const [account, setAccount] = useState(initialAccount);
+export default function WhatsAppPreferences({ account }: { account: Account }) {
+  const [verified, setVerified] = useState<VerifiedPhone | null>(null);
+  const [revision, refresh] = useState(0);
   const [challengePhone, setChallengePhone] = useState("");
   const [verificationMessage, setVerificationMessage] = useState("");
   const authInFlight = useRef(false);
@@ -29,17 +31,19 @@ export default function WhatsAppPreferences({ account: initialAccount }: { accou
   const [rows, setRows] = useState<Preference[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Checking your choices…");
-  const verified = Boolean(account.phone_confirmed_at && account.phone &&
-    internationalNumber.test("+" + account.phone.replace(/^\+/, "")));
 
   useEffect(() => {
     let live = true;
     async function load() {
       try {
-        const { data, error } = await supabase.rpc("wa_preferences");
-        if (error || !Array.isArray(data)) throw Error();
+        const [choices, phone] = await Promise.all([
+          supabase.rpc("wa_preferences"),
+          supabase.rpc("wa_verified_phone").maybeSingle<VerifiedPhone>(),
+        ]);
+        if (choices.error || !Array.isArray(choices.data) || phone.error) throw Error();
         if (live) {
-          setRows(data);
+          setRows(choices.data);
+          setVerified(phone.data);
           setMessage("");
         }
       } catch {
@@ -48,7 +52,7 @@ export default function WhatsAppPreferences({ account: initialAccount }: { accou
     }
     void load();
     return () => { live = false; };
-  }, [account]);
+  }, [account.id, revision]);
 
   async function verifyPhone(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,33 +73,27 @@ export default function WhatsAppPreferences({ account: initialAccount }: { accou
     setCheckingPhone(true);
     setVerificationMessage(challengePhone ? "Checking your code…" : "Requesting a text message…");
     try {
-      const current = await supabase.auth.getUser();
-      if (current.error || current.data.user?.id !== account.id) {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session || data.session.user.id !== account.id) {
         setVerificationMessage("Your sign-in changed. Reopen your profile to continue.");
         return;
       }
-      if (!challengePhone && current.data.user.phone_confirmed_at) {
-        setRows(null);
-        setAccount(current.data.user);
-        setChallengePhone("");
-        setVerificationMessage("Your account number is already verified.");
-        return;
-      }
+      const result = await fetch("/api/pulse/phone-verification", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + data.session.access_token,
+        },
+        body: JSON.stringify(challengePhone ? { action: "check", code: token } : { action: "start", phone }),
+      });
+      if (!result.ok) throw Error();
       if (!challengePhone) {
-        const result = await supabase.auth.updateUser({ phone });
-        if (result.error || result.data.user?.id !== account.id || result.data.user.phone_confirmed_at) throw Error();
         setChallengePhone(phone);
         setVerificationMessage("Check your texts for a six-digit code.");
         return;
       }
-      const result = await supabase.auth.verifyOtp({ phone, token, type: "phone_change" });
-      if (result.error || result.data.user?.id !== account.id) throw Error();
-      const confirmed = await supabase.auth.getUser();
-      const user = confirmed.data.user;
-      if (confirmed.error || user?.id !== account.id || !user.phone_confirmed_at ||
-          "+" + user.phone?.replace(/^\+/, "") !== phone) throw Error();
       setRows(null);
-      setAccount(user);
+      refresh(previous => previous + 1);
       setChallengePhone("");
       setVerificationMessage("Number verified. Choose which WhatsApp messages you want.");
     } catch {
@@ -116,7 +114,7 @@ export default function WhatsAppPreferences({ account: initialAccount }: { accou
     try {
       const { data, error } = await supabase.rpc("wa_preference", {
         p_purpose: purpose, p_grant: active, p_revision: current?.revision ?? 0,
-        p_actor: account.id, p_verified_at: account.phone_confirmed_at ?? null,
+        p_actor: account.id, p_verified_at: verified?.verified_at ?? null,
       });
       if (error || !Number.isSafeInteger(data) || data <= 0) throw Error();
       setRows([...rows.filter(r => r.purpose !== purpose), { purpose, revision: data, active }]);
@@ -134,7 +132,7 @@ export default function WhatsAppPreferences({ account: initialAccount }: { accou
       <h2 id="wa-title" className="text-lg font-semibold">WhatsApp messages</h2>
       <PulseHint label="WhatsApp messages">Each choice saves immediately. You can turn either topic off here at any time.</PulseHint>
     </div>
-    <p>{verified ? "Use your verified number ending in " + account.phone?.slice(-4) + "."
+    <p>{verified ? "Use your verified number ending in " + verified.last_four + "."
       : "Verify a mobile number to turn messages on."}</p>
     {rows && !verified && <form onSubmit={verifyPhone} className="my-4 space-y-3">
       <div className="flex items-center gap-2">
