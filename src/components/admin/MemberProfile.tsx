@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 
 type Profile = { full_name:string; email:string; phone:string|null; address:string|null; member_type:string; department_id:string|null; ministry_emails:boolean; partnership_invitations:boolean; reviewed_at:string|null };
 export default function MemberProfile() {
-  const [account,setAccount]=useState<{id:string;phone?:string;phone_confirmed_at?:string}|null>(null);
+  const [account,setAccount]=useState<{id:string}|null>(null);
   const [profile,setProfile]=useState<Profile|null>(null);
   const [departments,setDepartments]=useState<{id:string;name:string}[]>([]);
   const [status,setStatus]=useState("Loading your profile…");

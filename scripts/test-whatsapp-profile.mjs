@@ -18,35 +18,74 @@ async function test() {
   const db = new PGlite();
   const root = createRoot(document.querySelector("main"));
   try {
-    await db.exec("create role authenticated;create role anon;");
+    await db.exec("create role authenticated;create role anon; create role service_role;");
     for (const path of ["tests/preparation/bootstrap.sql","supabase/migrations/20261206125048_service_preparation.sql",
       "tests/whatsapp/setup.sql","supabase/migrations-pending/whatsapp_drafts.sql"]) await db.exec(fs.readFileSync(path,"utf8"));
-    const account = (await db.query("select id,phone,phone_confirmed_at::text from auth.users where phone is not null")).rows[0];
+    const { id } = (await db.query("select md5('worker')::uuid as id")).rows[0];
+    const account = { id };
+    const phone = "+" + "1".repeat(11);
+    const goodCode = "234" + "567";
+    const providerSid = "VE" + "a".repeat(32);
+    const actorToken = "fictional";
+    const env = {
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "fictional",
+      SUPABASE_SERVICE_ROLE_KEY: "fixture-service",
+      HBG_PHONE_PILOT_ENABLED: "true",
+      HBG_PHONE_PILOT_SUPABASE_URL: "http://127.0.0.1",
+      HBG_PHONE_PILOT_ACCOUNT: id,
+      HBG_PHONE_PILOT_NUMBER: phone,
+      HBG_TWILIO_VERIFY_SERVICE_SID: "VA" + "a".repeat(32),
+      HBG_TWILIO_ACCOUNT_SID: "fictional",
+      HBG_TWILIO_AUTH_TOKEN: "fictional",
+    };
     await db.exec("set role authenticated;select set_config('request.jwt.claim.sub',md5('worker')::uuid::text,false)");
     let pending, writes = 0;
-    let authAccount = { id: account.id };
+    let authAccount = account;
     let requests = 0;
     let confirmations = 0;
-    const phone = "+" + account.phone.replace(/^\+/, "");
-    const goodCode = "234" + "567";
+    const rpcQueries = {
+      wa_start_phone: ["select public.wa_start_phone($1,$2)::text as value", "p_person", "p_phone"],
+      wa_bind_phone: ["select public.wa_bind_phone($1,$2,$3) as value", "p_person", "p_started", "p_sid"],
+      wa_check_phone: ["select phone,started_at::text,provider_sid from public.wa_check_phone($1)", "p_person"],
+      wa_finish_phone: ["select public.wa_finish_phone($1,$2,$3) as value", "p_person", "p_started", "p_sid"],
+    };
+    function createClient(url, key) {
+      assert.equal(url, env.NEXT_PUBLIC_SUPABASE_URL);
+      if (key === env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        return { auth: { async getUser(token) {
+          return { data: { user: token === actorToken ? authAccount : null } };
+        } } };
+      }
+      assert.equal(key, env.SUPABASE_SERVICE_ROLE_KEY);
+      return { rpc(name, args) {
+        const [sql, ...keys] = rpcQueries[name];
+        async function execute() {
+          await db.exec("reset role;set role service_role");
+          try {
+            const result = await db.query(sql, keys.map(key => args[key]));
+            const row = result.rows[0];
+            return { data: name === "wa_check_phone" ? row ?? null : row?.value ?? null };
+          } catch (error) {
+            return { error };
+          } finally {
+            await db.exec("reset role;set role authenticated");
+          }
+        }
+        return name === "wa_check_phone" ? { maybeSingle: execute } : execute();
+      } };
+    }
     const supabase = { auth: {
-      async getUser() { return { data: { user: authAccount } }; },
-      async updateUser(args) {
-        requests++;
-        assert.deepEqual(args, { phone });
-        return { data: { user: authAccount } };
-      },
-      async verifyOtp(args) {
-        confirmations++;
-        assert.equal(args.phone, phone);
-        assert.equal(args.type, "phone_change");
-        if (args.token !== goodCode) return { error: new Error("Invalid code") };
-        authAccount = account;
-        return { data: { user: account } };
-      },
+      async getSession() { return { data: { session: { user: authAccount, access_token: actorToken } } }; },
     }, rpc(name, args) {
       if (name === "wa_preferences") {
         pending = db.query("select * from public.wa_preferences()").then(r => ({data:r.rows}));
+      } else if (name === "wa_verified_phone") {
+        return { maybeSingle() {
+          pending = db.query("select last_four,verified_at::text from public.wa_verified_phone()")
+            .then(r => ({ data: r.rows[0] ?? null }));
+          return pending;
+        } };
       } else {
         assert.equal(name,"wa_preference");
         writes++;
@@ -56,11 +95,45 @@ async function test() {
       }
       return pending;
     }};
-    const code = ts.transpileModule(fs.readFileSync("src/components/admin/WhatsAppPreferences.tsx","utf8"),
+    const compile = path => ts.transpileModule(fs.readFileSync(path,"utf8"),
       {compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+    async function simulatedProvider(url, options) {
+      assert.equal(new URL(url).origin, "https://verify.twilio.com");
+      const payload = options.body;
+      if (url.endsWith("/Verifications")) {
+        requests++;
+        assert.equal(payload.get("To"), phone);
+        assert.equal(payload.get("Channel"), "sms");
+        return Response.json({ sid: providerSid, status: "pending", to: phone });
+      }
+      assert(url.endsWith("/VerificationCheck"));
+      assert.equal(payload.get("VerificationSid"), providerSid);
+      confirmations++;
+      return Response.json({ sid: providerSid, to: phone,
+        status: payload.get("Code") === goodCode ? "approved" : "pending" });
+    }
+    const api = {};
+    new Function("exports","require","process","fetch",compile("src/app/api/pulse/phone-verification/route.ts"))(
+      api, name => name === "next/server" ? { NextResponse: Response } : { createClient },
+      { env }, simulatedProvider);
+    const request = (body, token = actorToken) => api.POST(new Request("http://localhost/api/pulse/phone-verification", {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }));
+    env.VERCEL_ENV = "production";
+    assert.equal((await request({ action: "start", phone })).status, 503);
+    delete env.VERCEL_ENV;
+    assert.equal((await request({ action: "start", phone }, "wrong")).status, 403);
+    assert.equal((await request({ action: "start", phone: "+" + "2".repeat(11) })).status, 400);
+    assert.equal(requests, 0);
+    const code = compile("src/components/admin/WhatsAppPreferences.tsx");
     const component = {};
-    new Function("exports","require",code)(component, name => name === "@/lib/supabase" ? {supabase} :
-      name === "./PulseHint" ? {default:()=>null} : loadModule(name));
+    new Function("exports","require","fetch",code)(component, name => name === "@/lib/supabase" ? {supabase} :
+      name === "./PulseHint" ? {default:()=>null} : loadModule(name),
+      (url, options) => {
+        pending = api.POST(new Request("http://localhost" + url, options));
+        return pending;
+      });
     async function render(user,key) {
       await act(async()=>root.render(createElement(component.default,{account:user,key})));
       await act(async()=>{await pending;});
@@ -76,8 +149,10 @@ async function test() {
       field.value = value;
       await act(async () => {
         field.form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+        await Promise.resolve();
         await pending;
       });
+      await act(async () => { await pending; });
     }
     await submit("phone", "555");
     assert.equal(requests, 0);
@@ -89,6 +164,7 @@ async function test() {
     authAccount = { id: account.id };
     await submit("phone", phone);
     assert.equal(requests, 1);
+    assert.equal((await request({ action: "start", phone })).status, 429);
     assert(controls().every(b => b.disabled));
     await submit("code", "000" + "000");
     assert.equal(confirmations, 1);
@@ -100,7 +176,8 @@ async function test() {
     assert(controls().every(b => !b.disabled));
     assert.deepEqual(controls().map(b => b.textContent), ["Turn on", "Turn on"]);
     assert.equal(writes,0);
-    assert(!document.body.textContent.includes(account.phone));
+    assert(!document.body.textContent.includes(phone));
+    assert.equal((await request({ action: "check", code: goodCode })).status, 400);
     await toggle(0);
     assert.deepEqual(controls().map(b=>b.textContent),["Turn off","Turn on"]);
     await render(account,3);
@@ -112,7 +189,7 @@ async function test() {
     assert.match(document.body.textContent,/couldn’t confirm/);
     assert.equal(controls().length,0);
     assert.equal(writes,3);
-    console.log("Profile to SQL test passed");
+    console.log("Profile, server verification and consent passed with a simulated SMS provider");
   } finally {
     await act(async()=>root.unmount());
     await db.close();
