@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 type Profile = { full_name:string; email:string; phone:string|null; address:string|null; member_type:string; department_id:string|null; ministry_emails:boolean; partnership_invitations:boolean; reviewed_at:string|null };
 export default function MemberProfile() {
   const [account,setAccount]=useState<{id:string}|null>(null);
+  const [pilotAccess,setPilotAccess]=useState(false);
   const [profile,setProfile]=useState<Profile|null>(null);
   const [departments,setDepartments]=useState<{id:string;name:string}[]>([]);
   const [status,setStatus]=useState("Loading your profile…");
@@ -19,13 +20,17 @@ export default function MemberProfile() {
       const auth=await supabase.auth.getUser();if(!active)return;
       if(!auth.data.user){setStatus("Please sign in to open your profile.");return;}
       const user=auth.data.user;
-      const [record,teams]=await Promise.all([
+      const [record,teams,pilot]=await Promise.all([
         supabase.from("member_profile_intake").select("full_name,email,phone,address,member_type,department_id,ministry_emails,partnership_invitations,reviewed_at").eq("user_id",user.id).maybeSingle(),
         supabase.from("departments").select("id,name").not("name","is",null).order("display_order"),
+        process.env.NEXT_PUBLIC_WA_PRODUCTION_PILOT === "true"
+          ? supabase.rpc("wa_production_pilot").maybeSingle()
+          : Promise.resolve({data:null,error:null}),
       ]);
       if(!active)return;
       if(record.error||teams.error){setStatus("Your profile could not load. Refresh to try again.");return;}
       setAccount(user);
+      setPilotAccess(!pilot.error && pilot.data !== null);
       setDepartments(teams.data??[]);
       setProfile(record.data??{full_name:user.user_metadata?.full_name??"",email:user.email??"",phone:"",address:"",member_type:"exploring",department_id:"",ministry_emails:false,partnership_invitations:false,reviewed_at:null});
       setStatus(record.data?.reviewed_at?"Your details have been reviewed.":record.data?"Your details are awaiting staff review.":"Complete your details below. You can update them later.");
@@ -65,6 +70,6 @@ export default function MemberProfile() {
       </fieldset>
       <button disabled={saving} className="min-h-12 rounded-xl bg-pulse-950 px-6 font-semibold text-white disabled:opacity-60">{saving?"Saving…":"Save my profile"}</button>
     </form>}
-    {profile && account && process.env.NEXT_PUBLIC_WA_PREFERENCES === "true" && <WhatsAppPreferences key={account.id} account={account} />}
+    {profile && account && (process.env.NEXT_PUBLIC_WA_PREFERENCES === "true" || (process.env.NEXT_PUBLIC_WA_PRODUCTION_PILOT === "true" && pilotAccess)) && <WhatsAppPreferences key={account.id} account={account} productionPilot={pilotAccess} />}
   </div></main>;
 }

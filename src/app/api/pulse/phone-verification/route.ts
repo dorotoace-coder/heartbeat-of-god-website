@@ -16,8 +16,10 @@ export async function POST(request: Request) {
   const verifyService = process.env.HBG_TWILIO_VERIFY_SERVICE_SID;
   const verifyAccount = process.env.HBG_TWILIO_ACCOUNT_SID;
   const verifyToken = process.env.HBG_TWILIO_AUTH_TOKEN;
-  // A future live SMS pilot requires explicit server setup and one account/number pair.
-  if (process.env.VERCEL_ENV === "production" || process.env.HBG_PHONE_PILOT_ENABLED !== "true" ||
+  const production = process.env.HBG_WA_PRODUCTION_PILOT === "true";
+  const loopback = /^http:\/\/127\.0\.0\.1(?::[0-9]+)?$/.test(url ?? "");
+  if ((!production && (process.env.VERCEL_ENV === "production" || !loopback)) ||
+      process.env.HBG_PHONE_PILOT_ENABLED !== "true" ||
       !url || url !== process.env.HBG_PHONE_PILOT_SUPABASE_URL || !anonKey || !serviceKey ||
       !testAccount || !testPhone || !verifyService || !/^VA[a-f0-9]{32}$/i.test(verifyService) ||
       !verifyAccount || !verifyToken) return response(503);
@@ -38,6 +40,11 @@ export async function POST(request: Request) {
     const body = payload as { action?: unknown; phone?: unknown; code?: unknown };
     const db = createClient(url, serviceKey, { auth });
 
+    if (production) {
+      const access = await db.rpc("wa_pilot_allows", { p_person: testAccount, p_phone: testPhone });
+      if (access.error || access.data !== true) return response(403);
+    }
+
     async function verifyRequest(resource: string, params: Record<string, string>) {
       const result = await fetch(`https://verify.twilio.com/v2/Services/${verifyService}/${resource}`, {
         method: "POST",
@@ -56,7 +63,7 @@ export async function POST(request: Request) {
     if (body.action === "start") {
       if (typeof body.phone !== "string" || !/^\+[1-9]\d{7,14}$/.test(body.phone) ||
           body.phone !== testPhone) return response(400);
-      const reserved = await db.rpc("wa_start_phone", { p_person: testAccount, p_phone: body.phone });
+      const reserved = await db.rpc(production ? "wa_reserve_pilot_sms" : "wa_start_phone", { p_person: testAccount, p_phone: body.phone });
       if (reserved.error) return response(503);
       if (typeof reserved.data !== "string") return response(429);
 
