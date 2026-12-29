@@ -11,6 +11,7 @@ const topics = {
 type Topic = keyof typeof topics;
 type Preference = { purpose: Topic; revision: number; active: boolean };
 type Account = { id: string };
+type PilotStatus = { sms_ready: boolean; challenge_last_four: string | null };
 type VerifiedPhone = { last_four: string; verified_at: string };
 
 const internationalNumber = /^\+[1-9]\d{7,14}$/;
@@ -21,7 +22,9 @@ function normalisePhone(raw: string) {
   return raw.trim().replace(/[ ()-]/g, "");
 }
 
-export default function WhatsAppPreferences({ account }: { account: Account }) {
+export default function WhatsAppPreferences({ account, productionPilot = false }:
+  { account: Account; productionPilot?: boolean }) {
+  const [pilot, setPilot] = useState<PilotStatus | null>(null);
   const [verified, setVerified] = useState<VerifiedPhone | null>(null);
   const [revision, refresh] = useState(0);
   const [challengePhone, setChallengePhone] = useState("");
@@ -32,16 +35,28 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Checking your choices…");
 
+  const challengeSuffix = productionPilot ? pilot?.challenge_last_four : challengePhone.slice(-4);
+  const canRequestCode = !productionPilot || pilot?.sms_ready === true;
+
   useEffect(() => {
     let live = true;
     async function load() {
       try {
-        const [choices, phone] = await Promise.all([
+        const [choices, phone, pilotStatus] = await Promise.all([
           supabase.rpc("wa_preferences"),
           supabase.rpc("wa_verified_phone").maybeSingle<VerifiedPhone>(),
+          productionPilot
+            ? supabase.rpc("wa_production_pilot").maybeSingle<PilotStatus>()
+            : Promise.resolve({ data: null, error: null }),
         ]);
-        if (choices.error || !Array.isArray(choices.data) || phone.error) throw Error();
+        if (choices.error || !Array.isArray(choices.data) || phone.error || pilotStatus.error) throw Error();
+        if (live && productionPilot && !pilotStatus.data) {
+          setPilot(null);
+          setRows(null);
+          return;
+        }
         if (live) {
+          setPilot(pilotStatus.data);
           setRows(choices.data);
           setVerified(phone.data);
           setMessage("");
@@ -52,26 +67,26 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
     }
     void load();
     return () => { live = false; };
-  }, [account.id, revision]);
+  }, [account.id, productionPilot, revision]);
 
   async function verifyPhone(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (authInFlight.current || busy || !rows || verified) return;
+    if (authInFlight.current || busy || !rows || verified || (!challengeSuffix && !canRequestCode)) return;
     const form = new FormData(event.currentTarget);
-    const phone = challengePhone || normalisePhone(String(form.get("phone") ?? ""));
+    const phone = normalisePhone(String(form.get("phone") ?? ""));
     const token = String(form.get("code") ?? "").trim();
-    if (!internationalNumber.test(phone)) {
+    if (!challengeSuffix && !internationalNumber.test(phone)) {
       setVerificationMessage("Enter your mobile number with + and its country code.");
       return;
     }
-    if (challengePhone && !/^\d{6}$/.test(token)) {
+    if (challengeSuffix && !/^\d{6}$/.test(token)) {
       setVerificationMessage("Enter the six digits from your text message.");
       return;
     }
 
     authInFlight.current = true;
     setCheckingPhone(true);
-    setVerificationMessage(challengePhone ? "Checking your code…" : "Requesting a text message…");
+    setVerificationMessage(challengeSuffix ? "Checking your code…" : "Requesting a text message…");
     try {
       const { data, error } = await supabase.auth.getSession();
       if (error || !data.session || data.session.user.id !== account.id) {
@@ -84,11 +99,12 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
           "Content-Type": "application/json",
           Authorization: "Bearer " + data.session.access_token,
         },
-        body: JSON.stringify(challengePhone ? { action: "check", code: token } : { action: "start", phone }),
+        body: JSON.stringify(challengeSuffix ? { action: "check", code: token } : { action: "start", phone }),
       });
       if (!result.ok) throw Error();
-      if (!challengePhone) {
-        setChallengePhone(phone);
+      if (!challengeSuffix) {
+        if (productionPilot) refresh(previous => previous + 1);
+        else setChallengePhone(phone);
         setVerificationMessage("Check your texts for a six-digit code.");
         return;
       }
@@ -97,9 +113,12 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
       setChallengePhone("");
       setVerificationMessage("Number verified. Choose which WhatsApp messages you want.");
     } catch {
-      setVerificationMessage(challengePhone
-        ? "We couldn’t confirm the code. Check it or start again for a new text."
-        : "We couldn’t request a code. Check the number and try again in a moment.");
+      if (productionPilot) refresh(previous => previous + 1);
+      setVerificationMessage(challengeSuffix
+        ? "We couldn’t confirm the code. Check the digits and try again."
+        : productionPilot
+          ? "We couldn’t confirm that a text was sent. A second text requires approval."
+          : "We couldn’t request a code. Check the number and try again in a moment.");
     } finally {
       authInFlight.current = false;
       setCheckingPhone(false);
@@ -127,6 +146,8 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
     }
   }
 
+  if (productionPilot && !pilot) return null;
+
   return <section aria-labelledby="wa-title" className="rounded-3xl bg-white p-6 text-sm leading-6">
     <div className="flex items-center gap-2">
       <h2 id="wa-title" className="text-lg font-semibold">WhatsApp messages</h2>
@@ -134,13 +155,15 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
     </div>
     <p>{verified ? "Use your verified number ending in " + verified.last_four + "."
       : "Verify a mobile number to turn messages on."}</p>
-    {rows && !verified && <form onSubmit={verifyPhone} className="my-4 space-y-3">
+    {rows && !verified && !challengeSuffix && !canRequestCode &&
+      <p className="my-3">Waiting for approval to send one verification text.</p>}
+    {rows && !verified && (challengeSuffix || canRequestCode) && <form onSubmit={verifyPhone} className="my-4 space-y-3">
       <div className="flex items-center gap-2">
         <h3 className="font-semibold">Verify your mobile number</h3>
         <PulseHint label="Verify your mobile number">Use a number you can receive texts on. Verifying it keeps your messaging choices off until you turn them on.</PulseHint>
       </div>
-      {challengePhone ? <label key="code" className="block">
-        Code for the number ending in {challengePhone.slice(-4)}
+      {challengeSuffix ? <label key="code" className="block">
+        Code for the number ending in {challengeSuffix}
         <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
           required disabled={checkingPhone} className={fieldClass}
           data-h-step="Enter the six digits from your text message." />
@@ -152,15 +175,15 @@ export default function WhatsAppPreferences({ account }: { account: Account }) {
       </label>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={checkingPhone || busy} className={actionClass}
-          data-h-step={challengePhone ? "Check your code." : "Ask for a verification text."}>
-          {challengePhone ? "Verify code" : "Text me a code"}
+          data-h-step={challengeSuffix ? "Check your code." : "Ask for a verification text."}>
+          {challengeSuffix ? "Verify code" : "Text me a code"}
         </button>
-        {challengePhone && <button type="button" disabled={checkingPhone} className="min-h-12 px-3 underline"
+        {challengeSuffix && !productionPilot && <button type="button" disabled={checkingPhone} className="min-h-12 px-3 underline"
           onClick={() => { setChallengePhone(""); setVerificationMessage(""); }}>Start again</button>}
       </div>
     </form>}
     <p role="status">{verificationMessage}</p>
-    <p className="mb-3 text-slate-600">Optional. Each choice saves separately. WhatsApp delivery is off during setup.</p>
+    <p className="mb-3 text-slate-600">Optional. Each choice saves separately. WhatsApp delivery is off.</p>
     {rows && (Object.keys(topics) as Topic[]).map(topic => {
       const row = rows.find(r => r.purpose === topic);
       const action = row?.active ? "Turn off" : "Turn on";

@@ -5,7 +5,8 @@
       "codex/pulse-leadership": false,
       "codex/hbg-contact-whatsapp-phase-a": false,
       "codex/pulse-whatsapp-verification": false,
-      "codex/pulse-whatsapp-app-verification": false
+      "codex/pulse-whatsapp-app-verification": false,
+      "codex/whatsapp-production-pilot": false
     }
   }
 }

@@ -46,6 +46,8 @@ async function test() {
     let confirmations = 0;
     const rpcQueries = {
       wa_start_phone: ["select public.wa_start_phone($1,$2)::text as value", "p_person", "p_phone"],
+      wa_pilot_allows: ["select public.wa_pilot_allows($1,$2) as value", "p_person", "p_phone"],
+      wa_reserve_pilot_sms: ["select public.wa_reserve_pilot_sms($1,$2)::text as value", "p_person", "p_phone"],
       wa_bind_phone: ["select public.wa_bind_phone($1,$2,$3) as value", "p_person", "p_started", "p_sid"],
       wa_check_phone: ["select phone,started_at::text,provider_sid from public.wa_check_phone($1)", "p_person"],
       wa_finish_phone: ["select public.wa_finish_phone($1,$2,$3) as value", "p_person", "p_started", "p_sid"],
@@ -80,6 +82,12 @@ async function test() {
     }, rpc(name, args) {
       if (name === "wa_preferences") {
         pending = db.query("select * from public.wa_preferences()").then(r => ({data:r.rows}));
+      } else if (name === "wa_production_pilot") {
+        return { maybeSingle() {
+          pending = db.query("select * from public.wa_production_pilot()")
+            .then(r => ({ data: r.rows[0] ?? null }));
+          return pending;
+        } };
       } else if (name === "wa_verified_phone") {
         return { maybeSingle() {
           pending = db.query("select last_four,verified_at::text from public.wa_verified_phone()")
@@ -134,8 +142,8 @@ async function test() {
         pending = api.POST(new Request("http://localhost" + url, options));
         return pending;
       });
-    async function render(user,key) {
-      await act(async()=>root.render(createElement(component.default,{account:user,key})));
+    async function render(user,key,productionPilot=false) {
+      await act(async()=>root.render(createElement(component.default,{account:user,key,productionPilot})));
       await act(async()=>{await pending;});
     }
     const controls = () => [...document.querySelectorAll("[data-h-task=whatsapp]")];
@@ -189,7 +197,43 @@ async function test() {
     assert.match(document.body.textContent,/couldn’t confirm/);
     assert.equal(controls().length,0);
     assert.equal(writes,3);
-    console.log("Profile, server verification and consent passed with a simulated SMS provider");
+    await db.exec("reset role; delete from wa_private.verified_phones; delete from wa_private.decisions;");
+    await db.exec(fs.readFileSync("supabase/migrations-pending/whatsapp_production_pilot.sql","utf8"));
+    env.VERCEL_ENV = "production";
+    assert.equal((await request({ action:"start", phone })).status,503);
+    env.HBG_WA_PRODUCTION_PILOT = "true";
+    await db.exec("set role authenticated");
+    await render(account,5,true);
+    assert.equal(document.querySelector('[aria-labelledby="wa-title"]'),null);
+    assert.equal((await request({ action:"start", phone })).status,403);
+    await assert.rejects(db.query("select public.wa_preference('guest',false,0,auth.uid(),null)"),/Pilot account required/);
+    await db.exec("reset role");
+    await db.query("insert into wa_private.production_pilot(person,phone,enabled) values($1,$2,true)",[id,phone]);
+    await db.exec("set role authenticated");
+    await render(account,6,true);
+    assert.match(document.body.textContent,/Waiting for approval/);
+    assert.equal((await request({ action:"start", phone })).status,429);
+    authAccount={id:crypto.randomUUID()};
+    assert.equal((await request({ action:"start", phone })).status,403);
+    authAccount=account;
+    assert.equal(requests,1);
+    await db.exec("reset role; update wa_private.production_pilot set sms_approved_until=now()+interval '10 minutes'; set role authenticated");
+    await render(account,7,true);
+    await submit("phone",phone);
+    assert.equal(requests,2);
+    assert.equal((await request({ action:"start", phone })).status,429);
+    assert.equal(requests,2);
+    await render(account,8,true);
+    assert(document.querySelector("input[name=code]"));
+    await submit("code",goodCode);
+    assert.deepEqual(controls().map(b=>b.textContent),["Turn on","Turn on"]);
+    await toggle(0);
+    assert.deepEqual(controls().map(b=>b.textContent),["Turn off","Turn on"]);
+    await toggle(0);
+    assert.deepEqual(controls().map(b=>b.textContent),["Turn on","Turn on"]);
+    assert.equal((await request({ action:"start", phone })).status,429);
+    assert.equal(requests,2);
+    console.log("Staging and production pilot passed with a simulated SMS provider. A single permit allows one request.");
   } finally {
     await act(async()=>root.unmount());
     await db.close();
