@@ -14,19 +14,18 @@ export type WatchProgram = {
 };
 
 type Props = {
-  current: WatchProgram;
-  next: WatchProgram | null;
+  programs: WatchProgram[];
+  fallback: WatchProgram;
   initialState: BroadcastState;
 };
 
-export default function WatchBroadcast({ current, next, initialState }: Props) {
-  const [selection, setSelection] = useState({ videoId: current.videoId, state: initialState });
-  const promoted = next !== null && selection.videoId === next.videoId;
-  const active = promoted ? next : current;
+export default function WatchBroadcast({ programs, fallback, initialState }: Props) {
+  const [selection, setSelection] = useState({ index: 0, state: initialState });
+  const active = programs[selection.index] ?? fallback;
   const { state } = selection;
 
   useEffect(() => {
-    if (!current.videoId || ((promoted || !next) && state !== "waiting")) return;
+    if (!programs.length || (selection.index === programs.length - 1 && state !== "waiting")) return;
 
     const controller = new AbortController();
     let pending = false;
@@ -39,12 +38,13 @@ export default function WatchBroadcast({ current, next, initialState }: Props) {
         const status = await response.json();
         if (controller.signal.aborted || !status) return;
 
-        if (!promoted && next && status.videoId === next.videoId) {
+        const index = programs.findIndex((program) => program.videoId === status.videoId);
+        if (index < selection.index) return;
+        if (index > selection.index) {
           const nextState = status.state === "live" || status.state === "replay" ? status.state : "waiting";
-          setSelection({ videoId: next.videoId, state: nextState });
-        } else if (status.videoId === active.videoId && (status.state === "live" || status.state === "replay") &&
-          status.state !== state) {
-          setSelection({ videoId: active.videoId, state: status.state });
+          setSelection({ index, state: nextState });
+        } else if ((status.state === "live" || status.state === "replay") && status.state !== state) {
+          setSelection({ index, state: status.state });
         }
       } catch {
         // Keep the waiting screen and retry on the next check.
@@ -61,7 +61,7 @@ export default function WatchBroadcast({ current, next, initialState }: Props) {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [active.videoId, current.videoId, next, promoted, state]);
+  }, [programs, selection.index, state]);
 
   const { videoId, title, start } = active;
   const playerId = state === "waiting" ? null : videoId;

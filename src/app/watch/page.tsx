@@ -3,7 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ZoomJoinButton from "@/components/site/ZoomJoinButton";
 import WatchBroadcast, { type WatchProgram } from "@/components/site/WatchBroadcast";
-import { broadcastVideoId } from "@/lib/watch-broadcast";
+import { configuredBroadcastQueue } from "@/lib/watch-broadcast";
 import VlogSection from "@/components/VlogSection";
 import { SERVICE_TIMES } from "@/lib/site";
 
@@ -20,7 +20,7 @@ function formatStart(start: Date, timeZone: string) {
   }).format(start);
 }
 
-function program(title: string | undefined, videoId: string | null, startValue: string | undefined): WatchProgram {
+function program(title: string | undefined, videoId: string | null, startValue: string | null | undefined): WatchProgram {
   const start = startValue && /(?:Z|[+-]\d{2}:\d{2})$/.test(startValue) ? new Date(startValue) : null;
   const scheduledStart = start && Number.isFinite(start.getTime()) ? start : null;
   return {
@@ -35,14 +35,12 @@ function program(title: string | undefined, videoId: string | null, startValue: 
 }
 
 export default function WatchPage() {
-  const videoId = broadcastVideoId(process.env.HBG_BROADCAST_YOUTUBE_ID);
-  const current = program(process.env.HBG_BROADCAST_TITLE, videoId, process.env.HBG_BROADCAST_START);
-  const nextId = broadcastVideoId(process.env.HBG_NEXT_BROADCAST_YOUTUBE_ID);
-  const next = nextId && nextId !== videoId
-    ? program(process.env.HBG_NEXT_BROADCAST_TITLE, nextId, process.env.HBG_NEXT_BROADCAST_START)
-    : null;
+  const programs = configuredBroadcastQueue().map(({ title, videoId, start }) => program(title, videoId, start));
+  const fallback = program(undefined, null, undefined);
+  const firstId = programs[0]?.videoId;
   const state = process.env.HBG_BROADCAST_STATE;
-  const initialState = videoId && (state === "live" || state === "replay") ? state : "waiting";
+  const initialState = firstId && firstId === process.env.HBG_BROADCAST_YOUTUBE_ID &&
+    (state === "live" || state === "replay") ? state : "waiting";
 
   return (
     <>
@@ -54,7 +52,7 @@ export default function WatchPage() {
               <p className="text-xs font-semibold uppercase tracking-[.22em] text-gold-soft">Heartbeat of God · HBG TV</p>
               <h1 id="watch-title" className="mt-2 font-headline text-5xl leading-none sm:text-7xl">Watch Live</h1>
             </div>
-            <WatchBroadcast key={videoId} current={current} next={next} initialState={initialState} />
+            <WatchBroadcast key={firstId} programs={programs} fallback={fallback} initialState={initialState} />
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
               <a href="https://www.facebook.com/hbGfint" className="inline-flex min-h-11 items-center gap-2 text-sm text-white/80 underline-offset-4 hover:underline">
                 Watch on Facebook <ArrowUpRight size={15} aria-hidden />

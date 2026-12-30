@@ -1,8 +1,9 @@
-import { broadcastVideoId, publicBroadcastState, selectBroadcast } from "@/lib/watch-broadcast";
+import { unstable_cache } from "next/cache";
+import { configuredBroadcastQueue, publicBroadcastState, selectBroadcast, type YouTubeBroadcastState } from "@/lib/watch-broadcast";
 
 export const dynamic = "force-dynamic";
 
-async function getState(videoId: string) {
+async function readYouTubeState(videoId: string) {
   try {
     const page = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
       cache: "no-store",
@@ -16,12 +17,34 @@ async function getState(videoId: string) {
   return null;
 }
 
+class BroadcastStillOpen extends Error {
+  constructor(readonly state: YouTubeBroadcastState | null) {
+    super("Broadcast has no confirmed end");
+  }
+}
+
+// Persist confirmed ends so previous broadcasts do not need to be fetched on every check.
+const readEndedState = unstable_cache(async (videoId: string) => {
+  const state = await readYouTubeState(videoId);
+  if (state === "replay" || state === "ended") return state;
+  throw new BroadcastStillOpen(state);
+}, ["watch-live-confirmed-end"], { revalidate: 86400 });
+
+async function getState(videoId: string) {
+  try {
+    return await readEndedState(videoId);
+  } catch (error) {
+    return error instanceof BroadcastStillOpen ? error.state : null;
+  }
+}
+
 export async function GET() {
-  const currentId = broadcastVideoId(process.env.HBG_BROADCAST_YOUTUBE_ID);
-  const nextId = broadcastVideoId(process.env.HBG_NEXT_BROADCAST_YOUTUBE_ID);
+  const queue = configuredBroadcastQueue();
   const override = process.env.HBG_BROADCAST_STATE;
-  const status = await selectBroadcast(currentId, nextId, (id) => {
-    if (id === currentId && (override === "live" || override === "replay")) return Promise.resolve(override);
+  const status = await selectBroadcast(queue, (id) => {
+    if (id === process.env.HBG_BROADCAST_YOUTUBE_ID && (override === "live" || override === "replay")) {
+      return Promise.resolve(override);
+    }
     return getState(id);
   });
 

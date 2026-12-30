@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { broadcastVideoId, publicBroadcastState, selectBroadcast } from "../src/lib/watch-broadcast.ts";
+import { broadcastQueue, broadcastVideoId, publicBroadcastState, selectBroadcast } from "../src/lib/watch-broadcast.ts";
 
 const videoId = "testvideo01";
 function watchPage({ live = false, ended = false, status = "OK", embeddable = true } = {}) {
@@ -39,22 +39,50 @@ test("missing metadata, a different video or an invalid configuration cannot ope
   assert.equal(broadcastVideoId("https://example.org"), null);
 });
 
-test("live or inconclusive current status keeps the current broadcast", async () => {
-  const next = "nextvideo01";
+const queue = [
+  { videoId, title: "New Year’s Eve", start: "2026-12-31T21:00:00Z" },
+  { videoId: "nextvideo01", title: "Day 1", start: "2027-01-07T05:00:00Z" },
+  { videoId: "nextvideo02", title: "Day 2", start: "2027-01-08T05:00:00Z" },
+  { videoId: "nextvideo03", title: "Day 3", start: "2027-01-09T05:00:00Z" },
+];
+
+test("the lineup keeps existing events, sorts future events and rejects non-YouTube links", () => {
+  const serialized = JSON.stringify([queue[3], { ...queue[2], videoId: "https://example.org" }, queue[2], queue[1]]);
+  assert.deepEqual(broadcastQueue(queue[0], queue[1], serialized).map(event => event.videoId),
+    queue.map(event => event.videoId));
+  assert.equal(broadcastQueue(queue[0], queue[1], "{").length, 2);
+});
+
+test("an unresolved or still-live broadcast stays selected", async () => {
+  const now = Date.parse(queue[1].start);
   for (const state of ["waiting", "live", null]) {
-    assert.deepEqual(await selectBroadcast(videoId, next, async id => {
-      assert.equal(id, videoId);
-      return state;
-    }), { videoId, state });
+    assert.deepEqual(await selectBroadcast(queue, async id => id === videoId ? state : "waiting", now),
+      { videoId, state });
   }
 });
 
-test("a confirmed finish advances to the next event, even before a replay is playable", async () => {
-  const next = "nextvideo01";
-  assert.deepEqual(await selectBroadcast(videoId, next, async id => id === videoId ? "ended" : "waiting"),
-    { videoId: next, state: "waiting" });
-  assert.deepEqual(await selectBroadcast(videoId, next, async id => id === videoId ? "replay" : null),
-    { videoId: next, state: null });
-  assert.deepEqual(await selectBroadcast(videoId, next, async id => id === videoId ? "replay" : "live"),
-    { videoId: next, state: "live" });
+test("confirmed endings advance across multiple days without skipping an inconclusive event", async () => {
+  const now = Date.parse(queue[2].start);
+  const seen = [];
+  const selected = await selectBroadcast(queue, async id => {
+    seen.push(id);
+    if (id === queue[2].videoId) return "live";
+    return "ended";
+  }, now);
+  assert.deepEqual(selected, { videoId: queue[2].videoId, state: "live" });
+  assert.deepEqual(seen, queue.map(event => event.videoId));
+  assert.deepEqual(await selectBroadcast(queue, async id => id === queue[1].videoId ? null : "replay", now),
+    { videoId: queue[1].videoId, state: null });
+});
+
+test("only the first future event is checked and the final playable replay is retained", async () => {
+  const now = Date.parse(queue[0].start);
+  const seen = [];
+  assert.deepEqual(await selectBroadcast(queue, async id => {
+    seen.push(id);
+    return id === videoId ? "ended" : "waiting";
+  }, now), { videoId: queue[1].videoId, state: "waiting" });
+  assert.deepEqual(seen, queue.slice(0, 2).map(event => event.videoId));
+  assert.deepEqual(await selectBroadcast(queue, async () => "replay", Date.parse(queue[3].start)),
+    { videoId: queue[3].videoId, state: "replay" });
 });
