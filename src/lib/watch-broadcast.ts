@@ -1,18 +1,62 @@
 export type BroadcastState = "waiting" | "live" | "replay";
 export type YouTubeBroadcastState = BroadcastState | "ended";
 
-export async function selectBroadcast(
-  currentId: string | null,
-  nextId: string | null,
-  getState: (id: string) => Promise<YouTubeBroadcastState | null>,
-) {
-  if (!currentId) return { videoId: null, state: null };
-  const current = await getState(currentId);
-  if ((current === "replay" || current === "ended") && nextId && nextId !== currentId) {
-    const next = await getState(nextId);
-    return { videoId: nextId, state: next === "ended" ? null : next };
+export type ScheduledBroadcast = { videoId: string; title: string; start: string | null };
+
+export function broadcastQueue(
+  current: { videoId: string | undefined; title: string | undefined; start: string | undefined },
+  next: { videoId: string | undefined; title: string | undefined; start: string | undefined },
+  serialized: string | undefined,
+): ScheduledBroadcast[] {
+  let entries: unknown = [];
+  try {
+    entries = serialized ? JSON.parse(serialized) : [];
+  } catch {
+    // Keep the existing broadcasts if the additional lineup is invalid.
   }
-  return { videoId: currentId, state: current === "ended" ? null : current };
+
+  const seen = new Set<string>();
+  const queue: ScheduledBroadcast[] = [];
+  const lineup = [current, next, ...(Array.isArray(entries) ? entries.slice(0, 32) : [])];
+  for (const [index, entry] of lineup.entries()) {
+    if (!entry || typeof entry !== "object") continue;
+    const { videoId, title, start } = entry as Partial<ScheduledBroadcast>;
+    if (typeof videoId !== "string" || !broadcastVideoId(videoId) || seen.has(videoId)) continue;
+    const validTitle = typeof title === "string" && title.trim() && title.length <= 150 ? title.trim() : null;
+    const validStart = typeof start === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(start) &&
+      Number.isFinite(Date.parse(start)) ? new Date(start).toISOString() : null;
+    if (index >= 2 && (!validTitle || !validStart)) continue;
+
+    queue.push({ videoId, title: validTitle || "You’re welcome here", start: validStart });
+    seen.add(videoId);
+  }
+  return queue.sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""));
+}
+
+export function configuredBroadcastQueue() {
+  return broadcastQueue(
+    { videoId: process.env.HBG_BROADCAST_YOUTUBE_ID, title: process.env.HBG_BROADCAST_TITLE, start: process.env.HBG_BROADCAST_START },
+    { videoId: process.env.HBG_NEXT_BROADCAST_YOUTUBE_ID, title: process.env.HBG_NEXT_BROADCAST_TITLE, start: process.env.HBG_NEXT_BROADCAST_START },
+    process.env.HBG_PUBLIC_BROADCAST_QUEUE,
+  );
+}
+
+export async function selectBroadcast(
+  queue: ScheduledBroadcast[],
+  getState: (id: string) => Promise<YouTubeBroadcastState | null>,
+  now = Date.now(),
+) {
+  const firstFuture = queue.findIndex(({ start }) => start !== null && Date.parse(start) > now);
+  // Check elapsed events and at most the first future event, which may open early.
+  const candidates = firstFuture === -1 ? queue : queue.slice(0, firstFuture + 1);
+  const states = await Promise.all(candidates.map(({ videoId }) => getState(videoId)));
+  for (const [index, { videoId }] of candidates.entries()) {
+    const state = states[index];
+    if (state !== "replay" && state !== "ended") return { videoId, state };
+  }
+
+  const latest = candidates.at(-1);
+  return { videoId: latest?.videoId ?? null, state: states.at(-1) === "replay" ? "replay" as const : null };
 }
 
 export function broadcastVideoId(value: string | undefined): string | null {
