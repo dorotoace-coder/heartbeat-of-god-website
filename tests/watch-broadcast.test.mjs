@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { broadcastVideoId, publicBroadcastState } from "../src/lib/watch-broadcast.ts";
+import { broadcastVideoId, publicBroadcastState, selectBroadcast } from "../src/lib/watch-broadcast.ts";
 
 const videoId = "testvideo01";
 function watchPage({ live = false, ended = false, status = "OK", embeddable = true } = {}) {
@@ -29,7 +29,7 @@ test("waiting becomes live only when YouTube reports live and playable", () => {
 
 test("an ended and playable broadcast is available as a replay", () => {
   assert.equal(publicBroadcastState(watchPage({ ended: true }), videoId), "replay");
-  assert.equal(publicBroadcastState(watchPage({ ended: true, status: "ERROR" }), videoId), null);
+  assert.equal(publicBroadcastState(watchPage({ ended: true, status: "ERROR" }), videoId), "ended");
 });
 
 test("missing metadata, a different video or an invalid configuration cannot open the player", () => {
@@ -37,4 +37,24 @@ test("missing metadata, a different video or an invalid configuration cannot ope
   assert.equal(publicBroadcastState(watchPage({ live: true }), "othervideo1"), null);
   assert.equal(broadcastVideoId(videoId), videoId);
   assert.equal(broadcastVideoId("https://example.org"), null);
+});
+
+test("live or inconclusive current status keeps the current broadcast", async () => {
+  const next = "nextvideo01";
+  for (const state of ["waiting", "live", null]) {
+    assert.deepEqual(await selectBroadcast(videoId, next, async id => {
+      assert.equal(id, videoId);
+      return state;
+    }), { videoId, state });
+  }
+});
+
+test("a confirmed finish advances to the next event, even before a replay is playable", async () => {
+  const next = "nextvideo01";
+  assert.deepEqual(await selectBroadcast(videoId, next, async id => id === videoId ? "ended" : "waiting"),
+    { videoId: next, state: "waiting" });
+  assert.deepEqual(await selectBroadcast(videoId, next, async id => id === videoId ? "replay" : null),
+    { videoId: next, state: null });
+  assert.deepEqual(await selectBroadcast(videoId, next, async id => id === videoId ? "replay" : "live"),
+    { videoId: next, state: "live" });
 });
