@@ -2,10 +2,10 @@ import { ArrowUpRight, CalendarClock } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ZoomJoinButton from "@/components/site/ZoomJoinButton";
-import WatchBroadcast from "@/components/site/WatchBroadcast";
+import WatchBroadcast, { type WatchProgram } from "@/components/site/WatchBroadcast";
 import { broadcastVideoId } from "@/lib/watch-broadcast";
 import VlogSection from "@/components/VlogSection";
-import { SERVICE_TIMES, SOCIALS } from "@/lib/site";
+import { SERVICE_TIMES } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -20,15 +20,29 @@ function formatStart(start: Date, timeZone: string) {
   }).format(start);
 }
 
-export default function WatchPage() {
-  const title = process.env.HBG_BROADCAST_TITLE?.trim();
-  const startValue = process.env.HBG_BROADCAST_START;
+function program(title: string | undefined, videoId: string | null, startValue: string | undefined): WatchProgram {
   const start = startValue && /(?:Z|[+-]\d{2}:\d{2})$/.test(startValue) ? new Date(startValue) : null;
   const scheduledStart = start && Number.isFinite(start.getTime()) ? start : null;
+  return {
+    title: title?.trim() || "You’re welcome here",
+    videoId,
+    start: scheduledStart ? {
+      iso: scheduledStart.toISOString(),
+      nigeria: formatStart(scheduledStart, "Africa/Lagos"),
+      winnipeg: formatStart(scheduledStart, "America/Winnipeg"),
+    } : null,
+  };
+}
+
+export default function WatchPage() {
   const videoId = broadcastVideoId(process.env.HBG_BROADCAST_YOUTUBE_ID);
+  const current = program(process.env.HBG_BROADCAST_TITLE, videoId, process.env.HBG_BROADCAST_START);
+  const nextId = broadcastVideoId(process.env.HBG_NEXT_BROADCAST_YOUTUBE_ID);
+  const next = nextId && nextId !== videoId
+    ? program(process.env.HBG_NEXT_BROADCAST_TITLE, nextId, process.env.HBG_NEXT_BROADCAST_START)
+    : null;
   const state = process.env.HBG_BROADCAST_STATE;
   const initialState = videoId && (state === "live" || state === "replay") ? state : "waiting";
-  const youtubeUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : SOCIALS.youtubeLive;
 
   return (
     <>
@@ -40,23 +54,7 @@ export default function WatchPage() {
               <p className="text-xs font-semibold uppercase tracking-[.22em] text-gold-soft">Heartbeat of God · HBG TV</p>
               <h1 id="watch-title" className="mt-2 font-headline text-5xl leading-none sm:text-7xl">Watch Live</h1>
             </div>
-            <WatchBroadcast
-              key={videoId}
-              title={title || "You’re welcome here"}
-              videoId={videoId}
-              initialState={initialState}
-              youtubeUrl={youtubeUrl}
-              scheduled={Boolean(scheduledStart)}
-            >
-              {scheduledStart ? (
-                <div className="mt-4 space-y-1 text-sm leading-relaxed text-white/80">
-                  <p><time dateTime={scheduledStart.toISOString()}>{formatStart(scheduledStart, "Africa/Lagos")}</time> WAT · Nigeria</p>
-                  <p><time dateTime={scheduledStart.toISOString()}>{formatStart(scheduledStart, "America/Winnipeg")}</time> · Winnipeg</p>
-                </div>
-              ) : (
-                <p className="mt-4 text-sm leading-relaxed text-white/80">Join us Sundays at 9 AM and Wednesdays at 6 PM, Nigeria time.</p>
-              )}
-            </WatchBroadcast>
+            <WatchBroadcast key={videoId} current={current} next={next} initialState={initialState} />
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
               <a href="https://www.facebook.com/hbGfint" className="inline-flex min-h-11 items-center gap-2 text-sm text-white/80 underline-offset-4 hover:underline">
                 Watch on Facebook <ArrowUpRight size={15} aria-hidden />
