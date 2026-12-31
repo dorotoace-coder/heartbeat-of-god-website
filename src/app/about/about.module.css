@@ -1,0 +1,76 @@
+.page { --about-space: clamp(1.25rem, 4vw, 3rem); }
+.container, .heroGrid { width: min(100% - var(--about-space) * 2, 72rem); margin-inline: auto; }
+.hero { color: var(--color-ivory); padding-block: 10rem 5rem; }
+.heroGrid { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(3rem, 6vw, 6rem); }
+.title { font-size: clamp(3.5rem, 6.5vw, 6rem); font-weight: 300; line-height: .98; letter-spacing: -.035em; }
+.tagline { margin-top: 1.5rem; color: var(--color-gold-soft); font-size: clamp(1.6rem, 2.5vw, 2rem); font-style: italic; }
+.vision { margin-top: 2.75rem; max-width: 32rem; }
+.vision h2 { font-size: clamp(1.65rem, 2.5vw, 2rem); line-height: 1.3; font-weight: 400; text-wrap: balance; }
+.vision p { margin-top: 1rem; color: var(--color-ivory); opacity: .8; font-size: 1rem; line-height: 1.85; }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+.missionLink, .connectLink { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 3rem; text-decoration: underline; text-underline-offset: .4rem; font-size: .875rem; font-weight: 600; }
+.missionLink { color: var(--color-ivory); }
+.missionLink:hover, .connectLink:hover { text-decoration-thickness: 2px; }
+.page a:focus-visible { outline: 3px solid var(--color-gold-deep); outline-offset: 5px; }
+.hero a:focus-visible { outline-color: var(--color-gold-soft); }
+.portraitReveal { width: 100%; }
+.portrait { position: relative; overflow: hidden; border-radius: 12px; background: var(--color-ink); }
+.portraitImage { position: relative; aspect-ratio: 4 / 5; }
+.portraitShade { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--color-ink)); }
+.caption { position: absolute; inset: auto 2rem 1.75rem; }
+.caption > span:first-child { display: block; color: var(--color-gold-soft); font-size: .875rem; }
+.caption strong { display: block; margin-top: .5rem; font-size: clamp(1.5rem, 2.3vw, 2rem); font-weight: 400; line-height: 1.15; }
+.captionNote { display: block; margin-top: .5rem; color: var(--color-ivory); font-size: .875rem; opacity: .8; }
+.mission { background: var(--color-ivory); padding-block: 5.5rem 6rem; scroll-margin-top: 6rem; }
+.sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+.sectionHeading h2, .foundation h2 { font-size: clamp(2.4rem, 4vw, 3.5rem); font-weight: 300; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+.sectionHeading h2 span { color: var(--color-gold-deep); }
+.sectionHeading > p, .foundationIntro { font-size: .875rem; color: var(--color-muted); }
+.model { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 3.25rem; list-style: none; }
+.model li { padding-inline: 2.5rem; border-inline-start: 1px solid var(--color-line); }
+.model li:first-child { padding-inline-start: 0; border: 0; }
+.model li:last-child { padding-inline-end: 0; }
+.model svg { color: var(--color-plum); }
+.model h3 { margin-top: 1.5rem; font-size: 2rem; line-height: 1.2; font-weight: 400; }
+.model p { margin-top: 1rem; color: var(--color-muted); line-height: 1.85; max-width: 36ch; }
+.foundation { padding-block: 5.5rem; background: var(--color-parchment); }
+.foundationGrid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; }
+.foundationIntro { margin-top: 1.25rem; }
+.beliefs { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; }
+.beliefs li { display: flex; align-items: baseline; gap: .75rem; font-size: 1rem; line-height: 1.65; }
+.beliefs svg { flex-shrink: 0; color: var(--color-gold-deep); align-self: flex-start; margin-top: .25rem; }
+.quote { border-top: 1px solid var(--color-line); padding-top: 2.75rem; margin-top: 3.75rem; max-width: 48rem; font-size: clamp(1.5rem, 2.2vw, 1.9rem); font-style: italic; line-height: 1.5; text-wrap: pretty; }
+.closingActions { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2rem; align-items: center; }
+.connectLink { color: var(--color-plum); }
+@media (max-width: 1023px) {
+  .hero { padding-block: 8rem 4rem; }
+  .heroGrid { gap: 3rem; }
+  .title { font-size: clamp(3.5rem, 7.5vw, 5rem); }
+  .heroActions { gap: .5rem 1rem; }
+  .caption { inset-inline: 1.25rem; }
+  .foundationGrid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .model li { padding-inline: 1.5rem; }
+}
+@media (max-width: 767px) {
+  .heroGrid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .hero { padding-block: 7.5rem 2.5rem; }
+  .title { font-size: clamp(3.5rem, 12vw, 5rem); }
+  .vision { margin-top: 2rem; }
+  .portraitReveal { max-width: 32rem; }
+  .portraitImage { aspect-ratio: 5 / 4; }
+  .portraitShade { inset-block-start: 30%; }
+  .caption { inset-block-end: 1.25rem; }
+  .mission, .foundation { padding-block: 3.5rem; }
+  .sectionHeading { display: block; }
+  .sectionHeading > p { margin-top: 1rem; }
+  .model { grid-template-columns: 1fr; gap: 2rem; margin-top: 2.5rem; }
+  .model li, .model li:first-child { padding: 1.75rem 0 0; border: 0; border-top: 1px solid var(--color-line); }
+  .model h3 { margin-top: 1rem; }
+  .model p { max-width: 65ch; }
+  .beliefs { grid-template-columns: 1fr; gap: 1rem; }
+  .quote { margin-top: 2.5rem; padding-top: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page { scroll-behavior: auto; }
+  .portraitReveal { opacity: 1 !important; visibility: visible !important; filter: none !important; transform: none !important; }
+}
